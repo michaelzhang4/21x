@@ -1,112 +1,159 @@
-# Train of Thought
+# Maia Offline
 
 **▶ Live: [michaelzhang4.github.io/21x](https://michaelzhang4.github.io/21x/)**
 
-A phone-friendly, **single-file** web app for getting your head into gear on the morning
-train: tap **Start** for a round of ten questions, mixing mental maths, linear algebra and
-21X hands, each round with a timer and a score. Nothing is tracked.
+Play chess against human-like bots rated **1000 to 2000**, on your phone or computer, with no
+internet. The bots are [Maia-3](https://www.maiachess.com/), a neural network trained on millions
+of Lichess games to play the moves real people of a given rating play, mistakes included. It
+runs entirely in your browser: no server, no account, nothing you play leaves the device.
 
-## How a round works
+## Playing
 
-- Each round is ten questions picked at random from all the question types you've switched
-  on, in either section (see below). They start with warm-ups and get harder, and every round is new.
-- Every answer is a whole number. Type it on the built-in keypad (with **±** for negatives) and submit.
-- Your **score** is how many you get right. Your **time** is the total time spent answering:
-  the clock only runs while a question is waiting for you.
-- Get one wrong (or skip it) and you see the right answer with a short worked solution.
-  The worked answers show the mental shortcut, like `(70 − 3)² = 4900 − 420 + 9`.
-- Pause any time. Locking your phone pauses too.
-- The results screen reviews all ten questions. Once you leave it, the round is gone.
+- Pick an opponent: **Maia 1000, 1100, … 2000** (eleven bots, 100 points apart), and your colour
+  (White, Black or random). Under each bot you'll see your record against it.
+- Move by tapping a piece and then a square, or by dragging. Legal moves are shown as dots.
+- **Take back** undoes your last move (and Maia's reply). **◀ ▶** (or the arrow keys) step
+  through the game; tap any move in the list to see that position. **Flip** turns the board.
+- Games end by checkmate, stalemate, resignation, insufficient material, threefold repetition or
+  the fifty-move rule (the last two automatically, as on Lichess). **Copy PGN** puts the game on
+  your clipboard, for analysis anywhere.
+- A game in progress is saved, so you can close the app and carry on later.
 
-## Choosing the questions
+**Settings** has how Maia picks its moves:
 
-**Settings** lists every question type for each round. Tap one to switch it on or off, or
-use **All** / **None**. A round never repeats a type until each type you've switched on has
-come up, so switching on just "Eigenvalues" and "21X hands" gives you five of each.
+- **Like a human** (default): Maia predicts how likely players of its rating are to play each
+  move, and plays one with exactly those odds. This is what makes it play *like* a 1200 or a 1700,
+  including their typical mistakes, and gives a different game each time.
+- **Its top choice**: always the single most likely move. Steadier, and stronger than the
+  rating suggests, because it never picks the occasional bad move a real player would.
 
-**Mental maths:** addition, subtraction, multiplication, division, squares, square roots,
-percentages, fractions of amounts, order of operations, multiplication shortcuts (×5, ×25,
-×11, ×99, ×101, ×125, (m − d)(m + d)), powers, series sums, remainders, negative numbers,
-averages, doubling and halving.
+Ratings are Lichess ratings (Lichess's average is around 1500; its ratings run higher than FIDE's
+or chess.com's at the low end).
 
-**Linear algebra:**
+## On your phone, offline
 
-- Equations: linear equations, two-sided equations (brackets, fractions), simultaneous
-  equations, slopes and linear functions, singular matrices ("find k").
-- Vectors and matrices: dot products, linear combinations, 2×2 and 3×3 determinants,
-  matrix × vector, matrix products, trace, eigenvalues, inverses, vector lengths, cross
-  products, determinant rules (det(2AB), det(Aᵀ), det(A⁻¹B) …). With both kinds switched on,
-  a round mixes them evenly.
-- **21X hands.** From the algebraic blackjack card game *21X*: choose a whole number **X**
-  (never 0) so the cards total exactly 21, where **N** is the number of cards in the hand.
-  The hands are dealt from the 54 Core cards in `data/cards.csv`. Any X that makes 21 counts.
+Open the live link once with internet. The app and the 10 MB Maia network are saved on the
+device ("✓ Ready, works offline" at the bottom of the home screen). Then add it to your home
+screen: **Share → Add to Home Screen** (iOS) or **⋮ → Install app** (Android). It opens full
+screen and works with no signal.
 
-**Difficulty** sets the ramp. **Gentle** has six warm-ups and four medium questions.
-**Standard** has three warm-ups, four medium and three hard. **Spicy** has one warm-up, three
-medium and six hard. A few types only come in a hard version (eigenvalues, inverses, 3×3
-determinants, cross products) or an easy one (doubling and halving, linear combinations). With
-lots of types on, the difficulty decides which turn up; switch on just a few and they all do.
+## How the bot works
+
+Maia-3 is a transformer that treats the 64 squares as tokens (CSSLab, University of Toronto;
+*Chessformer*, ICLR 2026). For each move it gets the current position, the seven positions
+before it and both players' ratings; here both are set to the bot's level. It returns a
+probability for every legal move, and a predicted result. There is no search, so its strength
+comes entirely from imitating people at that rating.
+
+This app uses **Maia3-5M**, the smallest Maia-3: 5 million parameters, 10.4 MB as float16. In the
+paper it matches the human's actual move 55.4% of the time (the 79M version: 57.1%; Maia-2:
+52.0%). Here it runs as plain JavaScript in a Web Worker
+([`js/maia3.js`](js/maia3.js)): about 0.2 s per move on a desktop PC, so a phone should take
+well under a second.
 
 ## Privacy
 
-Nothing is tracked: no scores, no history, no analytics, no network requests beyond loading the
-page. Your settings (question types, difficulty, vibration) are the only thing saved, in your
-browser's local storage. Opening this version also deletes the round history that earlier
-versions of the app kept.
-
-## On your phone
-
-Open the live link, then use **Share → Add to Home Screen** (iOS) or **⋮ → Install app**
-(Android). It then opens full screen and works offline, which helps in tunnels.
+Nothing is sent anywhere. The page stores your settings, the game in progress and your
+win/draw/loss record in the browser's local storage, and the app files and the model in its
+cache storage.
 
 ## Repository layout
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | The built, self-contained app (what GitHub Pages serves) |
-| `build/lib.js` | Question generators and round building (no DOM; Node-testable) |
-| `build/cards.js` | The 21X card engine: exact rationals, card formula parser/renderer, "make 21" solver |
-| `build/app.js` | Browser UI: screens, keypad, clock, settings |
-| `build/template.html` | HTML shell + CSS, with placeholders for the scripts and the card list |
-| `build/build.ps1` | Assembles `index.html` from the template, scripts and CSV |
-| `build/icons.ps1` | Draws `icon-180.png` and `icon-512.png` |
-| `build/test.js`, `build/verify.js` | Validation harnesses (Node) |
-| `data/cards.csv` | The 21X Core cards used for the 21X hands |
-| `manifest.webmanifest`, `sw.js`, `icon-*.png` | Home-screen install and offline support |
+| `index.html`, `app.css`, `pieces.css` | The page, its styles, and the chess pieces as data URIs |
+| `js/app.js` | Screens, game flow, settings, saving |
+| `js/board.js` | The board: drawing, tapping and dragging, promotion picker |
+| `js/rules.js` | Chess rules: legal moves, SAN, FEN, how games end, PGN |
+| `js/maia3.js` | Maia-3 in plain JavaScript: loads the weights, predicts moves |
+| `js/engine-worker.js` | Web Worker that downloads/caches the model and answers "your move" |
+| `js/config.js` | Model file, its version and size; the bot ratings |
+| `model/maia3-5m.bin` | Maia3-5M weights (AGPL-3.0, see [model/README.md](model/README.md)) |
+| `sw.js`, `manifest.webmanifest`, `icon-*.png` | Offline support and home-screen install |
+| `test/` | Tests (Node), with reference data in `test/vectors/` |
+| `tools/` | Model converter, reference implementation, test-data and asset generators |
 
-## Building from source
+## Development
 
-```powershell
-# from the repo root (Windows PowerShell or PowerShell 7)
-powershell -ExecutionPolicy Bypass -File "build/build.ps1"
-```
-
-Validate (requires [Node.js](https://nodejs.org/) 18+):
+No build step: the files are served as they are. To run it locally (any static server will
+do; service workers need `localhost` or https):
 
 ```bash
-node build/test.js     # every question template re-solved independently, round building and type picking, 21X engine
-node build/verify.js   # re-extracts the embedded scripts and card list from the built HTML and checks them
+npm run serve        # python -m http.server 8000, then open http://localhost:8000
 ```
 
-`test.js` doesn't trust the generators' own answers. It parses each rendered question back
-(matrices, equations, card hands) and works the answer out again a different way, for 400
-seeds of every template at every difficulty tier. It also checks that rounds only use the
-types you pick, and that every picked type comes up.
+Tests need [Node.js](https://nodejs.org/) 20+ and nothing else:
+
+```bash
+npm test             # rules, the Maia engine, and the offline setup (about 30 s)
+```
+
+- **Rules**: perft node counts on the six standard test positions (to depth 4 or 5, up to
+  4.9 million positions each), and every move of 49 random games against
+  [python-chess](https://python-chess.readthedocs.io/): legal-move counts, SAN, FEN, and the
+  ending (checkmate, stalemate, insufficient material, threefold, fifty moves).
+- **Maia**: the JavaScript engine against a PyTorch reference implementation run in float64 on
+  the same weights, on positions from held-out Lichess games (October 2025, after Maia-3's
+  training data) and crafted ones (promotions, en passant, castling, check, for both colours).
+  Move logits agree to within 1e-4 (in practice ~2e-6) and the top move always matches.
+- **Offline**: every file the page loads is cached by `sw.js`, `sw.js`'s version is current,
+  and `js/config.js` matches the model file.
+
+After changing any app file, run `npm run stamp` to update the version in `sw.js` (the tests
+remind you); browsers then pick up the new files.
+
+How well the shipped engine predicts real moves, on any Lichess PGN
+(e.g. from [database.lichess.org](https://database.lichess.org/)):
+
+```bash
+node tools/eval-accuracy.js games.pgn 60
+```
+
+On the first 28 rated blitz and rapid games of Lichess's October 2025 file (1,793 moves, after
+Maia-3's training data), the app's engine predicts the move actually played 56.3% of the time.
+
+### Regenerating the model and test data
+
+The Python tools need `pip install -r tools/requirements.txt`:
+
+```bash
+# Maia3-5M from https://huggingface.co/UofTCSSLab/Maia3-5M (maia3-5m.pt) -> model/maia3-5m.bin
+python tools/convert_maia3.py maia3-5m.pt model/maia3-5m.bin
+# then update MODEL_VERSION and MODEL_BYTES in js/config.js (the tests tell you the values)
+python tools/make_test_vectors.py model/maia3-5m.bin games.pgn test/vectors/maia3-5m.json
+python tools/make_rules_vectors.py test/vectors/rules.json
+```
+
+`tools/maia3_reference.py` is the PyTorch reference the vectors come from. With the original
+float32 weights, on 21,633 positions from 300 held-out games (October 2025, ratings 900–2200),
+it matches 56.0% of the moves played (the paper reports 55.4%). The same check shows the history
+input matters: with each past position seen from its own side to move, as Maia-3's own engine
+feeds it, 56.0%; with every past position seen from the current player's side, 55.8%; with no
+history, 53.6%.
+
+The pieces (`tools/make_pieces.py`) and icons (`tools/make-icons.js`, which uses Edge or
+Chrome through `playwright-core`) can be redrawn too; see the top of each file.
 
 ## Publishing
 
-GitHub Pages serves `index.html` straight from the `main` branch: **Settings → Pages →
-Build and deployment → Deploy from a branch → `main` / `(root)`**. After pushing a rebuilt
-`index.html`, the site updates within a minute or two.
+GitHub Pages serves the repository root of `main`: **Settings → Pages → Deploy from a branch →
+`main` / `(root)`**. Pushing updates the site within a minute or two; installed apps get the
+new version the next time they're opened online.
 
-## History and credits
+## History
 
-This repo started as a trainer for *21X*, the algebraic blackjack card game. The 21X hand
-questions keep its card engine and Core card list. *21X* is a card game by
-[Naylor Games](https://naylorgames.com/) (designer Leo Samson). This project is not affiliated
-with or endorsed by Naylor Games.
+This repository used to hold *Train of Thought*, a mental maths trainer that grew out of a
+trainer for the card game *21X*. That app is in the git history up to commit `65bc340`.
 
-## License
+## Credits and licenses
 
-The **code** in this repository is released under the [MIT License](LICENSE). The game *21X*,
-its name and rules belong to Naylor Games and are not covered by the MIT license.
+- **App code**: [MIT](LICENSE).
+- **Maia-3** model and architecture: CSSLab, University of Toronto
+  ([github.com/CSSLab/maia3](https://github.com/CSSLab/maia3)). The weights in `model/` are
+  **AGPL-3.0**, see [model/README.md](model/README.md). Because the app ships them, the app as
+  a whole is distributed under the AGPL's terms: its complete source is this repository.
+- **Pieces**: Colin M.L. Burnett ("Cburnett"),
+  [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces), used under
+  the BSD license.
+
+This project is not affiliated with or endorsed by the CSSLab, the Maia project or Lichess.

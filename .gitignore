@@ -8,6 +8,11 @@ desktop.ini
 .idea/
 *.swp
 
-# Node (only if you ever add tooling deps)
+# Node (playwright-core is only installed, unsaved, to draw the icons)
 node_modules/
 npm-debug.log*
+
+# Python tools
+__pycache__/
+.venv/
+*.pt

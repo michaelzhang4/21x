@@ -1,13 +1,13 @@
 {
-  "name": "Train of Thought",
-  "short_name": "Train of Thought",
-  "description": "Rounds of ten mental maths or linear algebra questions, with a timer and a score. Nothing is tracked.",
+  "name": "Maia Offline",
+  "short_name": "Maia",
+  "description": "Human-like Maia chess bots rated 1000 to 2000. Runs on your device and works offline.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0f1f1a",
-  "theme_color": "#0f1f1a",
+  "background_color": "#1e1c19",
+  "theme_color": "#1e1c19",
   "icons": [
     { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }

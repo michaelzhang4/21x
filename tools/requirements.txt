@@ -1,0 +1,4 @@
+# Only for the Python tools (converting the model, making test vectors). The app needs none.
+torch>=2.4
+chess>=1.10
+numpy>=1.26

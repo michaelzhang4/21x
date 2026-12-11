@@ -1,3 +1,7 @@
 # Normalize line endings: store and check out text files as LF.
 * text=auto eol=lf
 *.png binary
+*.bin binary
+# Generated test data: keep it out of language stats and collapsed in diffs.
+test/vectors/*.json linguist-generated=true
+pieces.css linguist-generated=true

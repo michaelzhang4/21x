@@ -1,22 +1,63 @@
-// Offline support for the home-screen app: network first (so updates arrive as soon
-// as you're online), falling back to the last cached copy when there's no signal.
-var CACHE = "tot-v1";
-var FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-512.png"];
+// Offline support. The app's files are kept in a cache named after VERSION and served from it,
+// so the app opens with no signal. VERSION is a hash of the files, written by tools/stamp-sw.js
+// (npm run stamp); when it changes, browsers install the new files and drop the old ones.
+//
+// The Maia model (model/*.bin, 10 MB) is stored by the engine worker in its own cache,
+// "maia-model", so app updates don't download it again.
+const VERSION = "f7b8e1442fe0";
+const APP_CACHE = "maia-app-" + VERSION;
+const MODEL_CACHE = "maia-model";
+const FILES = [
+  "./",
+  "index.html",
+  "app.css",
+  "pieces.css",
+  "manifest.webmanifest",
+  "icon-180.png",
+  "icon-512.png",
+  "js/app.js",
+  "js/board.js",
+  "js/config.js",
+  "js/engine-worker.js",
+  "js/maia3.js",
+  "js/rules.js",
+];
 
-self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(APP_CACHE)
+      .then((cache) => cache.addAll(FILES.map((f) => new Request(f, { cache: "reload" }))))
+      .then(() => self.skipWaiting()),
+  );
 });
-self.addEventListener("activate", function (e) {
-  e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
-  }).then(function () { return self.clients.claim(); }));
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== APP_CACHE && k !== MODEL_CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
 });
-self.addEventListener("fetch", function (e) {
-  if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then(function (res) {
-    if (res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(e.request, copy); }); }
-    return res;
-  }).catch(function () {
-    return caches.match(e.request, { ignoreSearch: true }).then(function (hit) { return hit || caches.match("index.html"); });
-  }));
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  if (url.pathname.includes("/model/")) {
+    // The model: the copy the engine worker stored, else the network.
+    event.respondWith(caches.open(MODEL_CACHE).then((c) => c.match(req)).then((hit) => hit || fetch(req)));
+    return;
+  }
+
+  event.respondWith(
+    caches.open(APP_CACHE).then((cache) => cache.match(req, { ignoreSearch: true }).then((hit) => {
+      if (hit) return hit;
+      return fetch(req).catch(() => {
+        if (req.mode === "navigate") return cache.match("index.html");
+        return Response.error();
+      });
+    })),
+  );
 });
