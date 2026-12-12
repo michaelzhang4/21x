@@ -16,17 +16,31 @@ import torch
 import torch.nn.functional as F
 
 
-def load_bin(path):
-    buf = open(path, "rb").read()
+def load_bin(paths):
+    """Read the app's weights file (a path, or the list of its parts in order) into float32
+    arrays, decoding int8 ("q8") matrices exactly as the browser engine does (int8 * scale)."""
+    if isinstance(paths, str):
+        paths = [paths]
+    buf = b"".join(open(p, "rb").read() for p in paths)
     assert buf[:4] == b"MA3W", "not a Maia-3 weights file"
     n = struct.unpack("<I", buf[4:8])[0]
     header = json.loads(buf[8:8 + n])
     base = 8 + n
     weights = {}
     for t in header["tensors"]:
-        dt = "<f2" if t["dtype"] == "f16" else "<f4"
-        arr = np.frombuffer(buf, dtype=dt, count=int(np.prod(t["shape"])), offset=base + t["offset"])
-        weights[t["name"]] = arr.astype(np.float32).reshape(t["shape"])
+        shape = t["shape"]
+        if t["dtype"] == "q8":
+            rows, cols = shape
+            g = t["group"]
+            q = np.frombuffer(buf, dtype=np.int8, count=rows * cols, offset=base + t["offset"])
+            q = q.reshape(rows // 16, cols, 16).transpose(0, 2, 1).reshape(rows, cols)
+            s = np.frombuffer(buf, dtype="<f4", count=rows * cols // g, offset=base + t["scale_offset"])
+            s = s.reshape(rows // 16, cols // g, 16).transpose(0, 2, 1).reshape(rows, cols // g)
+            weights[t["name"]] = q.astype(np.float32) * np.repeat(s, g, axis=1)
+        else:
+            dt = {"f16": "<f2", "f32": "<f4"}[t["dtype"]]
+            arr = np.frombuffer(buf, dtype=dt, count=int(np.prod(shape)), offset=base + t["offset"])
+            weights[t["name"]] = arr.astype(np.float32).reshape(shape)
     return header, weights
 
 

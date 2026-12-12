@@ -1,10 +1,17 @@
-// Settings shared by the page and the engine worker. test/site.test.js checks MODEL_VERSION and
-// MODEL_BYTES against the model file, and that sw.js uses the same cache name.
+// Settings shared by the page and the engine worker. test/site.test.js checks the model entries
+// against the files in model/, and that sw.js uses the same cache name.
 
-export const MODEL_FILE = "model/maia3-5m.bin";
-export const MODEL_VERSION = "afc2d92843a7"; // first 12 hex digits of the file's SHA-256
-export const MODEL_BYTES = 10399600;
-export const MODEL_URL = `${MODEL_FILE}?v=${MODEL_VERSION}`; // relative to the site root
+// The Maia3-79M weights file (made by tools/convert_maia3.py), split into parts so each download
+// is small enough to resume and to keep in git. Paths are relative to the site root; each part's
+// sha256 is the first 16 hex digits of its SHA-256.
+export const MODEL_VERSION = "52a39b93b5a3"; // SHA-256 of the whole file, first 12 hex digits
+export const MODEL_PARTS = [
+  { file: "model/maia3-79m.0.bin", bytes: 19953432, sha256: "72a335f7e1e98b0a" },
+  { file: "model/maia3-79m.1.bin", bytes: 19953432, sha256: "d63af5b3acc85d52" },
+  { file: "model/maia3-79m.2.bin", bytes: 19953432, sha256: "8f066d0789489919" },
+  { file: "model/maia3-79m.3.bin", bytes: 19953432, sha256: "5e86d643198cbdcf" },
+];
+export const MODEL_BYTES = MODEL_PARTS.reduce((sum, p) => sum + p.bytes, 0);
 export const MODEL_CACHE = "maia-model";
 
 /** The bots: Maia-3 conditioned on these Lichess ratings. */

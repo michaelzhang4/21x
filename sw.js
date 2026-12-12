@@ -2,9 +2,9 @@
 // so the app opens with no signal. VERSION is a hash of the files, written by tools/stamp-sw.js
 // (npm run stamp); when it changes, browsers install the new files and drop the old ones.
 //
-// The Maia model (model/*.bin, 10 MB) is stored by the engine worker in its own cache,
-// "maia-model", so app updates don't download it again.
-const VERSION = "f7b8e1442fe0";
+// The Maia model (model/*.bin, 80 MB in four parts) is stored by the engine worker in its own
+// cache, "maia-model", so app updates don't download it again.
+const VERSION = "9996711236c4";
 const APP_CACHE = "maia-app-" + VERSION;
 const MODEL_CACHE = "maia-model";
 const FILES = [
@@ -19,7 +19,10 @@ const FILES = [
   "js/board.js",
   "js/config.js",
   "js/engine-worker.js",
+  "js/kernels.js",
   "js/maia3.js",
+  "js/part-worker.js",
+  "js/parts.js",
   "js/rules.js",
 ];
 

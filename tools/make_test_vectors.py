@@ -1,20 +1,27 @@
-"""Write test/vectors/maia3-5m.json: reference outputs (float64) of the PyTorch implementation in
+"""Write test/vectors/maia3-79m.json: reference outputs (float64) of the PyTorch implementation in
 maia3_reference.py, for checking js/maia3.js.
 
-    python tools/make_test_vectors.py model/maia3-5m.bin games.pgn test/vectors/maia3-5m.json
+    python tools/make_test_vectors.py model/maia3-79m games.pgn test/vectors/maia3-79m.json
+
+The model is given by its prefix: the parts model/maia3-79m.0.bin, .1.bin, ... are read in order.
 
 games.pgn: any Lichess PGN dump, e.g. the start of a monthly file from https://database.lichess.org
 (CC0). Games after July 2025 are outside Maia-3's training data.
 """
+import glob
 import hashlib
 import json
 import random
+import re
 import sys
+
+import os
 
 import chess
 import chess.pgn
 import torch
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # so it also runs under python -I
 from maia3_reference import Maia3Reference, history_tokens, legal_logits, load_bin
 
 CRAFTED = [
@@ -31,8 +38,17 @@ CRAFTED = [
 ELO_CASES = [(1000, 1000), (2000, 2000), (1500, 1100), (1234, 1876), (0, 5000), (6000, -100)]
 
 
-def main(model_path, pgn_path, out_path):
-    header, weights = load_bin(model_path)
+def model_parts(prefix):
+    parts = glob.glob(glob.escape(prefix) + ".*.bin")
+    parts.sort(key=lambda p: int(re.search(r"\.(\d+)\.bin$", p).group(1)))
+    if not parts:
+        raise SystemExit(f"no {prefix}.0.bin, {prefix}.1.bin, ...")
+    return parts
+
+
+def main(model_prefix, pgn_path, out_path):
+    parts = model_parts(model_prefix)
+    header, weights = load_bin(parts)
     model = Maia3Reference(header["config"], weights, dtype=torch.float64)
     rng = random.Random(2026)
 
@@ -95,8 +111,8 @@ def main(model_path, pgn_path, out_path):
         add(None, mid["moves"], 24, se, oe, f"Elo {se} vs {oe}", game=0)
 
     out = {
-        "model": model_path.replace("\\", "/").split("/")[-1],
-        "model_sha256": hashlib.sha256(open(model_path, "rb").read()).hexdigest(),
+        "model": model_prefix.replace("\\", "/").split("/")[-1],
+        "model_sha256": hashlib.sha256(b"".join(open(p, "rb").read() for p in parts)).hexdigest(),
         "computed_in": "float64 (tools/maia3_reference.py)",
         "games": games,
         "cases": cases,

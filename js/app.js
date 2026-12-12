@@ -63,8 +63,26 @@ function rebuild() {
 
 // ---------- Engine ----------
 
-const engine = { status: "loading", loaded: 0, total: MODEL_BYTES, cached: false, error: "" };
+const engine = { status: "loading", loaded: 0, total: MODEL_BYTES, cached: false, error: "", model: "", threads: 1 };
 const worker = new Worker(new URL("./engine-worker.js", import.meta.url), { type: "module" });
+
+// Helper threads, so Maia thinks on several cores: each holds a slice of the network and is
+// wired straight to the engine worker (see js/parts.js). Up to 3, if the device has the cores.
+function startHelpers() {
+  const ports = [];
+  const count = Math.max(0, Math.min(3, (navigator.hardwareConcurrency || 2) - 1));
+  for (let i = 0; i < count; i++) {
+    try {
+      const helper = new Worker(new URL("./part-worker.js", import.meta.url), { type: "module" });
+      const channel = new MessageChannel();
+      helper.postMessage({ type: "port", port: channel.port1 }, [channel.port1]);
+      ports.push(channel.port2);
+    } catch {
+      break; // the engine manages with fewer
+    }
+  }
+  return ports;
+}
 worker.onmessage = (e) => {
   const m = e.data;
   if (m.type === "progress") {
@@ -74,6 +92,8 @@ worker.onmessage = (e) => {
   } else if (m.type === "ready") {
     engine.status = "ready";
     engine.cached = m.cached;
+    engine.model = m.model;
+    engine.threads = m.threads;
     if (!m.cached && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   } else if (m.type === "error") {
     if (m.id !== undefined) {
@@ -99,7 +119,8 @@ worker.onerror = (e) => {
   pending = null;
   renderEngineStatus();
 };
-worker.postMessage({ type: "load" });
+const helperPorts = startHelpers();
+worker.postMessage({ type: "load", ports: helperPorts }, helperPorts);
 
 function maybeBotMove() {
   const g = game();
@@ -442,7 +463,11 @@ function renderEngineStatus() {
     el.textContent = "Loading Maia…";
   }
   const about = $("about-engine");
-  if (about) about.textContent = engine.status === "ready" ? "Maia3-5M is stored on this device." : "";
+  if (about) {
+    about.textContent = engine.status === "ready"
+      ? `${engine.model} is stored on this device and thinks on ${engine.threads === 1 ? "1 thread" : engine.threads + " threads"}.`
+      : "";
+  }
 }
 
 function showHome() {

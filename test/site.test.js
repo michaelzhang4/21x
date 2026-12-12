@@ -1,11 +1,11 @@
 // Checks the pieces that make the app work offline fit together: everything the page loads is
-// cached by sw.js, sw.js's VERSION is current, and config.js matches the model file.
+// cached by sw.js, sw.js's VERSION is current, and config.js matches the model files.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { computeVersion, swFiles } from "../tools/stamp-sw.js";
-import { MODEL_BYTES, MODEL_CACHE, MODEL_FILE, MODEL_URL, MODEL_VERSION, LEVELS } from "../js/config.js";
+import { MODEL_BYTES, MODEL_CACHE, MODEL_PARTS, MODEL_VERSION, LEVELS } from "../js/config.js";
 
 const root = new URL("../", import.meta.url);
 const read = (f) => readFileSync(new URL(f, root));
@@ -42,11 +42,20 @@ test("manifest icons are PNGs of the stated size", () => {
   }
 });
 
-test("config.js matches the model file and the caches", () => {
-  const model = read(MODEL_FILE);
-  assert.equal(model.length, MODEL_BYTES);
-  assert.equal(createHash("sha256").update(model).digest("hex").slice(0, 12), MODEL_VERSION);
-  assert.equal(MODEL_URL, `${MODEL_FILE}?v=${MODEL_VERSION}`);
+test("config.js matches the model files and the caches", () => {
+  const sha = (b) => createHash("sha256").update(b).digest("hex");
+  const parts = MODEL_PARTS.map((p) => {
+    const bytes = read(p.file);
+    assert.equal(bytes.length, p.bytes, p.file);
+    assert.equal(sha(bytes).slice(0, 16), p.sha256, p.file);
+    assert.ok(bytes.length < 50e6, `${p.file}: GitHub warns about files over 50 MB`);
+    return bytes;
+  });
+  assert.equal(sha(Buffer.concat(parts)).slice(0, 12), MODEL_VERSION);
+  assert.equal(MODEL_BYTES, parts.reduce((s, b) => s + b.length, 0));
+  // Nothing stale left in model/.
+  const listed = MODEL_PARTS.map((p) => p.file);
+  for (const f of readdirSync(new URL("model/", root))) if (f.endsWith(".bin")) assert.ok(listed.includes("model/" + f), `model/${f} isn't in config.js`);
   assert.match(sw, new RegExp(`const MODEL_CACHE = "${MODEL_CACHE}";`));
   assert.ok(!files.some((f) => f.startsWith("model/")), "the model is cached by the engine worker, not sw.js");
 });

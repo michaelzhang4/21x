@@ -1,4 +1,4 @@
-// How often does the app's Maia (js/maia3.js with model/maia3-5m.bin) predict the move a human
+// How often does the app's Maia (js/maia3.js with the model in model/) predict the move a human
 // actually played? Reads Lichess PGN (e.g. from https://database.lichess.org, CC0) and reports
 // top-1 move-matching accuracy over rated blitz and rapid games.
 //
@@ -8,13 +8,13 @@
 import { readFileSync } from "node:fs";
 import { BLACK, Position, START_FEN, moveToUci } from "../js/rules.js";
 import { loadModel } from "../js/maia3.js";
+import { readModelFile } from "./model-file.js";
 
 const [pgnPath, maxArg] = process.argv.slice(2);
 if (!pgnPath) { console.error("usage: node tools/eval-accuracy.js games.pgn [max games]"); process.exit(1); }
 const maxGames = Number(maxArg) || 30;
 
-const file = readFileSync(new URL("../model/maia3-5m.bin", import.meta.url));
-const model = loadModel(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength));
+const model = loadModel(readModelFile());
 
 function* games(text) {
   for (const block of text.split(/\r?\n\r?\n(?=\[Event )/)) {
@@ -44,7 +44,7 @@ for (const { headers: h, sans } of games(readFileSync(pgnPath, "utf8"))) {
     const frames = positions.slice(-8).map((p) => ({ board: p.board, blackToMove: p.turn === BLACK }));
     const ucis = legal.map(moveToUci);
     const self = pos.turn === BLACK ? be : we, oppo = pos.turn === BLACK ? we : be;
-    const { moves } = model.predict(frames, ucis, self, oppo);
+    const { moves } = await model.predict(frames, ucis, self, oppo);
     const played = ucis[legal.indexOf(move)];
     hits += moves[0].uci === played ? 1 : 0;
     nll -= Math.log(moves.find((m) => m.uci === played).p);
