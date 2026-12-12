@@ -599,6 +599,25 @@ document.addEventListener("pointerdown", () => {
   if (settings.sound && !audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch { /* none */ } }
 }, { once: true });
 
+// ---------- No zooming ----------
+// The viewport tag and touch-action in app.css switch zooming off, but Safari on iPhone still
+// zooms on a pinch, and can take tapping a piece and then a square for a double tap.
+for (const type of ["gesturestart", "gesturechange", "gestureend"]) {
+  document.addEventListener(type, (e) => e.preventDefault(), { passive: false });
+}
+let lastTouchEnd = -Infinity;
+document.addEventListener("touchend", (e) => {
+  const el = e.target instanceof Element ? e.target : e.target.parentElement;
+  const quick = e.timeStamp - lastTouchEnd < 500;
+  lastTouchEnd = e.timeStamp;
+  if (!el || !e.cancelable) return;
+  // Cancelling a touch cancels its click too. The board uses pointer events, not clicks, so its
+  // touches are always cancelled; elsewhere only a quick second tap is, and never on a control.
+  if (el.closest("#board") || (quick && !el.closest("button, a, input, select, textarea, label, summary"))) {
+    e.preventDefault();
+  }
+}, { passive: false });
+
 // ---------- Wiring ----------
 
 $("levels").addEventListener("click", (e) => {

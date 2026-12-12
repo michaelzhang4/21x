@@ -4,7 +4,7 @@
 //
 // The Maia model (model/*.bin, 80 MB in four parts) is stored by the engine worker in its own
 // cache, "maia-model", so app updates don't download it again.
-const VERSION = "9996711236c4";
+const VERSION = "77413eeb3e24";
 const APP_CACHE = "maia-app-" + VERSION;
 const MODEL_CACHE = "maia-model";
 const FILES = [

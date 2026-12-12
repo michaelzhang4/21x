@@ -22,6 +22,8 @@ body[data-theme="green"] { --light: #ebecd0; --dark: #739552; --last: rgba(255, 
 body[data-theme="blue"] { --light: #dee3e6; --dark: #8ca2ad; --last: rgba(155, 199, 0, 0.41); }
 
 * { box-sizing: border-box; }
+/* No zooming, by pinch or double tap: screens only scroll. (The board turns all gestures off.) */
+* { touch-action: pan-x pan-y; }
 html, body { margin: 0; height: 100%; }
 body {
   background: var(--bg);
