@@ -428,7 +428,7 @@ function renderHome() {
       aria-label="Maia ${lv}${s ? `, your record ${s.w} won ${s.d} drawn ${s.l} lost` : ""}"><b>${lv}</b><small>${rec}</small></button>`;
   }).join("");
   const note = LEVEL_NOTES.find(([max]) => settings.level <= max)[1];
-  $("level-note").textContent = `Plays like a ${settings.level}-rated Lichess player. ${note}`;
+  $("level-note").textContent = ``;
   for (const b of $("colors").querySelectorAll("button")) b.setAttribute("aria-checked", String(b.dataset.color === settings.color));
   const g = game();
   const resume = $("resume");
@@ -446,7 +446,7 @@ function renderEngineStatus() {
   el.className = "engine-status";
   if (engine.status === "ready") {
     const offline = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-    el.textContent = offline ? "✓ Ready, works offline" : "✓ Maia is ready";
+    el.textContent = "";
     el.classList.add("ok");
   } else if (engine.status === "downloading") {
     const mb = (n) => (n / 1e6).toFixed(1);
