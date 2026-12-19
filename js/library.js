@@ -75,6 +75,48 @@ export function allGames(lib, lines = {}) {
   return [...own, ...library];
 }
 
+/**
+ * Every position in the games, by position (board, side to move, castling, en passant: the same
+ * position reached by another move order matches too): Map(key -> [{ game, ply }]), ply being
+ * the number of moves into the game, in the games' order.
+ */
+export function positionIndex(games) {
+  const index = new Map();
+  const add = (pos, game, ply) => {
+    const k = pos.key();
+    const list = index.get(k);
+    if (!list) index.set(k, [{ game, ply }]);
+    else if (!list.some((h) => h.game === game)) list.push({ game, ply });
+  };
+  for (const game of games) {
+    let pos = Position.start();
+    add(pos, game, 0);
+    for (let i = 0; i < game.moves.length; i++) {
+      const m = pos.moveFromUci(game.moves[i]);
+      if (!m) break;
+      pos = pos.play(m);
+      add(pos, game, i + 1);
+    }
+  }
+  return index;
+}
+
+/**
+ * What the games play in a position: { hits: [{ game, ply }], next: [{ uci, count, game }] }, the
+ * moves most games play first (each with the first game that plays it).
+ */
+export function studyMoves(index, pos) {
+  const hits = index.get(pos.key()) || [];
+  const next = new Map();
+  for (const h of hits) {
+    const uci = h.game.moves[h.ply];
+    if (!uci) continue;
+    if (!next.has(uci)) next.set(uci, { uci, count: 0, game: h.game, ply: h.ply });
+    next.get(uci).count++;
+  }
+  return { hits, next: [...next.values()].sort((a, b) => b.count - a.count) };
+}
+
 /** How a line ends: the result if its last move ends the game, else null. */
 export function lineEnd(moves) {
   const positions = [Position.start()];

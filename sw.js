@@ -5,7 +5,7 @@
 // The Maia model (model/*.bin, 80 MB in four parts) is stored by the engine worker in its own
 // cache, "maia-model", so app updates don't download it again. Stockfish (vendor/stockfish, 1.9 MB)
 // and the opening library (library/) are app files like the rest.
-const VERSION = "095e3439ac75";
+const VERSION = "520bdd346d83";
 const APP_CACHE = "maia-app-" + VERSION;
 const MODEL_CACHE = "maia-model";
 const FILES = [

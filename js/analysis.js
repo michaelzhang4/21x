@@ -43,22 +43,31 @@ export class Stockfish {
   }
 
   /**
-   * Search the position after `moves` (UCI, from the start). Resolves to { best, score, depth }
-   * with the score from the side to move's view, or null if there was nothing to search.
+   * Search the position after `moves` (UCI, from the start). Resolves to { best, score, depth,
+   * lines } with scores from the side to move's view (lines: the best `multipv` moves, each
+   * { uci, score, depth }, best first), or null if there was nothing to search.
    */
-  analyse(moves, { depth = DEPTH, movetime = 4000 } = {}) {
+  analyse(moves, { depth = DEPTH, movetime = 4000, multipv = 1 } = {}) {
     const run = async () => {
       await this.start();
+      if (this.multipv !== multipv) { this.send(`setoption name MultiPV value ${multipv}`); this.multipv = multipv; }
       return new Promise((resolve) => {
-        let last = null;
+        const lines = [];
         this.listener = (line) => {
-          if (line.startsWith("info ") && / score (cp|mate) /.test(line) && !/bound/.test(line) && / pv /.test(line)) last = line;
-          else if (line.startsWith("bestmove")) {
+          if (line.startsWith("info ") && / score (cp|mate) /.test(line) && !/bound/.test(line) && / pv /.test(line)) {
+            const n = Number((line.match(/ multipv (\d+)/) || [0, 1])[1]);
+            const s = line.match(/ score (cp|mate) (-?\d+)/);
+            lines[n - 1] = {
+              uci: line.match(/ pv (\S+)/)[1],
+              score: s[1] === "cp" ? { cp: Number(s[2]) } : { mate: Number(s[2]) },
+              depth: Number(line.match(/ depth (\d+)/)[1]),
+            };
+          } else if (line.startsWith("bestmove")) {
             this.listener = null;
             const best = line.split(/\s+/)[1];
-            if (!last || !best || best.startsWith("(")) { resolve(null); return; }
-            const s = last.match(/ score (cp|mate) (-?\d+)/);
-            resolve({ best, score: s[1] === "cp" ? { cp: Number(s[2]) } : { mate: Number(s[2]) }, depth: Number(last.match(/ depth (\d+)/)[1]) });
+            const top = lines.filter(Boolean);
+            if (!top.length || !best || best.startsWith("(")) { resolve(null); return; }
+            resolve({ best, score: top[0].score, depth: top[0].depth, lines: top });
           }
         };
         this.send(`position startpos${moves.length ? " moves " + moves.join(" ") : ""}`);

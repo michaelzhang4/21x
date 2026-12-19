@@ -15,9 +15,9 @@ import { LEVELS, MODEL_BYTES } from "./config.js";
 import {
   LIBRARY_URL, LIBRARY_ELO, readLibrary, choicesAt, parentBranch, formatLine, bookAnalysis, recordTest,
   recordTraining, isLearned, isDue, nextNew, dueGames, today, addDays, allGames, searchGames, lineEnd,
-  moveWords,
+  moveWords, positionIndex, studyMoves,
 } from "./library.js";
-import { Stockfish, DEPTH, toWhite, formatScore, judge, GLYPHS, stored, store as keepAnalysis } from "./analysis.js";
+import { Stockfish, toWhite, formatScore, judge, GLYPHS, stored, store as keepAnalysis } from "./analysis.js";
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = "maia-offline/v1";
@@ -173,7 +173,7 @@ worker.onmessage = (e) => {
   }
   renderEngineStatus();
   if (!$("game").hidden) renderPlayers();
-  if (ed && !$("editor").hidden) renderEdInfo();
+  if (ed && !$("editor").hidden) renderEdChips();
 };
 worker.onerror = (e) => {
   engine.status = "error";
@@ -235,7 +235,6 @@ function cancelThinking() {
 
 function startGame(level, colorChoice) {
   cancelThinking();
-  stopAnalysis();
   const color = colorChoice === "random" ? (Math.random() < 0.5 ? "w" : "b") : colorChoice;
   store.game = { mode: "play", level, color, moves: [], result: null, recorded: false, started: new Date().toISOString() };
   flipped = false;
@@ -249,7 +248,6 @@ function startGame(level, colorChoice) {
 /** Train or test a game: entry is one of games() (or the same shape). */
 function startLine(entry, kind, side = settings.trainSide) {
   cancelThinking();
-  stopAnalysis();
   store.game = {
     mode: kind, level: settings.trainLevel, color: side, moves: [], line: entry.moves.slice(),
     lineNo: entry.no, lineName: entry.name || (entry.no ? `Game #${entry.no}` : "Your game"), lineKey: `${side}:${entry.key}`,
@@ -404,7 +402,6 @@ function orientation() {
 function render(animate) {
   renderBoard(animate);
   renderPlayers();
-  renderAnalysis();
   renderMoves();
   renderControls();
   renderResult();
@@ -418,8 +415,6 @@ function renderBoard(animate) {
   const uci = ply > 0 ? game().moves[ply - 1] : null;
   const arrows = [];
   if (mode() === "train" && viewPly === null && playerToMove() && bookMove()) arrows.push(arrow(bookMove(), "hint"));
-  const a = currentAnalysis();
-  if (a && a.bests[ply]) arrows.push(arrow(a.bests[ply], "best"));
   board.render({
     board: pos.board,
     orientation: orientation(),
@@ -488,13 +483,11 @@ function renderMoves() {
   const el = $("moves");
   const cur = viewPly ?? positions.length - 1;
   const g = game();
-  const a = currentAnalysis();
   let html = "";
   sans.forEach((san, i) => {
     if (i % 2 === 0) html += `<span class="num">${i / 2 + 1}.</span>`;
-    const verdict = a && verdictAt(a, i);
     const cls = [i + 1 === cur && "cur", g && g.slip && g.slip.ply === i && "off"].filter(Boolean).join(" ");
-    html += `<button type="button" data-ply="${i + 1}"${cls ? ` class="${cls}"` : ""}>${san}${verdict ? `<span class="glyph ${verdict}">${GLYPHS[verdict]}</span>` : ""}</button>`;
+    html += `<button type="button" data-ply="${i + 1}"${cls ? ` class="${cls}"` : ""}>${san}</button>`;
   });
   if (!sans.length) html = `<span class="hint">${startHint()}</span>`;
   if (g && g.result) {
@@ -639,110 +632,6 @@ function announce(text) {
   announceTimer = setTimeout(() => { $("announce").textContent = text; }, 100);
 }
 
-// ---------- Analysis (Stockfish) ----------
-
-let stockfish = null;
-let analysis = null; // { id (the game's start time), evals, bests (per position), done, total, running, error }
-const currentAnalysis = () => (analysis && game() && analysis.id === game().started ? analysis : null);
-
-function stopAnalysis() {
-  if (analysis && analysis.running && stockfish) stockfish.stop();
-  analysis = null;
-}
-
-/** How the move from position i was judged (null if fine, Stockfish's own, or not known yet). */
-function verdictAt(a, i) {
-  if (!a.evals[i] || !a.evals[i + 1]) return null;
-  if (a.bests[i] && game().moves[i] === a.bests[i]) return null;
-  return judge(a.evals[i], a.evals[i + 1], i % 2 === 0);
-}
-
-async function startAnalysis() {
-  const g = game();
-  if (!g) return;
-  resultHidden = true;
-  if (currentAnalysis()) { render(); return; }
-  const moves = g.moves.slice(), ps = positions.slice();
-  const a = { id: g.started, evals: new Array(ps.length).fill(null), bests: new Array(ps.length).fill(null), done: 0, total: ps.length, running: true, error: "" };
-  analysis = a;
-  render();
-  if (training()) await ensureLibrary().catch(() => {});
-  const finished = (i) => !!a.evals[i] && (!!a.bests[i] || !ps[i].legalMoves().length);
-  const count = () => { a.done = ps.filter((_, i) => finished(i)).length; };
-  // What's known already: the end of the game, the opening library, earlier analysis.
-  for (let i = 0; i < ps.length; i++) {
-    const pos = ps[i];
-    if (!pos.legalMoves().length) { a.evals[i] = { cp: pos.inCheck() ? (pos.turn === BLACK ? 100000 : -100000) : 0 }; continue; }
-    const book = library && bookAnalysis(library, moves.slice(0, i));
-    if (book) { a.evals[i] = book.score; if (book.best) a.bests[i] = book.best; }
-    if (!finished(i)) {
-      const s = await stored(pos.key());
-      if (analysis !== a) return;
-      if (s && s.depth >= DEPTH) { a.evals[i] ||= s.score; a.bests[i] ||= s.best; }
-    }
-  }
-  count();
-  renderAnalysisAll();
-  stockfish ||= new Stockfish();
-  for (let i = 0; i < ps.length; i++) {
-    if (finished(i)) continue;
-    let r;
-    try {
-      r = await stockfish.analyse(moves.slice(0, i));
-    } catch (err) {
-      a.error = (err && err.message) || "stopped";
-      break;
-    }
-    if (analysis !== a) return;
-    if (r) {
-      const score = toWhite(r.score, ps[i].turn === BLACK);
-      a.evals[i] ||= score;
-      a.bests[i] = r.best;
-      keepAnalysis(ps[i].key(), { best: r.best, score, depth: r.depth });
-    }
-    count();
-    renderAnalysisAll();
-  }
-  a.running = false;
-  renderAnalysisAll();
-}
-
-function renderAnalysisAll() {
-  if ($("game").hidden) return;
-  renderBoard();
-  renderAnalysis();
-  renderMoves();
-}
-
-const VERDICT_WORDS = { inaccuracy: "Inaccuracy", mistake: "Mistake", blunder: "Blunder" };
-
-function renderAnalysis() {
-  const a = currentAnalysis();
-  const el = $("analysis");
-  $("game").classList.toggle("analysing", !!a);
-  el.hidden = !a;
-  if (!a) return;
-  const ply = viewPly ?? positions.length - 1;
-  const pos = positions[ply];
-  const sc = a.evals[ply];
-  let evalText = "…", black = false;
-  if (!pos.legalMoves().length) { evalText = pos.inCheck() ? "Mate" : "Draw"; black = pos.inCheck() && pos.turn === WHITE; }
-  else if (sc) { evalText = formatScore(sc); black = "mate" in sc ? sc.mate < 0 : sc.cp < 0; }
-  let note = "";
-  if (ply > 0) {
-    const i = ply - 1;
-    const label = `<b>${Math.floor(i / 2) + 1}${i % 2 ? "..." : "."}${sans[i]}</b>`;
-    const verdict = verdictAt(a, i);
-    const bm = a.bests[i] && positions[i].moveFromUci(a.bests[i]);
-    if (verdict) note = `${label} ${VERDICT_WORDS[verdict]}${bm ? `<span class="muted">best was ${positions[i].san(bm)}</span>` : ""}`;
-    else if (bm && game().moves[i] === a.bests[i]) note = `${label}<span class="muted">best move</span>`;
-    else note = label;
-  }
-  const progress = a.running ? `Stockfish ${a.done}/${a.total}` : a.error ? `Stockfish: ${a.error}` : "";
-  el.innerHTML = `<span class="eval${black ? " black" : ""}" title="Evaluation (White's view)">${evalText}</span>` +
-    `<span class="note">${note}</span>${progress ? `<span class="progress">${progress}</span>` : ""}`;
-}
-
 // ---------- Opening library ----------
 
 let library = null;
@@ -758,7 +647,7 @@ function ensureLibrary() {
   if (!libraryLoading) {
     libraryLoading = fetch(LIBRARY_URL)
       .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-      .then((data) => { library = readLibrary(data); libraryError = ""; return library; })
+      .then((data) => { library = readLibrary(data); libraryError = ""; invalidateStudies(); return library; })
       .catch((err) => { libraryLoading = null; libraryError = (err && err.message) || String(err); throw err; });
   }
   return libraryLoading;
@@ -975,6 +864,7 @@ async function restoreGame(x) {
   const l = store.lines[x.key];
   if (l) { delete l.moves; if (!l.name) delete store.lines[x.key]; }
   resetProgress(x.key);
+  invalidateStudies();
   save();
   refreshAfterChange(x.key);
 }
@@ -983,6 +873,7 @@ async function deleteGame(x) {
   if (!(await confirmDialog(`Delete “${x.name}”? This can't be undone.`, "Delete"))) return;
   delete store.lines[x.key];
   resetProgress(x.key);
+  invalidateStudies();
   save();
   $("line-sheet").close();
   renderLibrary();
@@ -1017,6 +908,7 @@ async function restoreBackup(file) {
   if (!(await confirmDialog(`Restore this backup (${plural(own, "game")} of your own, your changes and names, and your progress)? Where you have the same game here, the backup's version wins.`, "Restore"))) return;
   Object.assign(store.lines, data.lines);
   Object.assign(store.progress, data.progress);
+  invalidateStudies();
   save();
   wordsCache.clear();
   endCache.clear();
@@ -1024,64 +916,100 @@ async function restoreBackup(file) {
   toast("Backup restored");
 }
 
-// ---------- Editor: change a game and carry it on ----------
-// An analysis board for a game's moves. Play another move anywhere and the game is cut there; the
-// other side answers with Maia's most likely move (at 2500, as in the library), Stockfish suggests
-// yours, and Finish plays both on to the end. Saving makes it your version of a library game (the
-// original can be restored) or a game of your own.
+// ---------- Board: analysis, sandbox and editing ----------
+// One board screen, three ways in:
+// - Analysis (Analyse, after a game): the game's moves, every position evaluated and every move
+//   judged (?! ? ??). Move a piece anywhere to try something else: a sideline, evaluated as you go,
+//   with Stockfish's three best moves in each position; ↩ goes back to the game. Sidelines tried
+//   are kept while you're here. Solve plays one on to the end; Save keeps it as a study.
+// - Sandbox: move both sides as you like. When the position is in one of your studies (by any move
+//   order) it says which, and what the study plays (Follow plays the rest); when it isn't, Solve
+//   plays on from there. Save keeps the moves as a new study to learn.
+// - Edit (a study's page): change a study's moves; after your move Maia answers; Finish plays on.
+// When the app plays on, your moves are Stockfish's and the other side's are Maia 2500's most
+// likely, as in the library.
 
-const FILL_DEPTH = 16; // Stockfish for your moves when carrying a game on
-const INFO_DEPTH = 14; // Stockfish for the evaluation and suggestion on screen
+const FILL_DEPTH = 16; // Stockfish, for moves the app plays
+const INFO_DEPTH = 14; // Stockfish, for evaluations on screen
 const MAX_PLIES = 200;
+const VERDICT_WORDS = { inaccuracy: "Inaccuracy", mistake: "Mistake", blunder: "Blunder" };
 
-let ed = null; // { key, no, name, base, moves, positions, sans, ply, side, filling, waiting, flipped }
-const edInfo = { sf: new Map(), maia: new Map() }; // by the moves to the position
+let stockfish = null;
+let ed = null; // the board (see openBoard)
+const edSf = new Map(); // Stockfish by the moves to a position: { best, score, depth, lines, book }
+const edMaia = new Map(); // Maia's three most likely moves by the moves to a position: [{ uci, p }]
 let edLooking = false;
+let studyIndex = null; // positionIndex of your studies, built when first needed
 
 const edBoard = new BoardView($("ed-board"), { movesFrom: edMovesFrom, onMove: edOnMove });
+const studies = () => (studyIndex ||= positionIndex(games()));
+const invalidateStudies = () => { studyIndex = null; };
 
-function edRebuild() {
-  ed.positions = [Position.start()];
-  ed.sans = [];
-  for (let i = 0; i < ed.moves.length; i++) {
-    const pos = ed.positions[i];
-    const m = pos.moveFromUci(ed.moves[i]);
-    if (!m) { ed.moves.length = i; break; }
-    ed.sans.push(pos.san(m));
-    ed.positions.push(pos.play(m));
-  }
-  ed.ply = Math.min(ed.ply, ed.moves.length);
-}
-
-const edPos = () => ed.positions[ed.ply];
-const edKey = () => ed.moves.slice(0, ed.ply).join(" ");
-const edMine = (pos) => (pos.turn === WHITE ? "w" : "b") === ed.side; // your move in this position
-const edOver = (ply) => !!gameResult(ed.positions.slice(0, ply + 1));
-const edDirty = () => !!ed && ed.moves.join(" ") !== ed.base.join(" ");
-
-function openEditor(entry) {
-  stopAnalysis();
-  const moves = entry ? entry.moves.slice() : [];
+/**
+ * Open the board. mode: "analysis" | "sandbox" | "edit"; main: the moves (in analysis the game's,
+ * which stay as they are); you: your side; name, key, no, custom: the study being edited; from: the
+ * screen Back returns to; ply: the position to show first.
+ */
+function openBoard({ mode, main = [], you = settings.trainSide, name = "", key = null, no = null, custom = false, from = "library", ply = 0 }) {
+  if (stockfish) stockfish.stop();
   ed = {
-    key: entry ? entry.key : null, no: entry ? entry.no : null, name: entry ? entry.name : "",
-    custom: !!(entry && entry.custom), base: moves.slice(), moves, ply: 0, side: settings.trainSide,
-    filling: false, waiting: false, flipped: false,
+    mode, you, name, key, no, custom, from,
+    base: main.slice(), main: main.slice(), side: null, tried: new Map(),
+    ply, filling: false, waiting: false, flipped: false, pass: null,
   };
   edRebuild();
+  ed.ply = Math.min(ply, ed.path.length);
   showScreen("editor");
+  for (const m of ["analysis", "sandbox", "edit"]) $("editor").classList.toggle(m, m === mode);
   renderEditor();
+  if (mode === "analysis") edFullPass();
   edLookup();
   window.scrollTo(0, 0);
 }
+
+const openEditor = (entry) => openBoard({ mode: "edit", main: entry.moves, key: entry.key, no: entry.no, name: entry.name, custom: entry.custom });
+const openSandbox = (from) => openBoard({ mode: "sandbox", main: Array.isArray(store.sandbox) ? store.sandbox : [], name: "Sandbox", from, ply: Infinity });
+/** Analysis always starts at the beginning of the game, before the first move. */
+function openAnalysis() {
+  const g = game();
+  openBoard({ mode: "analysis", main: g.moves, you: g.color, name: training() ? lineTitle(g) : `vs ${botName()}`, from: "game", ply: 0 });
+}
+
+/** The line on screen: the main moves, or the game's up to a sideline and then the sideline's. */
+function edRebuild() {
+  ed.path = ed.side ? [...ed.main.slice(0, ed.side.at), ...ed.side.moves] : ed.main.slice();
+  ed.positions = [Position.start()];
+  ed.sans = [];
+  for (let i = 0; i < ed.path.length; i++) {
+    const pos = ed.positions[i];
+    const m = pos.moveFromUci(ed.path[i]);
+    if (!m) { ed.path.length = i; break; }
+    ed.sans.push(pos.san(m));
+    ed.positions.push(pos.play(m));
+  }
+  ed.ply = Math.min(ed.ply, ed.path.length);
+}
+
+const edPos = () => ed.positions[ed.ply];
+const edKey = (ply = ed.ply) => ed.path.slice(0, ply).join(" ");
+const edMine = (pos) => (pos.turn === WHITE ? "w" : "b") === ed.you; // your move in this position
+const edOver = (ply) => !!gameResult(ed.positions.slice(0, ply + 1));
+const edDirty = () => !!ed && ed.mode === "edit" && ed.main.join(" ") !== ed.base.join(" ");
+const edOnSide = (ply = ed.ply) => !!ed.side && ply > ed.side.at; // reached through the sideline
+const edMoveLabel = (i) => `${Math.floor(i / 2) + 1}${i % 2 ? "..." : "."}${ed.sans[i]}`;
+const edSaveSandbox = () => { if (ed && ed.mode === "sandbox") { store.sandbox = ed.main.slice(); save(); } };
 
 async function edBack() {
   if (!ed) return;
   if (ed.filling) edStopFill();
   if (edDirty() && !(await confirmDialog("Leave without saving your changes?", "Leave"))) return;
-  const key = ed.key;
+  const { mode, key, from } = ed;
+  if (stockfish) stockfish.stop();
   ed = null;
+  if (mode === "analysis") { showGame(); return; }
+  if (from === "home") { showHome(); return; }
   showLibrary();
-  if (key) openLine(gameByKey(key));
+  if (mode === "edit" && key) openLine(gameByKey(key));
 }
 
 function edMovesFrom(sq) {
@@ -1115,133 +1043,225 @@ const slide = (m) => {
 };
 
 /**
- * Play a move in the position on screen: along the game if it's the game's move, else the game
- * changes here (the moves after it go). After your move at the end of the game, Maia answers.
+ * Play a move in the position on screen. Along the line, it just steps on. Otherwise: in analysis
+ * it starts a sideline there (or changes the sideline from there); elsewhere the line changes from
+ * there (the moves after it go). When editing, Maia answers your move at the end of the line.
  */
 function edPlay(uci, quiet = false) {
-  const pos = edPos();
+  if (!ed) return;
+  const i = ed.ply, pos = edPos();
   const m = pos.moveFromUci(uci);
   if (!m) return;
-  if (ed.moves[ed.ply] === uci) {
+  if (ed.path[i] === uci) {
     ed.ply++;
-  } else {
-    ed.moves = [...ed.moves.slice(0, ed.ply), uci];
-    ed.ply++;
+  } else if (ed.mode === "analysis") {
+    if (!edOnSide(i)) {
+      // From a position of the game: back onto the game, or into a sideline (one tried before
+      // carries on where it was).
+      edKeepSide();
+      ed.side = ed.main[i] === uci ? null : { at: i, moves: (ed.tried.get(i) && ed.tried.get(i).get(uci)) || [uci] };
+    } else {
+      ed.side.moves = [...ed.side.moves.slice(0, i - ed.side.at), uci];
+    }
     edRebuild();
+    ed.ply = i + 1;
+  } else {
+    ed.main = [...ed.path.slice(0, i), uci];
+    edRebuild();
+    ed.ply = i + 1;
+    edSaveSandbox();
   }
   if (!quiet) sound(m.flags & CAPTURE ? "capture" : "move");
   renderEditor(slide(m));
-  if (edMine(pos) && ed.ply === ed.moves.length && !edOver(ed.ply)) edReply();
+  if (ed.mode === "edit" && edMine(pos) && ed.ply === ed.path.length && !edOver(ed.ply)) edReply();
   else edLookup();
 }
 
-/** Maia's top three moves after `moves`: [{ uci, p }] (or null if it couldn't). */
+/** Remember the sideline on screen, to come back to it. */
+function edKeepSide() {
+  if (!ed.side || !ed.side.moves.length) return;
+  if (!ed.tried.has(ed.side.at)) ed.tried.set(ed.side.at, new Map());
+  ed.tried.get(ed.side.at).set(ed.side.moves[0], ed.side.moves.slice());
+}
+
+function edBackToGame() {
+  if (!ed || !ed.side) return;
+  edKeepSide();
+  const at = ed.side.at;
+  ed.side = null;
+  edRebuild();
+  ed.ply = at;
+  renderEditor();
+  edLookup();
+}
+
+/** Maia's three most likely moves after `moves`: [{ uci, p }] (or null if it couldn't). */
 async function edMaiaTop(moves) {
   const k = moves.join(" ");
-  if (edInfo.maia.has(k)) return edInfo.maia.get(k);
+  if (edMaia.has(k)) return edMaia.get(k);
   const r = await askMaia(moves);
   const top = r && r.moves ? r.moves.slice(0, 3) : null;
-  if (top) edInfo.maia.set(k, top);
+  if (top) edMaia.set(k, top);
   return top;
 }
 
-/** Stockfish on a position: { best, score (White's view), depth }, from the library or the store if it can. */
-async function edStockfish(moves, pos, depth) {
-  const k = moves.join(" ");
-  const have = edInfo.sf.get(k);
-  if (have && have.depth >= depth) return have;
-  const book = library && bookAnalysis(library, moves);
-  if (book && book.best) { const v = { ...book, depth: 99 }; edInfo.sf.set(k, v); return v; }
-  const s = await stored(pos.key());
-  if (s && s.depth >= depth) { edInfo.sf.set(k, s); return s; }
-  stockfish ||= new Stockfish();
-  const r = await stockfish.analyse(moves, { depth, movetime: depth >= FILL_DEPTH ? 4000 : 2000 });
-  if (!r) return null;
-  const v = { best: r.best, score: toWhite(r.score, pos.turn === BLACK), depth: r.depth };
-  keepAnalysis(pos.key(), v);
-  const shown = { ...v, depth: Math.max(v.depth, depth) }; // as deep as this asked for (time may have cut it)
-  edInfo.sf.set(k, shown);
-  return shown;
+/** Stockfish's results for a position, merged: the library's (full Stockfish) best move and score stay. */
+function edMerge(k, v) {
+  const old = edSf.get(k);
+  if (old && old.book && !v.book) edSf.set(k, { ...old, lines: v.lines || old.lines });
+  else edSf.set(k, { ...old, ...v, lines: v.lines || (old && old.lines) });
 }
 
-/** The other side's answer at the end of the game: Maia's most likely move. */
+const edEnough = (v, depth, multipv, pos) => !!v && v.depth >= depth &&
+  (multipv === 1 || (!!v.lines && v.lines.length >= Math.min(multipv, pos.legalMoves().length)));
+
+/** Stockfish on a position (its best `multipv` moves), from the library or the store when it can. */
+async function edStockfish(moves, pos, depth, multipv = 1) {
+  const k = moves.join(" ");
+  if (edEnough(edSf.get(k), depth, multipv, pos)) return edSf.get(k);
+  if (!(edSf.get(k) || {}).book) {
+    const book = library && bookAnalysis(library, moves);
+    if (book && book.best) edMerge(k, { best: book.best, score: book.score, depth: 99, book: true });
+    if (edEnough(edSf.get(k), depth, multipv, pos)) return edSf.get(k);
+  }
+  const s = await stored(pos.key());
+  if (s && edEnough(s, depth, multipv, pos)) { edMerge(k, s); return edSf.get(k); }
+  stockfish ||= new Stockfish();
+  const r = await stockfish.analyse(moves, { depth, multipv, movetime: depth >= FILL_DEPTH ? 4000 : 2500 });
+  if (!r) return edSf.get(k) || null;
+  const black = pos.turn === BLACK;
+  const v = { best: r.best, score: toWhite(r.score, black), depth: r.depth, lines: r.lines.map((l) => ({ uci: l.uci, score: toWhite(l.score, black) })) };
+  keepAnalysis(pos.key(), v);
+  edMerge(k, { ...v, depth: Math.max(v.depth, depth) }); // as deep as asked for (time may have cut it short)
+  return edSf.get(k);
+}
+
+/**
+ * The move the app plays: Stockfish's for you, and Maia's most likely for the other side ("study",
+ * as the library does), or Stockfish's for either side ("best").
+ */
+async function edEngineMove(moves, pos, rule) {
+  if (rule === "best" || edMine(pos)) {
+    const v = await edStockfish(moves, pos, FILL_DEPTH);
+    return v && v.best;
+  }
+  const top = await edMaiaTop(moves);
+  return top && top[0] && top[0].uci;
+}
+
+/** Editing: the other side's answer at the end of the line, Maia's most likely move. */
 async function edReply() {
-  const token = ed, at = ed.moves.join(" ");
+  const token = ed, at = ed.path.join(" ");
   ed.waiting = true;
   renderEditor();
-  const top = await edMaiaTop(ed.moves.slice());
+  const top = await edMaiaTop(ed.path.slice());
   if (ed !== token) return;
   ed.waiting = false;
-  if (top && top[0] && ed.moves.join(" ") === at && ed.ply === ed.moves.length) edPlay(top[0].uci);
+  if (top && top[0] && ed.path.join(" ") === at && ed.ply === ed.path.length) edPlay(top[0].uci);
   else { renderEditor(); edLookup(); }
 }
 
-/** The evaluation, Stockfish's suggestion and Maia's choices for the position on screen. */
+/** What's on screen needs: the position's evaluation and best moves, the one before it (to judge the move), Maia's moves. */
 async function edLookup() {
   if (!ed || edLooking || ed.filling || ed.waiting) return;
-  const pos = edPos();
-  if (!pos.legalMoves().length) return;
-  const moves = ed.moves.slice(0, ed.ply), k = moves.join(" ");
-  const needMaia = !edMine(pos) && !edInfo.maia.has(k);
-  const needSf = !edInfo.sf.has(k);
-  if (!needMaia && !needSf) return;
+  const pos = edPos(), k = edKey();
+  if (!pos.legalMoves().length && !edSf.has(k)) {
+    edSf.set(k, { score: { cp: pos.inCheck() ? (pos.turn === BLACK ? 100000 : -100000) : 0 }, depth: 99 });
+  }
+  const snap = (ply) => ({ moves: ed.path.slice(0, ply), pos: ed.positions[ply] });
+  const jobs = [];
+  if (pos.legalMoves().length) {
+    if (!edEnough(edSf.get(k), INFO_DEPTH, 3, pos)) jobs.push({ kind: "sf3", ...snap(ed.ply) });
+    if (ed.mode !== "analysis" && !edMine(pos) && !edMaia.has(k)) jobs.push({ kind: "maia", ...snap(ed.ply) });
+  }
+  if (ed.ply > 0 && !edSf.has(edKey(ed.ply - 1))) jobs.push({ kind: "sf1", ...snap(ed.ply - 1) });
+  if (!jobs.length) return;
   edLooking = true;
   const token = ed;
   try {
-    if (needMaia) await edMaiaTop(moves);
-    if (needSf) await edStockfish(moves, pos, INFO_DEPTH);
-  } catch { /* shown as unknown */ }
+    for (const job of jobs) {
+      if (ed !== token) break;
+      if (job.kind === "maia") await edMaiaTop(job.moves);
+      else await edStockfish(job.moves, job.pos, INFO_DEPTH, job.kind === "sf3" ? 3 : 1);
+      if (ed === token && !$("editor").hidden) edRenderLight();
+    }
+  } catch { /* shown as not known */ }
   edLooking = false;
   if (ed !== token || $("editor").hidden) return;
-  renderEdInfo();
-  edBoard.drawArrows(edArrows());
   edLookup(); // the position on screen may have changed meanwhile
 }
 
-/** Best: Stockfish's move if it's yours to play, Maia's most likely if it's the other side's. */
+/** Analysis: every position of the game, in order, so every move gets judged. */
+async function edFullPass() {
+  const token = ed;
+  const main = ed.main.slice();
+  const ps = [Position.start()];
+  for (const uci of main) ps.push(ps[ps.length - 1].play(ps[ps.length - 1].moveFromUci(uci)));
+  ed.pass = { done: 0, total: ps.length };
+  for (let i = 0; i < ps.length; i++) {
+    if (ed !== token) return;
+    const k = main.slice(0, i).join(" ");
+    if (!ps[i].legalMoves().length) {
+      if (!edSf.has(k)) edSf.set(k, { score: { cp: ps[i].inCheck() ? (ps[i].turn === BLACK ? 100000 : -100000) : 0 }, depth: 99 });
+    } else if (!edSf.has(k)) {
+      try { await edStockfish(main.slice(0, i), ps[i], INFO_DEPTH); } catch { break; }
+    }
+    if (ed !== token) return;
+    ed.pass.done = i + 1;
+    if (!$("editor").hidden) edRenderLight();
+  }
+  if (ed === token) { ed.pass = null; if (!$("editor").hidden) edRenderLight(); }
+}
+
+/** Best: the engine's move in the position on screen. */
 async function edBest() {
   if (!ed || ed.filling || ed.waiting) return;
   const pos = edPos();
   if (!pos.legalMoves().length) return;
-  const moves = ed.moves.slice(0, ed.ply), at = moves.join(" ");
-  const token = ed;
+  const token = ed, moves = ed.path.slice(0, ed.ply), at = moves.join(" ");
   ed.waiting = true;
   renderEditor();
   let uci = null;
-  try {
-    if (edMine(pos)) { const v = await edStockfish(moves, pos, FILL_DEPTH); uci = v && v.best; }
-    else { const top = await edMaiaTop(moves); uci = top && top[0] && top[0].uci; }
-  } catch { /* nothing to play */ }
+  try { uci = await edEngineMove(moves, pos, ed.mode === "edit" ? "study" : "best"); } catch { /* nothing to play */ }
   if (ed !== token) return;
   ed.waiting = false;
   if (uci && edKey() === at) edPlay(uci);
   else renderEditor();
 }
 
-/** Finish: from the end of the game, Stockfish for you and Maia for the other side, to the end. */
+/**
+ * Finish (editing: from the end of the study) or Solve (the sandbox: from the position on screen,
+ * what followed goes; analysis: a sideline from here, or the rest of this one): Stockfish plays
+ * for you and Maia for the other side, to the end of the game.
+ */
 async function edFinish() {
   if (!ed || ed.waiting) return;
   if (ed.filling) { edStopFill(); return; }
+  if (ed.mode === "edit") ed.ply = ed.path.length;
+  else if (ed.mode === "sandbox") ed.main = ed.path.slice(0, ed.ply);
+  else if (edOnSide()) ed.side.moves = ed.side.moves.slice(0, ed.ply - ed.side.at);
+  else { edKeepSide(); ed.side = { at: ed.ply, moves: [] }; }
+  edRebuild();
   const token = ed;
   ed.filling = true;
-  ed.ply = ed.moves.length;
   renderEditor();
-  while (ed === token && ed.filling && !edOver(ed.moves.length) && ed.moves.length < MAX_PLIES) {
-    const moves = ed.moves.slice(), pos = ed.positions[moves.length];
+  while (ed === token && ed.filling && !edOver(ed.path.length) && ed.path.length < MAX_PLIES) {
+    const moves = ed.path.slice(), pos = ed.positions[moves.length];
     let uci = null;
-    try {
-      if (edMine(pos)) { const v = await edStockfish(moves, pos, FILL_DEPTH); uci = v && v.best; }
-      else { const top = await edMaiaTop(moves); uci = top && top[0] && top[0].uci; }
-    } catch { /* stop below */ }
+    try { uci = await edEngineMove(moves, pos, "study"); } catch { /* stop below */ }
     if (ed !== token || !ed.filling) break;
-    if (!uci || !pos.moveFromUci(uci)) { toast("Couldn't carry the game on from here."); break; }
-    ed.moves.push(uci);
-    ed.ply = ed.moves.length;
+    const m = uci && pos.moveFromUci(uci);
+    if (!m) { toast("Couldn't play on from here."); break; }
+    if (ed.mode === "analysis") ed.side.moves.push(uci);
+    else ed.main.push(uci);
     edRebuild();
-    renderEditor(slide(pos.moveFromUci(uci)));
+    ed.ply = ed.path.length;
+    renderEditor(slide(m));
   }
   if (ed === token) {
     ed.filling = false;
+    if (ed.mode === "analysis" && ed.side && !ed.side.moves.length) { ed.side = null; edRebuild(); }
+    edSaveSandbox();
     renderEditor();
     edLookup();
   }
@@ -1254,47 +1274,89 @@ function edStopFill() {
   renderEditor();
 }
 
+/** Cut: the moves after the position on screen go (in analysis, only a sideline's). */
 function edCut() {
-  if (!ed || ed.filling || ed.ply >= ed.moves.length) return;
-  ed.moves = ed.moves.slice(0, ed.ply);
+  if (!ed || ed.filling || ed.waiting || ed.ply >= ed.path.length) return;
+  if (ed.mode === "analysis") {
+    if (!ed.side || ed.ply < ed.side.at) return;
+    ed.side.moves = ed.side.moves.slice(0, ed.ply - ed.side.at);
+    if (!ed.side.moves.length) ed.side = null;
+  } else {
+    ed.main = ed.path.slice(0, ed.ply);
+    edSaveSandbox();
+  }
   edRebuild();
   renderEditor();
 }
 
 function edStep(delta) {
   if (!ed || ed.filling) return;
-  ed.ply = Math.max(0, Math.min(ed.moves.length, ed.ply + delta));
+  ed.ply = Math.max(0, Math.min(ed.path.length, ed.ply + delta));
   renderEditor();
   edLookup();
 }
 
+/** Sandbox: play the rest of the study this position is in (the one most of them follow). */
+function edFollow() {
+  if (!ed || ed.filling || ed.waiting) return;
+  const pick = studyMoves(studies(), edPos()).next[0];
+  if (!pick) return;
+  ed.main = [...ed.path.slice(0, ed.ply), ...pick.game.moves.slice(pick.ply)];
+  edRebuild();
+  edSaveSandbox();
+  renderEditor();
+  edLookup();
+  toast(`Following ${pick.game.name}: ▶ steps through it.`);
+}
+
 function edArrows() {
+  const pos = edPos();
   const arrows = [];
-  const next = ed.moves[ed.ply];
+  const next = ed.path[ed.ply] || (ed.mode === "sandbox" && pos.legalMoves().length ? (studyMoves(studies(), pos).next[0] || {}).uci : null);
   if (next) arrows.push(arrow(next, "hint"));
-  const info = edInfo.sf.get(edKey());
-  if (info && info.best && edMine(edPos()) && info.best !== next) arrows.push(arrow(info.best, "best"));
+  const info = edSf.get(edKey());
+  if (info && info.best && info.best !== next && (ed.mode !== "edit" || edMine(pos))) arrows.push(arrow(info.best, "best"));
   return arrows;
 }
 
 function edHelp() {
   const pos = edPos();
-  if (ed.filling) return "Finishing the game: Stockfish plays for you, Maia for the other side.";
-  if (ed.waiting) return edMine(pos) ? "Stockfish is thinking…" : "Maia is choosing its move…";
+  if (ed.filling) return "Playing on: Stockfish for you, Maia for the other side.";
+  if (ed.waiting) return ed.mode !== "edit" || edMine(pos) ? "Stockfish is thinking…" : "Maia is choosing its move…";
+  if (ed.mode === "analysis") {
+    return ed.side ? "A sideline: try more moves; Solve plays it on; ↩ Game goes back."
+      : "Move a piece to try another move. Every move is judged; blue is Stockfish's best.";
+  }
+  if (ed.mode === "sandbox") return "Move either side. Green: your study's move. Solve plays on from here; Save keeps it as a study.";
   if (!pos.legalMoves().length || edOver(ed.ply)) return "The game ends here. Save it, or go back and change a move.";
-  if (ed.ply < ed.moves.length) return "Green: the game's next move. Play a different move to change the game from here.";
+  if (ed.ply < ed.path.length) return "Green: the game's next move. Play a different move to change the game from here.";
   return edMine(pos) ? "Your move: play one, or Best for Stockfish's. Finish plays on to the end."
     : "The other side's move: one of Maia's, or play any move for it.";
 }
 
+const edScore = (ply) => { const v = edSf.get(edKey(ply)); return v && v.score; };
+
+/** How the move from position i was judged (null if fine, Stockfish's own, or not known yet). */
+function edVerdict(i) {
+  const before = edSf.get(edKey(i)), after = edSf.get(edKey(i + 1));
+  if (!before || !after || !before.score || !after.score) return null;
+  if (before.best && ed.path[i] === before.best) return null;
+  return judge(before.score, after.score, i % 2 === 0);
+}
+
+const moveChip = (pos, uci, small, kind = "") => {
+  const m = pos.moveFromUci(uci);
+  return m ? `<button type="button" class="chip ${kind}" data-play="${uci}">${pos.san(m)}${small ? `<small>${small}</small>` : ""}</button>` : "";
+};
+
 function renderEditor(animate) {
   if (!ed || $("editor").hidden) return;
   const pos = edPos();
-  const last = ed.ply > 0 ? ed.moves[ed.ply - 1] : null;
+  const last = ed.ply > 0 ? ed.path[ed.ply - 1] : null;
   const legal = pos.legalMoves().length > 0;
   edBoard.render({
     board: pos.board,
-    orientation: (ed.side === "b") !== ed.flipped ? "black" : "white",
+    orientation: (ed.you === "b") !== ed.flipped ? "black" : "white",
     lastMove: last ? { from: parseSquare(last.slice(0, 2)), to: parseSquare(last.slice(2, 4)) } : null,
     check: pos.inCheck() ? pos.kingSquare(pos.turn) : -1,
     interactive: !ed.filling && !ed.waiting && legal,
@@ -1302,49 +1364,103 @@ function renderEditor(animate) {
     animate,
     arrows: edArrows(),
   });
-  $("ed-title").textContent = ed.key ? `Edit · ${ed.name}` : "New game";
-  $("ed-save").disabled = ed.filling || !ed.moves.length || (!!ed.key && !edDirty());
+  $("ed-title").textContent = ed.mode === "edit" ? `Edit · ${ed.name}` : ed.mode === "sandbox" ? "Sandbox" : `Analysis · ${ed.name}`;
+  $("ed-save").disabled = ed.filling || !ed.path.length || (ed.mode === "edit" && !edDirty());
   $("ed-help").textContent = edHelp();
-  renderEdInfo();
-  renderEdMoves();
+  edRenderLight();
   $("ed-prev").disabled = ed.filling || ed.ply === 0;
-  $("ed-next").disabled = ed.filling || ed.ply >= ed.moves.length;
+  $("ed-next").disabled = ed.filling || ed.ply >= ed.path.length;
   $("ed-best").disabled = ed.filling || ed.waiting || !legal;
-  $("ed-cut").disabled = ed.filling || ed.waiting || ed.ply >= ed.moves.length;
+  $("ed-cut").disabled = ed.filling || ed.waiting || ed.ply >= ed.path.length || (ed.mode === "analysis" && !(ed.side && ed.ply >= ed.side.at));
   const finish = $("ed-finish");
+  const [word, sub] = ed.mode === "edit" ? ["Finish", "to the end"] : ["Solve", "from here"];
+  const from = ed.mode === "edit" ? ed.path.length : ed.ply;
   finish.classList.toggle("running", ed.filling);
-  finish.innerHTML = ed.filling ? "<b>Stop</b><span>finishing…</span>" : "<b>Finish</b><span>to the end</span>";
-  finish.disabled = !ed.filling && (ed.waiting || edOver(ed.moves.length) || ed.moves.length >= MAX_PLIES);
+  finish.innerHTML = ed.filling ? "<b>Stop</b><span>playing on…</span>" : `<b>${word}</b><span>${sub}</span>`;
+  finish.disabled = !ed.filling && (ed.waiting || edOver(from) || from >= MAX_PLIES);
+}
+
+/** Everything but the pieces (so a piece being dragged isn't dropped). */
+function edRenderLight() {
+  if (!ed) return;
+  renderEdInfo();
+  renderEdChips();
+  renderEdStudy();
+  renderEdMoves();
+  edBoard.drawArrows(edArrows());
 }
 
 function renderEdInfo() {
-  const el = $("ed-info");
   const pos = edPos();
-  if (!pos.legalMoves().length) {
-    el.innerHTML = `<span class="eval${pos.inCheck() && pos.turn === WHITE ? " black" : ""}">${pos.inCheck() ? "Mate" : "Draw"}</span>` +
-      `<span class="note">${pos.inCheck() ? "Checkmate" : "Stalemate"}</span>`;
-    return;
+  const sc = edScore(ed.ply);
+  let evalText = "…", black = false;
+  if (!pos.legalMoves().length) { evalText = pos.inCheck() ? "Mate" : "Draw"; black = pos.inCheck() && pos.turn === WHITE; }
+  else if (sc) { evalText = formatScore(sc); black = "mate" in sc ? sc.mate < 0 : sc.cp < 0; }
+  let note = `<span class="muted">The start</span>`;
+  if (ed.ply > 0) {
+    const i = ed.ply - 1;
+    const label = `<b>${edMoveLabel(i)}</b>`;
+    const verdict = edVerdict(i);
+    const before = edSf.get(edKey(i));
+    const bm = before && before.best && ed.positions[i].moveFromUci(before.best);
+    if (verdict) note = `${label} ${VERDICT_WORDS[verdict]}${bm ? `<span class="muted">best ${ed.positions[i].san(bm)}</span>` : ""}`;
+    else if (bm && ed.path[i] === before.best) note = `${label}<span class="muted">best move</span>`;
+    else note = label;
   }
-  const k = edKey();
-  const sf = edInfo.sf.get(k);
-  const black = sf && ("mate" in sf.score ? sf.score.mate < 0 : sf.score.cp < 0);
-  let html = `<span class="eval${black ? " black" : ""}" title="Stockfish's evaluation (White's view)">${sf ? formatScore(sf.score) : "…"}</span><span class="note">`;
-  if (edMine(pos)) {
-    const bm = sf && sf.best && pos.moveFromUci(sf.best);
-    html += bm ? `<button type="button" class="chip best" data-play="${sf.best}">Stockfish: ${pos.san(bm)}</button>` : `<span class="muted">Stockfish…</span>`;
-  } else {
-    const top = edInfo.maia.get(k);
-    if (top) {
-      html += `<span class="muted">Maia ${LIBRARY_ELO}</span>` + top.map((t) => {
-        const m = pos.moveFromUci(t.uci);
-        return m ? `<button type="button" class="chip" data-play="${t.uci}">${pos.san(m)}<small>${pctText(t.p)}</small></button>` : "";
-      }).join("");
-    } else {
-      html += `<span class="muted">${engine.status === "downloading" ? `Downloading Maia ${Math.round((100 * engine.loaded) / engine.total)}%` : "Maia…"}</span>`;
+  const progress = ed.filling ? `move ${Math.ceil(ed.path.length / 2)}` : ed.pass ? `game ${ed.pass.done}/${ed.pass.total}` : "";
+  $("ed-info").innerHTML = `<span class="eval${black ? " black" : ""}" title="Evaluation (White's view)">${evalText}</span>` +
+    `<span class="note">${note}</span>${progress ? `<span class="progress">${progress}</span>` : ""}`;
+}
+
+/** Moves to try: Stockfish's best three, Maia's most likely three (the other side), sidelines tried here. */
+function renderEdChips() {
+  const pos = edPos(), k = edKey();
+  let html = "";
+  if (ed.mode === "analysis" && ed.side) html += `<button type="button" class="chip back" data-back>↩ Game</button>`;
+  if (pos.legalMoves().length) {
+    if (ed.mode !== "edit" || edMine(pos)) {
+      const v = edSf.get(k);
+      html += `<span class="muted">Stockfish</span>` + (v && v.lines ? v.lines.map((l) => moveChip(pos, l.uci, formatScore(l.score), "best")).join("") : `<span class="muted">…</span>`);
+    }
+    if (ed.mode !== "analysis" && !edMine(pos)) {
+      const top = edMaia.get(k);
+      html += `<span class="muted">Maia ${LIBRARY_ELO}</span>` + (top ? top.map((t) => moveChip(pos, t.uci, pctText(t.p))).join("")
+        : `<span class="muted">${engine.status === "downloading" ? `loading ${Math.round((100 * engine.loaded) / engine.total)}%` : "…"}</span>`);
+    }
+    const tried = ed.mode === "analysis" && !edOnSide() && ed.tried.get(ed.ply);
+    if (tried) {
+      const others = [...tried.keys()].filter((u) => u !== ed.path[ed.ply]);
+      if (others.length) {
+        html += `<span class="muted">Tried</span>` + others.map((u) => {
+          const after = edSf.get([...ed.path.slice(0, ed.ply), u].join(" "));
+          return moveChip(pos, u, after && after.score ? formatScore(after.score) : "", "tried");
+        }).join("");
+      }
     }
   }
-  html += "</span>";
-  if (ed.filling) html += `<span class="progress">move ${Math.ceil(ed.moves.length / 2)}</span>`;
+  $("ed-chips").innerHTML = html;
+}
+
+/** Sandbox: is the position in your studies, and what do they play here? */
+function renderEdStudy() {
+  const el = $("ed-study");
+  el.hidden = ed.mode !== "sandbox";
+  if (el.hidden) return;
+  const pos = edPos();
+  const { hits, next } = studyMoves(studies(), pos);
+  if (!hits.length) {
+    const can = pos.legalMoves().length && !edOver(ed.ply);
+    el.innerHTML = `<span class="study-tag off">Not in your studies</span>${can ? `<button type="button" class="chip" data-solve>Solve from here ▸</button>` : ""}`;
+    return;
+  }
+  const first = hits[0].game;
+  let html = `<span class="study-tag">In your studies</span><button type="button" class="chip" data-open="${esc(first.key)}">${esc(first.name)}${hits.length > 1 ? ` +${hits.length - 1}` : ""}</button>`;
+  if (next.length) {
+    html += `<span class="muted">plays</span>` + next.slice(0, 4).map((n) => moveChip(pos, n.uci, next.length > 1 ? String(n.count) : "", "study")).join("") +
+      `<button type="button" class="chip" data-follow>Follow ▸</button>`;
+  } else {
+    html += `<span class="muted">where it ends</span>`;
+  }
   el.innerHTML = html;
 }
 
@@ -1352,45 +1468,68 @@ function renderEdMoves() {
   const el = $("ed-moves");
   let html = "";
   ed.sans.forEach((san, i) => {
+    const sideMove = !!ed.side && i >= ed.side.at;
     if (i % 2 === 0) html += `<span class="num">${i / 2 + 1}.</span>`;
-    html += `<button type="button" data-ply="${i + 1}"${i + 1 === ed.ply ? ' class="cur"' : ""}>${san}</button>`;
+    else if (sideMove && i === ed.side.at) html += `<span class="num">${Math.floor(i / 2) + 1}...</span>`;
+    const verdict = ed.mode === "analysis" && edVerdict(i);
+    const cls = [i + 1 === ed.ply && "cur", sideMove && "var"].filter(Boolean).join(" ");
+    html += `<button type="button" data-ply="${i + 1}"${cls ? ` class="${cls}"` : ""}>${san}${verdict ? `<span class="glyph ${verdict}">${GLYPHS[verdict]}</span>` : ""}</button>`;
   });
-  if (!ed.sans.length) html = `<span class="hint">Play the first move on the board, or tap one of Maia's.</span>`;
-  const end = ed.moves.length && gameResult(ed.positions);
+  if (!ed.sans.length) html = `<span class="hint">${ed.mode === "sandbox" ? "Move either side to start." : "Play the first move on the board, or tap one of the moves above."}</span>`;
+  const end = ed.path.length && gameResult(ed.positions);
   if (end) html += `<span class="result">${end.result.replace("1/2-1/2", "½–½")}</span>`;
   el.innerHTML = html;
   const cur = el.querySelector(".cur") || (ed.ply === 0 ? el.firstElementChild : el.lastElementChild);
   if (cur) el.scrollLeft = cur.offsetLeft - el.clientWidth / 2 + cur.offsetWidth / 2;
 }
 
-/** Save: your version of a library game, changes to your own game, or a new game. */
+/** Save: editing changes the study; the sandbox and analysis keep the moves on the board as a new study. */
 async function edSave() {
-  if (!ed || ed.filling || !ed.moves.length) return;
-  const builtIn = !!ed.key && !ed.custom;
-  const own = !!ed.key && ed.custom;
+  if (!ed || ed.filling || !ed.path.length) return;
+  if (ed.mode === "edit") { await edSaveEdit(); return; }
   const ownCount = games().filter((g) => g.custom).length;
-  const actions = builtIn ? [["new", "Save as new"], ["save", "Replace"]] : own ? [["new", "Save as new"], ["save", "Save"]] : [["save", "Save"]];
+  const suggested = ed.mode === "analysis" ? `${ed.name}${ed.side ? `, ${edMoveLabel(ed.side.at)}` : ""}` : `Study ${ownCount + 1}`;
+  const r = await askName({
+    title: "Save as a study", value: suggested, actions: [["save", "Save"]],
+    note: "All the moves on the board, from the first, go into your studies, to train, test and review like the others.",
+  });
+  if (!r || !ed) return;
+  const now = new Date().toISOString();
+  const key = "c" + Date.now().toString(36);
+  store.lines[key] = { name: r.name || suggested, moves: ed.path.slice(), created: now, updated: now };
+  invalidateStudies();
+  save();
+  renderEditor();
+  toast(`Saved as a study: ${store.lines[key].name}`, { label: "Open", fn: () => { ed = null; showLibrary(); openLine(gameByKey(key)); } });
+}
+
+/** Editing: your version of a library game, changes to your own study, or a copy as a new one. */
+async function edSaveEdit() {
+  const builtIn = !!ed.key && !ed.custom;
+  const ownCount = games().filter((g) => g.custom).length;
+  const actions = builtIn ? [["new", "Save as new"], ["save", "Replace"]] : [["new", "Save as new"], ["save", "Save"]];
   const note = builtIn
-    ? `Replace: your version takes the place of game #${ed.no} (its page can restore the original), and your progress on it starts again. Save as new: game #${ed.no} stays as it is and this becomes a game of your own.`
-    : own ? "Save: your progress on this game starts again. Save as new: keeps this game as it was." : "It goes into your games, to train and test like the others.";
-  const r = await askName({ title: "Save game", value: builtIn && ed.name === `Game #${ed.no}` ? "" : ed.name || `My game ${ownCount + 1}`, note, actions });
+    ? `Replace: your version takes the place of game #${ed.no} (its page can restore the original), and your progress on it starts again. Save as new: game #${ed.no} stays as it is and this becomes a study of your own.`
+    : "Save: your progress on this study starts again. Save as new: keeps this one as it was.";
+  const r = await askName({ title: "Save", value: builtIn && ed.name === `Game #${ed.no}` ? "" : ed.name || `Study ${ownCount + 1}`, note, actions });
   if (!r || !ed) return;
   const now = new Date().toISOString();
   let key = ed.key;
-  if (r.action === "new" || !key) {
+  if (r.action === "new") {
     key = "c" + Date.now().toString(36);
-    store.lines[key] = { name: r.name || `My game ${ownCount + 1}`, moves: ed.moves.slice(), created: now, updated: now };
+    store.lines[key] = { name: r.name || `Study ${ownCount + 1}`, moves: ed.main.slice(), created: now, updated: now };
   } else {
     const l = (store.lines[key] ||= {});
     const original = builtIn && library ? library.games.find((g) => g.key === key) : null;
-    if (original && original.moves.join(" ") === ed.moves.join(" ")) delete l.moves; // the same as the library's
-    else l.moves = ed.moves.slice();
+    if (original && original.moves.join(" ") === ed.main.join(" ")) delete l.moves; // the same as the library's
+    else l.moves = ed.main.slice();
     l.updated = now;
-    if (r.name && (own || r.name !== `Game #${ed.no}`)) l.name = r.name;
+    if (r.name && (!builtIn || r.name !== `Game #${ed.no}`)) l.name = r.name;
     else if (builtIn) delete l.name;
     if (builtIn && !l.name && !l.moves) delete store.lines[key];
     if (edDirty()) resetProgress(key);
   }
+  invalidateStudies();
   save();
   ed = null;
   toast("Saved");
@@ -1649,7 +1788,7 @@ $("result").addEventListener("click", (e) => {
   else if (act === "library") showLibrary();
   else if (act === "pgn") copyPgn();
   else if (act === "close") { resultHidden = true; renderResult(); }
-  else if (act === "analyse") startAnalysis();
+  else if (act === "analyse") openAnalysis();
   else if (act === "train" || act === "test") restartLine(act);
   else if (act === "review" || act === "learn") {
     const next = act === "review" ? dueGames(games(), store.progress, settings.trainSide)[0] : nextNew(games(), store.progress, settings.trainSide);
@@ -1710,7 +1849,8 @@ $("search").addEventListener("input", () => {
   librarySearch = $("search").value;
   renderBrowse();
 });
-$("new-line").addEventListener("click", () => openEditor(null));
+$("new-line").addEventListener("click", () => openSandbox("library"));
+$("home-sandbox").addEventListener("click", () => openSandbox("home"));
 $("line-sheet").addEventListener("close", () => {
   const v = $("line-sheet").returnValue;
   if (!sheetGame) return;
@@ -1750,10 +1890,21 @@ $("ed-moves").addEventListener("click", (e) => {
   renderEditor();
   edLookup();
 });
-$("ed-info").addEventListener("click", (e) => {
-  const b = e.target.closest("button[data-play]");
-  if (!b || !ed || ed.filling || ed.waiting) return;
-  edPlay(b.dataset.play);
+$("ed-chips").addEventListener("click", (e) => {
+  if (!ed || ed.filling || ed.waiting) return;
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.play) edPlay(b.dataset.play);
+  else if ("back" in b.dataset) edBackToGame();
+});
+$("ed-study").addEventListener("click", (e) => {
+  if (!ed || ed.filling || ed.waiting) return;
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.play) edPlay(b.dataset.play);
+  else if ("follow" in b.dataset) edFollow();
+  else if ("solve" in b.dataset) edFinish();
+  else if (b.dataset.open) openLine(gameByKey(b.dataset.open));
 });
 
 function step(delta) {

@@ -67,6 +67,13 @@ test("Stockfish finds a mate in one and a quiet best move", async () => {
     const [a, b] = await Promise.all([sf.analyse([], { depth: 8 }), sf.analyse(["e2e4"], { depth: 8 })]);
     assert.ok(a.best && "cp" in a.score && Math.abs(a.score.cp) < 100, JSON.stringify(a));
     assert.ok(b.best && b.depth >= 8, JSON.stringify(b));
+    // The best three moves, best first; and back to one.
+    const three = await sf.analyse(["e2e4", "e7e5", "f1c4", "b8c6", "d1h5", "g8f6"], { depth: 8, multipv: 3 });
+    assert.equal(three.lines.length, 3);
+    assert.deepEqual(three.lines[0], { uci: "h5f7", score: { mate: 1 }, depth: three.lines[0].depth });
+    assert.equal(new Set(three.lines.map((l) => l.uci)).size, 3);
+    const one = await sf.analyse(["e2e4"], { depth: 8 });
+    assert.equal(one.lines.length, 1);
   } finally {
     if (worker) worker.proc.kill();
   }

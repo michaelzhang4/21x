@@ -7,7 +7,7 @@ import { Position, gameResult } from "../js/rules.js";
 import {
   LIBRARY_URL, readLibrary, nodeAt, choicesAt, parentBranch, formatLine, bookAnalysis, parseEval,
   gameKey, recordTest, recordTraining, isLearned, isDue, nextNew, dueGames, addDays, REVIEW_DAYS,
-  allGames, searchGames, lineEnd, moveWords,
+  allGames, searchGames, lineEnd, moveWords, positionIndex, studyMoves,
 } from "../js/library.js";
 
 // 1.e4 (60%) c5 and then 2.Nf3 (70%) g6 or 2.c3 (20%) g6; or 1.d4 (40%) d5. Three games.
@@ -128,6 +128,26 @@ test("search: every word, in the name, the number or the moves", () => {
   assert.deepEqual(keys("1...d5 2.bf4+"), ["ca"]);
   assert.deepEqual(keys("c5 london"), []);
   assert.deepEqual(moveWords(["e2e4", "c7c5"]), ["e4", "1.e4", "c5", "1...c5"]);
+});
+
+test("positions in the games, whatever the move order", () => {
+  const games = allGames(readLibrary(tiny), { ca: { name: "Mine", moves: ["g1f3", "c7c5", "e2e4", "g7g6"], created: "1" } });
+  const index = positionIndex(games);
+  const at = (moves) => {
+    let pos = Position.start();
+    for (const u of moves) pos = pos.play(pos.moveFromUci(u));
+    return studyMoves(index, pos);
+  };
+  // 1.e4 c5: in the three library games that start so (not 1.d4, not "Mine" yet).
+  const sicilian = at(["e2e4", "c7c5"]);
+  assert.deepEqual(sicilian.hits.map((h) => h.game.key), ["g", "g01"]);
+  assert.deepEqual(sicilian.next.map((n) => [n.uci, n.count]), [["g1f3", 1], ["c2c3", 1]]);
+  // 1.e4 c5 2.Nf3 g6 and 1.Nf3 c5 2.e4 g6 are the same position.
+  const same = at(["e2e4", "c7c5", "g1f3", "g7g6"]);
+  assert.deepEqual(same.hits.map((h) => [h.game.key, h.ply]), [["ca", 4], ["g", 4]]);
+  assert.deepEqual(same.next.map((n) => n.uci), ["d2d4"]); // "Mine" ends there
+  assert.deepEqual(at(["a2a3"]).hits, []);
+  assert.equal(at([]).hits.length, games.length); // the start is in every game
 });
 
 test("how a line ends", () => {

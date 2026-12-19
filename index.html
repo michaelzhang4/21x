@@ -54,7 +54,10 @@
 
       <button id="play" class="primary" type="button">Play</button>
 
-      <h2>Opening trainer</h2>
+      <div class="list-head">
+        <h2>Opening trainer</h2>
+        <button id="home-sandbox" class="link" type="button">Sandbox ›</button>
+      </div>
       <button id="open-library" class="resume" type="button"></button>
 
       <footer class="home-foot">
@@ -90,7 +93,7 @@
 
         <div class="list-head">
           <h2>Games</h2>
-          <button id="new-line" class="link" type="button">+ New game</button>
+          <button id="new-line" class="link" type="button">Sandbox ›</button>
         </div>
         <input id="search" class="search" type="search" placeholder="Search names and moves (e.g. Maroczy, Nc6, #12)" autocomplete="off" aria-label="Search games">
         <div class="chips" id="filters" role="radiogroup" aria-label="Show">
@@ -123,6 +126,8 @@
         <div id="ed-board" class="board" aria-label="Editing board"></div>
       </div>
       <div id="ed-info" class="analysis ed-info"></div>
+      <div id="ed-chips" class="ed-chips" aria-label="Moves to try"></div>
+      <div id="ed-study" class="ed-study" hidden></div>
       <div id="ed-moves" class="moves" aria-label="Moves"></div>
       <div class="controls ed-controls">
         <button id="ed-prev" type="button" aria-label="Previous move"><svg><use href="#i-prev"/></svg></button>
@@ -165,7 +170,6 @@
         <span class="material"></span>
       </div>
 
-      <div id="analysis" class="analysis" hidden></div>
 
       <div id="moves" class="moves" aria-label="Moves"></div>
 

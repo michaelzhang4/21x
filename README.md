@@ -8,9 +8,10 @@ network trained on millions of Lichess games to play the moves real people of a 
 play, mistakes included. It runs entirely in your browser: no server, no account, nothing you
 play leaves the device.
 
-It also has an **opening trainer**: a library of full games to memorise in the Hyperaccelerated
-Dragon, with Stockfish's best move for you at every turn against Maia 2500's most likely choices,
-and **Stockfish analysis** of any game you finish.
+It also has an **opening trainer** (a library of full games to memorise in the Hyperaccelerated
+Dragon, with Stockfish's best move for you at every turn against Maia 2500's most likely choices),
+**Stockfish analysis** of any game you finish, with your own ideas tried out as sidelines, and a
+**sandbox** to explore openings in and turn into new studies.
 
 ## Playing
 
@@ -74,8 +75,9 @@ first move to checkmate, in the Hyperaccelerated Dragon (1.e4 c5 2.Nf3 g6, and .
   side), **Cut** removes the moves after the position on the board. **Save** makes it *your
   version* of that game, in its place in the list (**Restore the original** on its page goes
   back), or **Save as new** keeps both. Saving changed moves starts that game's progress again.
-- **Your own games.** **+ New game** opens the same board at the first move. Your games are
-  trained, tested and reviewed like the library's, and come first in *Learn next*.
+- **Your own studies.** Make them in the [sandbox](#sandbox), or save a sideline from
+  [analysis](#analysis). They're trained, tested and reviewed like the library's games, and come
+  first in *Learn next*.
 - **Names and search.** **Rename** any game on its page. The search box finds games by name, by
   number (`#12`), or by moves, whole or begun (`Maroczy`, `Nc6`, `3.c3`, `2...g6`, `nf`); every word
   has to match. **Mine** lists your games, your versions and the ones you've named; **Learned**,
@@ -87,15 +89,35 @@ first move to checkmate, in the Hyperaccelerated Dragon (1.e4 c5 2.Nf3 g6, and .
 
 ## Analysis
 
-**Analyse**, on the card at the end of a game, runs Stockfish 19 over every position: the small
-WebAssembly build of [stockfish.js](https://github.com/nmrugg/stockfish.js) (1.9 MB), on the
-device, to depth 14 (a fraction of a second a position on a computer, a little more on a phone).
-Step through the game: the line under the board shows the evaluation (White's view), what the
-last move was worth and the better move if there was one, and a blue arrow shows Stockfish's move
-in the position. Moves are marked **?!** (inaccuracy), **?** (mistake) and **??** (blunder) by
-how much they dropped the player's winning chances: 10, 20 and 30 percentage points, as Lichess
-marks them. Each position's result is kept on the device, so nothing is analysed twice; positions
-in the opening library use the library's own Stockfish results (full Stockfish, much deeper).
+**Analyse**, on the card at the end of a game, opens it on the analysis board. Stockfish 19 (the
+small WebAssembly build of [stockfish.js](https://github.com/nmrugg/stockfish.js), 1.9 MB, on the
+device) goes through every position to depth 14 and marks the moves **?!** (inaccuracy), **?**
+(mistake) and **??** (blunder) by how much they dropped the player's winning chances: 10, 20 and 30
+percentage points, as Lichess marks them. Step through the game: under the board are the
+evaluation (White's view) and what the last move was worth, with the better move if there was
+one, then Stockfish's three best moves in the position with their evaluations; the blue arrow is
+its best.
+
+**Try your own ideas.** Move a piece in any position and that's a sideline (blue in the move
+list), evaluated as you go, so you can see whether the move you had in mind was better. Keep
+playing moves for either side, or tap one of Stockfish's. **↩ Game** goes back to the game, where
+the moves you've tried in a position show, with their evaluations, to go back into. **Solve**
+plays a sideline on to the end (Stockfish for you, Maia 2500 for the other side), and **Save**
+keeps the game up to there and then the sideline as a study to learn.
+
+Each position's result is kept on the device, so nothing is analysed twice; for its best move, a
+position in the opening library uses the library's own (full Stockfish, much deeper).
+
+## Sandbox
+
+**Sandbox ›** (on the home screen, and on the trainer's screen) is a board where you move both
+sides. Whenever the position is in one of your studies, whatever the move order that got there,
+a green row says which and what they play next (the green arrow); **Follow** plays the rest of
+that study. When it isn't, **Solve from here** plays on to the end (Stockfish for you, Maia 2500's
+most likely moves for the other side), and **Save** keeps all the moves as a new study, to train,
+test and review like the others. Stockfish's three best moves show in every position, and Maia's
+three most likely on the other side's move. **Cut** removes the moves after the position on the
+board; the sandbox keeps its moves until you change them.
 
 ## On your phone, offline
 
