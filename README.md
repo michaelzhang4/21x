@@ -2,7 +2,7 @@
 
 **▶ Live: [michaelzhang4.github.io/21x](https://michaelzhang4.github.io/21x/)**
 
-Play chess against human-like bots rated **1000 to 2000**, on your phone or computer, with no
+Play chess against human-like bots rated **1000 to 2500**, on your phone or computer, with no
 internet. The bots are [Maia-3](https://www.maiachess.com/) (the largest version, 79M), a neural
 network trained on millions of Lichess games to play the moves real people of a given rating
 play, mistakes included. It runs entirely in your browser: no server, no account, nothing you
@@ -10,7 +10,7 @@ play leaves the device.
 
 ## Playing
 
-- Pick an opponent: **Maia 1000, 1100, … 2000** (eleven bots, 100 points apart), and your colour
+- Pick an opponent: **Maia 1000, 1100, … 2500** (sixteen bots, 100 points apart), and your colour
   (White, Black or random). Under each bot you'll see your record against it.
 - Move by tapping a piece and then a square, or by dragging. Legal moves are shown as dots.
 - **Take back** undoes your last move (and Maia's reply). **◀ ▶** (or the arrow keys) step
@@ -46,7 +46,9 @@ Maia-3 is a transformer that treats the 64 squares as tokens (CSSLab, University
 *Chessformer*, ICLR 2026). For each move it gets the current position, the seven positions
 before it and both players' ratings; here both are set to the bot's level. It returns a
 probability for every legal move, and a predicted result. There is no search, so its strength
-comes entirely from imitating people at that rating.
+comes entirely from imitating people at that rating. Maia-3 was trained with every 100-point
+rating band from 600 to 2600 equally represented (everything above 2600 counts as one band),
+which is why the bots go up to 2500.
 
 This app uses **Maia3-79M**, the largest published Maia-3: 78 million parameters, stored as 8-bit
 integers in 80 MB (the original float32 file is 316 MB). On 10,452 positions from held-out

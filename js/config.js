@@ -14,5 +14,8 @@ export const MODEL_PARTS = [
 export const MODEL_BYTES = MODEL_PARTS.reduce((sum, p) => sum + p.bytes, 0);
 export const MODEL_CACHE = "maia-model";
 
-/** The bots: Maia-3 conditioned on these Lichess ratings. */
-export const LEVELS = [1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, 2000];
+/**
+ * The bots: Maia-3 conditioned on these Lichess ratings. Maia-3 was trained with every 100 points
+ * from 600 to 2600 equally represented (and one group above 2600), so 2500 is still well covered.
+ */
+export const LEVELS = [1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, 2000, 2100, 2200, 2300, 2400, 2500];

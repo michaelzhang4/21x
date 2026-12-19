@@ -411,14 +411,6 @@ function announce(text) {
 
 // ---------- Home ----------
 
-const LEVEL_NOTES = [
-  [1000, "A beginner who knows the rules. Leaves pieces hanging now and then."],
-  [1300, "An improving player: sensible moves, but misses tactics."],
-  [1600, "Around the middle of Lichess: knows the main ideas, still blunders under pressure."],
-  [1900, "An experienced club player: spots most tactics and converts an advantage."],
-  [2000, "A strong club player who rarely gives anything away."],
-];
-
 function renderHome() {
   const levels = $("levels");
   levels.innerHTML = LEVELS.map((lv) => {
@@ -427,7 +419,6 @@ function renderHome() {
     return `<button type="button" role="radio" aria-checked="${lv === settings.level}" data-level="${lv}"
       aria-label="Maia ${lv}${s ? `, your record ${s.w} won ${s.d} drawn ${s.l} lost` : ""}"><b>${lv}</b><small>${rec}</small></button>`;
   }).join("");
-  const note = LEVEL_NOTES.find(([max]) => settings.level <= max)[1];
   $("level-note").textContent = ``;
   for (const b of $("colors").querySelectorAll("button")) b.setAttribute("aria-checked", String(b.dataset.color === settings.color));
   const g = game();

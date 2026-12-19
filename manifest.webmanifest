@@ -1,7 +1,7 @@
 {
   "name": "Maia Offline",
   "short_name": "Maia",
-  "description": "Human-like Maia chess bots rated 1000 to 2000. Runs on your device and works offline.",
+  "description": "Human-like Maia chess bots rated 1000 to 2500. Runs on your device and works offline.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
