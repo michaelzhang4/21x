@@ -16,3 +16,9 @@ npm-debug.log*
 __pycache__/
 .venv/
 *.pt
+
+# Opening library build (tools/build-library.js): cache and logs
+tools/library-cache.json
+tools/library-cache.json.tmp
+tools/library-build.log
+tools/library-build.out

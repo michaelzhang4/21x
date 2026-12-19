@@ -3,8 +3,9 @@
 // (npm run stamp); when it changes, browsers install the new files and drop the old ones.
 //
 // The Maia model (model/*.bin, 80 MB in four parts) is stored by the engine worker in its own
-// cache, "maia-model", so app updates don't download it again.
-const VERSION = "8f947f9d9d81";
+// cache, "maia-model", so app updates don't download it again. Stockfish (vendor/stockfish, 1.9 MB)
+// and the opening library (library/) are app files like the rest.
+const VERSION = "77c8936566f2";
 const APP_CACHE = "maia-app-" + VERSION;
 const MODEL_CACHE = "maia-model";
 const FILES = [
@@ -15,15 +16,20 @@ const FILES = [
   "manifest.webmanifest",
   "icon-180.png",
   "icon-512.png",
+  "js/analysis.js",
   "js/app.js",
   "js/board.js",
   "js/config.js",
   "js/engine-worker.js",
   "js/kernels.js",
+  "js/library.js",
   "js/maia3.js",
   "js/part-worker.js",
   "js/parts.js",
   "js/rules.js",
+  "vendor/stockfish/stockfish-19-lite-single.js",
+  "vendor/stockfish/stockfish-19-lite-single.wasm",
+  "library/hyperdragon.json",
 ];
 
 self.addEventListener("install", (event) => {

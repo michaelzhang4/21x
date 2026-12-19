@@ -23,7 +23,10 @@ test("every file the service worker caches exists", () => {
 
 test("every app file is cached for offline use", () => {
   const app = ["index.html", "app.css", "pieces.css", "manifest.webmanifest",
-    ...readdirSync(new URL("js/", root)).filter((f) => f.endsWith(".js")).map((f) => "js/" + f)];
+    ...readdirSync(new URL("js/", root)).filter((f) => f.endsWith(".js")).map((f) => "js/" + f),
+    // Stockfish (analysis) and the opening library.
+    ...readdirSync(new URL("vendor/stockfish/", root)).filter((f) => /\.(js|wasm)$/.test(f)).map((f) => "vendor/stockfish/" + f),
+    ...readdirSync(new URL("library/", root)).filter((f) => f.endsWith(".json")).map((f) => "library/" + f)];
   for (const f of app) assert.ok(files.includes(f), `${f} missing from sw.js FILES`);
   // ...and everything index.html and the manifest point at.
   const html = read("index.html").toString();

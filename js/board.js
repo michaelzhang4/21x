@@ -30,6 +30,13 @@ export class BoardView {
       this.squares.push(d);
       el.appendChild(d);
     }
+    // Arrows (the move to play when training, Stockfish's best move): an SVG over the pieces,
+    // in board units (one square = 1).
+    this.arrowLayer = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    this.arrowLayer.setAttribute("class", "arrows");
+    this.arrowLayer.setAttribute("viewBox", "0 0 8 8");
+    this.arrowLayer.setAttribute("aria-hidden", "true");
+    el.appendChild(this.arrowLayer);
     this.layout();
     el.addEventListener("pointerdown", (e) => this.pointerDown(e));
     el.addEventListener("pointermove", (e) => this.pointerMove(e));
@@ -68,9 +75,32 @@ export class BoardView {
     });
   }
 
+  /** Draw arrows: [{ from, to, kind }] (kind is a CSS class: "hint" or "best"). */
+  drawArrows(arrows = []) {
+    let svg = "";
+    for (const { from, to, kind } of arrows) {
+      const [c1, r1] = this.cell(from), [c2, r2] = this.cell(to);
+      const x1 = c1 + 0.5, y1 = r1 + 0.5, x2 = c2 + 0.5, y2 = r2 + 0.5;
+      const len = Math.hypot(x2 - x1, y2 - y1);
+      if (!len) continue;
+      const ux = (x2 - x1) / len, uy = (y2 - y1) / len; // along the arrow
+      const px = -uy, py = ux;                          // across it
+      const shaft = 0.09, head = 0.26, headLen = 0.42, start = 0.18;
+      const sx = x1 + ux * start, sy = y1 + uy * start; // start a little off the piece's centre
+      const bx = x2 - ux * headLen, by = y2 - uy * headLen;
+      const pts = [
+        [sx + px * shaft, sy + py * shaft], [bx + px * shaft, by + py * shaft], [bx + px * head, by + py * head],
+        [x2, y2], [bx - px * head, by - py * head], [bx - px * shaft, by - py * shaft], [sx - px * shaft, sy - py * shaft],
+      ];
+      svg += `<polygon class="${kind || "hint"}" points="${pts.map(([x, y]) => `${x.toFixed(3)},${y.toFixed(3)}`).join(" ")}"/>`;
+    }
+    this.arrowLayer.innerHTML = svg;
+  }
+
   /**
    * Show a position. state: { board, orientation, lastMove: {from, to} | null, check (square or -1),
-   * interactive, showDests, animate: [{from, to}] pieces to slide (already at `to` in board) }.
+   * interactive, showDests, animate: [{from, to}] pieces to slide (already at `to` in board),
+   * arrows: [{ from, to, kind }] }.
    */
   render(state) {
     this.cancelDrag();
@@ -105,6 +135,7 @@ export class BoardView {
       this.place(el, a.to);
       el.addEventListener("transitionend", () => el.classList.remove("anim"), { once: true });
     }
+    this.drawArrows(state.arrows);
     this.paint();
   }
 

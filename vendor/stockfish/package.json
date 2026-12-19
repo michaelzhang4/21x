@@ -1,0 +1,4 @@
+{
+  "//": "stockfish.js is a classic script; this lets Node run it too (the tests do)",
+  "type": "commonjs"
+}

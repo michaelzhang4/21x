@@ -5,3 +5,6 @@
 # Generated test data: keep it out of language stats and collapsed in diffs.
 test/vectors/*.json linguist-generated=true
 pieces.css linguist-generated=true
+*.wasm binary
+library/*.json linguist-generated=true
+vendor/** linguist-vendored

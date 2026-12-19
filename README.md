@@ -8,10 +8,14 @@ network trained on millions of Lichess games to play the moves real people of a 
 play, mistakes included. It runs entirely in your browser: no server, no account, nothing you
 play leaves the device.
 
+It also has an **opening trainer**: a library of full games to memorise in the Hyperaccelerated
+Dragon, with Stockfish's best move for you at every turn against Maia 2500's most likely choices,
+and **Stockfish analysis** of any game you finish.
+
 ## Playing
 
-- Pick an opponent: **Maia 1000, 1100, … 2500** (sixteen bots, 100 points apart), and your colour
-  (White, Black or random). Under each bot you'll see your record against it.
+- Pick an opponent from the list, **Maia 1000, 1100, … 2500** (sixteen bots, 100 points apart),
+  and your colour (White, Black or random). Your record against the chosen bot shows beside it.
 - Move by tapping a piece and then a square, or by dragging. Legal moves are shown as dots.
 - **Take back** undoes your last move (and Maia's reply). **◀ ▶** (or the arrow keys) step
   through the game; tap any move in the list to see that position. **Flip** turns the board.
@@ -19,6 +23,7 @@ play leaves the device.
   the fifty-move rule (the last two automatically, as on Lichess). **Copy PGN** puts the game on
   your clipboard, for analysis anywhere.
 - A game in progress is saved, so you can close the app and carry on later.
+- After a game, **Analyse** runs Stockfish over it (see [Analysis](#analysis)).
 
 **Settings** has how Maia picks its moves:
 
@@ -30,6 +35,46 @@ play leaves the device.
 
 Ratings are Lichess ratings (Lichess's average is around 1500; its ratings run higher than FIDE's
 or chess.com's at the low end).
+
+## Opening trainer
+
+**Opening trainer** on the home screen opens the library: full games to learn by heart, from the
+first move to checkmate, in the Hyperaccelerated Dragon (1.e4 c5 2.Nf3 g6, and ...c5, ...g6,
+...Bg7 against White's other first moves).
+
+- **The games.** White is Maia 2500. At each of White's first five moves the library follows
+  Maia's three most likely moves, leaving out any it plays less than 1% of the time (at a
+  recapture the other two are usually blunders no 2500 player makes), so every common set-up is
+  there: 169 games. After that White plays its single most likely move. Your moves (Black) are
+  always Stockfish 19's best, except that you start with ...c5, ...g6 and ...Bg7 whenever
+  Stockfish rates the next of them within 0.3 pawns of its own choice. Against 1.d4 and 1.b4 it's Stockfish's moves from the start. Games are
+  numbered from the most likely (#1 is the main line).
+- **Learn** (*Learn game #n*, or **Train** on any game): the app plays White's moves; a green
+  arrow shows yours. Any other move is refused, with the right one named.
+- **Test** (from memory): no arrows. White keeps to the game as long as you do. If you leave the
+  line, you're told the game's move and can take yours back; or play on, and Maia carries on
+  from there at the rating you choose (default 2500). You pass by playing the whole game without
+  leaving it.
+- **Reviews.** A game is *learned* once you pass a test. It comes back for review after 1, 3, 7,
+  14, 30, 60 and 120 days as you keep passing; a slip brings it back the next day. **Review**
+  on the trainer screen tests the most overdue game. Learning three or four new games a day gets
+  through the library in six to eight weeks.
+- **Browse** the library by White's choices (with how often Maia 2500 plays each) down to the
+  games; tap a game to read it through, then train or test it.
+- **You play** Black (the library's side) or White (then you learn Maia's moves and the app plays
+  Stockfish's). Progress is kept for each side.
+
+## Analysis
+
+**Analyse**, on the card at the end of a game, runs Stockfish 19 over every position: the small
+WebAssembly build of [stockfish.js](https://github.com/nmrugg/stockfish.js) (1.9 MB), on the
+device, to depth 14 (a fraction of a second a position on a computer, a little more on a phone).
+Step through the game: the line under the board shows the evaluation (White's view), what the
+last move was worth and the better move if there was one, and a blue arrow shows Stockfish's move
+in the position. Moves are marked **?!** (inaccuracy), **?** (mistake) and **??** (blunder) by
+how much they dropped the player's winning chances: 10, 20 and 30 percentage points, as Lichess
+marks them. Each position's result is kept on the device, so nothing is analysed twice; positions
+in the opening library use the library's own Stockfish results (full Stockfish, much deeper).
 
 ## On your phone, offline
 
@@ -68,22 +113,26 @@ JavaScript, about ten times slower.
 
 ## Privacy
 
-Nothing is sent anywhere. The page stores your settings, the game in progress and your
-win/draw/loss record in the browser's local storage, and the app files and the model in its
-cache storage.
+Nothing is sent anywhere. The page stores your settings, the game in progress, your
+win/draw/loss record and your opening-trainer progress in the browser's local storage, Stockfish's
+analysis in IndexedDB, and the app files and the model in its cache storage.
 
 ## Repository layout
 
 | Path | What it is |
 | --- | --- |
 | `index.html`, `app.css`, `pieces.css` | The page, its styles, and the chess pieces as data URIs |
-| `js/app.js` | Screens, game flow, settings, saving |
+| `js/app.js` | Screens, game flow (play, train, test), settings, saving |
 | `js/board.js` | The board: drawing, tapping and dragging, promotion picker |
 | `js/rules.js` | Chess rules: legal moves, SAN, FEN, how games end, PGN |
 | `js/maia3.js` | Maia-3: reads and splits the weights, runs the network, predicts moves |
 | `js/kernels.js` | Matrix multiplies: WebAssembly SIMD (assembled at load time) and a JavaScript fallback |
 | `js/parts.js`, `js/part-worker.js` | Helper threads that each run a slice of the network |
 | `js/engine-worker.js` | Web Worker that downloads/caches the model and answers "your move" |
+| `js/library.js` | The opening library: reading it, browsing, review schedule |
+| `js/analysis.js` | Stockfish in a worker, move verdicts, the store of analysed positions |
+| `library/hyperdragon.json` | The opening library: 169 games as a tree of moves (made by `tools/build-library.js`) |
+| `vendor/stockfish/` | Stockfish 19, lite single-threaded WebAssembly build of stockfish.js (GPL-3.0, `Copying.txt`) |
 | `js/config.js` | The model's parts, their sizes and checksums; the bot ratings |
 | `model/maia3-79m.*.bin` | Maia3-79M weights in four parts (AGPL-3.0, see [model/README.md](model/README.md)) |
 | `sw.js`, `manifest.webmanifest`, `icon-*.png` | Offline support and home-screen install |
@@ -102,7 +151,7 @@ npm run serve        # python -m http.server 8000, then open http://localhost:80
 Tests need [Node.js](https://nodejs.org/) 20+ and nothing else:
 
 ```bash
-npm test             # rules, the Maia engine, threads, and the offline setup (about 75 s)
+npm test             # rules, the Maia engine, threads, offline setup, opening library, analysis (about 75 s)
 ```
 
 - **Rules**: perft node counts on the six standard test positions (to depth 4 or 5, up to
@@ -120,6 +169,11 @@ npm test             # rules, the Maia engine, threads, and the offline setup (a
   and a helper that fails or stops answering is noticed.
 - **Offline**: every file the page loads is cached by `sw.js`, `sw.js`'s version is current,
   and `js/config.js` matches the model files.
+- **Opening library**: browsing, numbering and the review schedule on a small made-up library;
+  and the real one move by move: every move legal, every game ending as recorded, one reply for
+  Black everywhere, the ...c5 / ...g6 / ...Bg7 set-up where it should be.
+- **Analysis**: scores and the ?! / ? / ?? thresholds, and the shipped Stockfish itself (run by
+  Node) finding a mate in one.
 
 After changing any app file, run `npm run stamp` to update the version in `sw.js` (the tests
 remind you); browsers then pick up the new files.
@@ -134,6 +188,26 @@ node tools/eval-accuracy.js games.pgn 60
 On the first 28 rated blitz and rapid games of Lichess's October 2025 file (1,793 moves, after
 Maia-3's training data), the app's engine predicts the move actually played 57.8% of the time
 (the earlier Maia3-5M version: 56.3%).
+
+### Building the opening library
+
+`tools/build-library.js` makes `library/hyperdragon.json`. It needs a native Stockfish (from
+[stockfishchess.org](https://stockfishchess.org/download/); the library was made with Stockfish 19)
+and runs Maia in Node:
+
+```bash
+node tools/build-library.js --stockfish path/to/stockfish.exe            # 169 games, a few hours
+node tools/build-library.js --stockfish path/to/stockfish.exe --branch 6 # branch at move 6 too: reuses the above
+node tools/build-library.js --from-cache                                 # write out what's finished so far
+```
+
+Black's moves get 1M nodes of search each (4M for the first eight, which many games share).
+`--tolerance 50` would keep the set-up moves within half a pawn instead of 0.3, and `--min-p 0`
+would keep all of Maia's top three moves (241 games). Every result goes into
+`tools/library-cache.json` (not in git) as it arrives, so a build can be stopped and resumed, and
+a bigger `--branch` or another `--tolerance` or `--min-p` only works out what's new. It runs at
+below-normal priority. See the top of the file for the options. After a new library, run
+`npm run stamp`.
 
 ### Regenerating the model and test data
 
@@ -176,8 +250,15 @@ first version of Maia Offline (commit `66def0d`) used Maia3-5M (10 MB) in plain 
   ([github.com/CSSLab/maia3](https://github.com/CSSLab/maia3)). The weights in `model/` are
   **AGPL-3.0**, see [model/README.md](model/README.md). Because the app ships them, the app as
   a whole is distributed under the AGPL's terms: its complete source is this repository.
+- **Stockfish** 19: the Stockfish developers
+  ([github.com/official-stockfish/Stockfish](https://github.com/official-stockfish/Stockfish)),
+  GPL-3.0. The app ships the lite single-threaded WebAssembly build of stockfish.js by Nathan Rugg
+  and Chess.com ([github.com/nmrugg/stockfish.js](https://github.com/nmrugg/stockfish.js), v19.0.2),
+  GPL-3.0, in `vendor/stockfish/` with the license text; its source is at those links. The
+  opening library's moves for Black were worked out with the native Stockfish 19.
 - **Pieces**: Colin M.L. Burnett ("Cburnett"),
   [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces), used under
   the BSD license.
 
-This project is not affiliated with or endorsed by the CSSLab, the Maia project or Lichess.
+This project is not affiliated with or endorsed by the CSSLab, the Maia project, Stockfish or
+Lichess.

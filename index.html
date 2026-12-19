@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#1e1c19">
-  <meta name="description" content="Play human-like Maia chess bots rated 1000 to 2500. Runs on your device and works offline.">
+  <meta name="description" content="Play human-like Maia chess bots rated 1000 to 2500, memorise opening lines and analyse your games with Stockfish. Runs on your device and works offline.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Maia Offline">
@@ -39,8 +39,11 @@
 
       <button id="resume" class="resume" type="button" hidden></button>
 
-      <h2>Opponent</h2>
-      <div id="levels" class="levels" role="radiogroup" aria-label="Opponent rating"></div>
+      <h2><label for="level">Opponent</label></h2>
+      <div class="picker">
+        <select id="level"></select>
+        <span id="level-record" class="picker-record"></span>
+      </div>
 
       <h2>You play</h2>
       <div class="seg" id="colors" role="radiogroup" aria-label="Your colour">
@@ -51,10 +54,39 @@
 
       <button id="play" class="primary" type="button">Play</button>
 
+      <h2>Opening trainer</h2>
+      <button id="open-library" class="resume" type="button"></button>
+
       <footer class="home-foot">
         <span id="engine-status" class="engine-status" aria-live="polite"></span>
         <button id="home-settings" class="link" type="button">Settings</button>
       </footer>
+    </section>
+
+    <!-- Opening trainer: the library of games to memorise -->
+    <section id="library" class="screen" hidden>
+      <div class="topbar">
+        <button id="library-back" class="icon" type="button" aria-label="Home"><svg><use href="#i-back"/></svg></button>
+        <div class="topbar-title" id="library-title">Opening trainer</div>
+        <button id="library-settings" class="icon" type="button" aria-label="Settings"><svg><use href="#i-gear"/></svg></button>
+      </div>
+      <div class="library-body">
+        <p id="library-summary" class="library-summary"></p>
+        <button id="learn-next" class="primary big" type="button"></button>
+        <button id="review-due" class="big" type="button" hidden></button>
+
+        <h2>You play</h2>
+        <div class="seg two" id="train-side" role="radiogroup" aria-label="Your side">
+          <button type="button" role="radio" data-side="b"><span class="piece bk"></span>Black</button>
+          <button type="button" role="radio" data-side="w"><span class="piece wk"></span>White</button>
+        </div>
+        <label class="row"><span>If you leave the line in a test, play on against</span><select id="train-level"></select></label>
+
+        <h2>All games</h2>
+        <div id="browse-path" class="browse-path"></div>
+        <div id="browse" class="browse"></div>
+        <p id="library-about" class="library-about muted"></p>
+      </div>
     </section>
 
     <!-- Game -->
@@ -77,14 +109,8 @@
           <div class="result-title" id="result-title"></div>
           <div class="result-reason" id="result-reason"></div>
           <div class="result-record" id="result-record"></div>
-          <div class="result-actions">
-            <button id="rematch" class="primary" type="button">Play again</button>
-            <button id="result-new" type="button">New opponent</button>
-          </div>
-          <div class="result-actions small">
-            <button id="copy-pgn" class="link" type="button">Copy PGN</button>
-            <button id="result-close" class="link" type="button">See the board</button>
-          </div>
+          <div class="result-actions" id="result-main"></div>
+          <div class="result-actions small" id="result-small"></div>
         </div>
       </div>
 
@@ -93,6 +119,8 @@
         <span class="who"><span class="name"></span><span class="status"></span></span>
         <span class="material"></span>
       </div>
+
+      <div id="analysis" class="analysis" hidden></div>
 
       <div id="moves" class="moves" aria-label="Moves"></div>
 
@@ -144,13 +172,28 @@
           Ratings are Lichess ratings.</p>
         <p>The 80 MB network is downloaded once and kept on your device; Maia then works with no internet.
           Nothing you play leaves your device.</p>
+        <p>Analysis and the opening trainer's moves for you: <a href="https://stockfishchess.org/" target="_blank" rel="noopener">Stockfish</a> 19
+          (on this device, the small WebAssembly build of stockfish.js), GPL-3.0.</p>
         <p>Maia-3 weights: AGPL-3.0, by CSSLab. Pieces: Colin M.L. Burnett, BSD.
           <a href="https://github.com/michaelzhang4/21x" target="_blank" rel="noopener">Source and licenses</a>.
-          Not affiliated with the Maia project.</p>
+          Not affiliated with the Maia project or Stockfish.</p>
         <p id="about-engine" class="muted"></p>
       </details>
 
       <div class="dialog-actions"><button class="primary" value="close">Done</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="line-sheet" aria-labelledby="line-title">
+    <form method="dialog">
+      <h2 id="line-title"></h2>
+      <p id="line-status" class="line-status"></p>
+      <div id="line-moves" class="line-moves"></div>
+      <div class="dialog-actions">
+        <button value="close" type="submit">Close</button>
+        <button value="test" type="submit">Test</button>
+        <button value="train" type="submit" class="primary">Train</button>
+      </div>
     </form>
   </dialog>
 
