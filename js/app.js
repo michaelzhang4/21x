@@ -419,7 +419,6 @@ function renderHome() {
     return `<button type="button" role="radio" aria-checked="${lv === settings.level}" data-level="${lv}"
       aria-label="Maia ${lv}${s ? `, your record ${s.w} won ${s.d} drawn ${s.l} lost` : ""}"><b>${lv}</b><small>${rec}</small></button>`;
   }).join("");
-  $("level-note").textContent = ``;
   for (const b of $("colors").querySelectorAll("button")) b.setAttribute("aria-checked", String(b.dataset.color === settings.color));
   const g = game();
   const resume = $("resume");
