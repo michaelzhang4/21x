@@ -63,6 +63,27 @@ first move to checkmate, in the Hyperaccelerated Dragon (1.e4 c5 2.Nf3 g6, and .
   games; tap a game to read it through, then train or test it.
 - **You play** Black (the library's side) or White (then you learn Maia's moves and the app plays
   Stockfish's). Progress is kept for each side.
+- **Change a game.** A game's page has **Edit**: an analysis board with the game's moves (the
+  green arrow is the game's next move). Play a different move anywhere and the game changes from
+  there: the moves after it go, and the other side answers with Maia 2500's most likely move, as
+  in the library. On your move Stockfish suggests one (the blue arrow; **Best** plays it: this is
+  the small Stockfish in the browser, to depth 16, so a little weaker than the full Stockfish the
+  library was made with, but still far stronger than any human); on the
+  other side's move Maia's three most likely moves are shown, and any of them, or any move at all,
+  can be played instead. **Finish** plays on to the end (Stockfish for you, Maia for the other
+  side), **Cut** removes the moves after the position on the board. **Save** makes it *your
+  version* of that game, in its place in the list (**Restore the original** on its page goes
+  back), or **Save as new** keeps both. Saving changed moves starts that game's progress again.
+- **Your own games.** **+ New game** opens the same board at the first move. Your games are
+  trained, tested and reviewed like the library's, and come first in *Learn next*.
+- **Names and search.** **Rename** any game on its page. The search box finds games by name, by
+  number (`#12`), or by moves, whole or begun (`Maroczy`, `Nc6`, `3.c3`, `2...g6`, `nf`); every word
+  has to match. **Mine** lists your games, your versions and the ones you've named; **Learned**,
+  **Due** and **New** go by your progress.
+- **Back up.** Your games, changes, names and progress live in this browser only (on an iPhone the
+  home-screen app has its own storage, apart from Safari's). **Back up my games and progress**
+  saves them as a file; **Restore a backup** merges one in, which is also how to move them to
+  another device.
 
 ## Analysis
 
@@ -114,8 +135,9 @@ JavaScript, about ten times slower.
 ## Privacy
 
 Nothing is sent anywhere. The page stores your settings, the game in progress, your
-win/draw/loss record and your opening-trainer progress in the browser's local storage, Stockfish's
-analysis in IndexedDB, and the app files and the model in its cache storage.
+win/draw/loss record, and your opening-trainer games, changes, names and progress in the browser's
+local storage, Stockfish's analysis in IndexedDB, and the app files and the model in its cache
+storage.
 
 ## Repository layout
 
@@ -129,7 +151,7 @@ analysis in IndexedDB, and the app files and the model in its cache storage.
 | `js/kernels.js` | Matrix multiplies: WebAssembly SIMD (assembled at load time) and a JavaScript fallback |
 | `js/parts.js`, `js/part-worker.js` | Helper threads that each run a slice of the network |
 | `js/engine-worker.js` | Web Worker that downloads/caches the model and answers "your move" |
-| `js/library.js` | The opening library: reading it, browsing, review schedule |
+| `js/library.js` | The opening library: reading it, your games and changes, browsing, search, review schedule |
 | `js/analysis.js` | Stockfish in a worker, move verdicts, the store of analysed positions |
 | `library/hyperdragon.json` | The opening library: 169 games as a tree of moves (made by `tools/build-library.js`) |
 | `vendor/stockfish/` | Stockfish 19, lite single-threaded WebAssembly build of stockfish.js (GPL-3.0, `Copying.txt`) |
@@ -169,7 +191,8 @@ npm test             # rules, the Maia engine, threads, offline setup, opening l
   and a helper that fails or stops answering is noticed.
 - **Offline**: every file the page loads is cached by `sw.js`, `sw.js`'s version is current,
   and `js/config.js` matches the model files.
-- **Opening library**: browsing, numbering and the review schedule on a small made-up library;
+- **Opening library**: browsing, numbering, your games and changes, search and the review
+  schedule on a small made-up library;
   and the real one move by move: every move legal, every game ending as recorded, one reply for
   Black everywhere, the ...c5 / ...g6 / ...Bg7 set-up where it should be.
 - **Analysis**: scores and the ?! / ? / ?? thresholds, and the shipped Stockfish itself (run by

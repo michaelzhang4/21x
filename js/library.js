@@ -8,9 +8,11 @@
 // or "#n" / "#-n" for mate); where the set-up move was played instead of Stockfish's first choice,
 // best and be (that move and its evaluation); where the set-up move was due but too far behind,
 // setup and se (the set-up move and its evaluation).
-import { Position } from "./rules.js";
+import { Position, gameResult } from "./rules.js";
 
 export const LIBRARY_URL = "library/hyperdragon.json";
+/** The rating Maia plays White at in the library (and in the editor, to carry a game on). */
+export const LIBRARY_ELO = 2500;
 
 /** Progress is kept per game; extending the library (a larger branch) keeps the old games' keys. */
 export const gameKey = (id) => "g" + String(id).replace(/0+$/, "");
@@ -52,6 +54,75 @@ export function nodeAt(lib, moves) {
 }
 
 const startsWith = (moves, prefix) => prefix.every((m, i) => moves[i] === m);
+
+/**
+ * Every game to learn, in the order to learn them: your own games first (oldest first), then the
+ * library's, with your names and changes. `lines` is what you've saved, by game key: { name,
+ * moves, created, updated }; keys starting "c" are your own games (made in the editor), the others
+ * are library games you've renamed or changed. Each game: { key, no (the library's number, or null),
+ * name, moves, custom, edited, end (as the library has it; null for changed games) }.
+ */
+export function allGames(lib, lines = {}) {
+  const own = Object.entries(lines)
+    .filter(([key, l]) => key.startsWith("c") && l && Array.isArray(l.moves))
+    .map(([key, l]) => ({ key, no: null, name: l.name || "My game", moves: l.moves, custom: true, edited: false, end: null, created: l.created || "" }))
+    .sort((a, b) => (a.created < b.created ? -1 : a.created > b.created ? 1 : 0));
+  const library = !lib ? [] : lib.games.map((g) => {
+    const l = lines[g.key] || {};
+    const edited = Array.isArray(l.moves);
+    return { ...g, name: l.name || `Game #${g.no}`, moves: edited ? l.moves : g.moves, original: g.moves, custom: false, edited, end: edited ? null : g.end };
+  });
+  return [...own, ...library];
+}
+
+/** How a line ends: the result if its last move ends the game, else null. */
+export function lineEnd(moves) {
+  const positions = [Position.start()];
+  for (const uci of moves) {
+    const pos = positions[positions.length - 1];
+    const m = pos.moveFromUci(uci);
+    if (!m) return null;
+    positions.push(pos.play(m));
+  }
+  return gameResult(positions);
+}
+
+/** A game's moves as search words: "nf3", "2.nf3" for White, "g6", "2...g6" for Black (lower case, no + or #). */
+export function moveWords(moves) {
+  const out = [];
+  let pos = Position.start();
+  for (let i = 0; i < moves.length; i++) {
+    const m = pos.moveFromUci(moves[i]);
+    if (!m) break;
+    const san = pos.san(m).replace(/[+#]/g, "").toLowerCase();
+    const n = Math.floor(i / 2) + 1;
+    out.push(san, i % 2 === 0 ? `${n}.${san}` : `${n}...${san}`);
+    pos = pos.play(m);
+  }
+  return out;
+}
+
+/**
+ * The games matching every word of a search; case doesn't matter. A word matches a game whose name
+ * contains it, a number ("#12": that game), or a move ("Nc6", "3.c3", "2...g6"), whole or its start
+ * ("nf" finds Nf3 and Nf6; "c3" is the pawn move, not Nc3). wordsOf(game) gives moveWords (cache it).
+ */
+export function searchGames(games, query, wordsOf = (g) => moveWords(g.moves)) {
+  const tokens = String(query).toLowerCase().split(/\s+/).filter(Boolean);
+  if (!tokens.length) return games;
+  return games.filter((g) => {
+    const name = String(g.name).toLowerCase();
+    let words = null;
+    return tokens.every((t) => {
+      const number = /^#(\d+)$/.exec(t);
+      if (number) return g.no === Number(number[1]);
+      if (name.includes(t)) return true;
+      const move = t.replace(/[+#!?]+$/, "");
+      words ||= wordsOf(g);
+      return !!move && words.some((w) => w.startsWith(move));
+    });
+  });
+}
 
 /** The games that begin with `moves`, most likely first. */
 export const gamesUnder = (lib, moves) => lib.games.filter((g) => startsWith(g.moves, moves));
@@ -168,13 +239,15 @@ export function recordTraining(entry = {}, day = today()) {
 export const isLearned = (e) => !!(e && e.passed > 0);
 export const isDue = (e, day = today()) => isLearned(e) && !!e.due && e.due <= day;
 
-/** The first game (most likely first) not learned yet, or null. */
-export const nextNew = (lib, progress, side) => lib.games.find((g) => !isLearned(progress[`${side}:${g.key}`])) || null;
+/** The first of `games` (in their order, e.g. from allGames) not learned yet, or null. */
+export const nextNew = (games, progress, side) => games.find((g) => !isLearned(progress[`${side}:${g.key}`])) || null;
 
-/** Learned games due for review today, the most overdue first. */
-export function dueGames(lib, progress, side, day = today()) {
+/** Learned games due for review today, the most overdue first (then in their order). */
+export function dueGames(games, progress, side, day = today()) {
   const due = (g) => progress[`${side}:${g.key}`].due;
-  return lib.games
-    .filter((g) => isDue(progress[`${side}:${g.key}`], day))
-    .sort((a, b) => (due(a) < due(b) ? -1 : due(a) > due(b) ? 1 : a.no - b.no));
+  return games
+    .map((g, i) => ({ g, i }))
+    .filter(({ g }) => isDue(progress[`${side}:${g.key}`], day))
+    .sort((a, b) => (due(a.g) < due(b.g) ? -1 : due(a.g) > due(b.g) ? 1 : a.i - b.i))
+    .map(({ g }) => g);
 }

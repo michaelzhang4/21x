@@ -82,10 +82,49 @@
         </div>
         <label class="row"><span>If you leave the line in a test, play on against</span><select id="train-level"></select></label>
 
-        <h2>All games</h2>
+        <div class="list-head">
+          <h2>Games</h2>
+          <button id="new-line" class="link" type="button">+ New game</button>
+        </div>
+        <input id="search" class="search" type="search" placeholder="Search names and moves (e.g. Maroczy, Nc6, #12)" autocomplete="off" aria-label="Search games">
+        <div class="chips" id="filters" role="radiogroup" aria-label="Show">
+          <button type="button" role="radio" data-filter="all">All</button>
+          <button type="button" role="radio" data-filter="mine">Mine</button>
+          <button type="button" role="radio" data-filter="learned">Learned</button>
+          <button type="button" role="radio" data-filter="due">Due</button>
+          <button type="button" role="radio" data-filter="new">New</button>
+        </div>
         <div id="browse-path" class="browse-path"></div>
         <div id="browse" class="browse"></div>
+        <div class="backup">
+          <button id="backup" class="link" type="button">Back up my games and progress</button>
+          <button id="restore" class="link" type="button">Restore a backup</button>
+          <input id="restore-file" type="file" accept="application/json,.json" hidden>
+        </div>
         <p id="library-about" class="library-about muted"></p>
+      </div>
+    </section>
+
+    <!-- Editor: an analysis board to change a game and carry it on -->
+    <section id="editor" class="screen" hidden>
+      <div class="topbar">
+        <button id="ed-back" class="icon" type="button" aria-label="Back"><svg><use href="#i-back"/></svg></button>
+        <div class="topbar-title" id="ed-title"></div>
+        <button id="ed-save" class="save-btn" type="button">Save</button>
+      </div>
+      <p id="ed-help" class="ed-help"></p>
+      <div class="board-wrap ed-wrap">
+        <div id="ed-board" class="board" aria-label="Editing board"></div>
+      </div>
+      <div id="ed-info" class="analysis ed-info"></div>
+      <div id="ed-moves" class="moves" aria-label="Moves"></div>
+      <div class="controls ed-controls">
+        <button id="ed-prev" type="button" aria-label="Previous move"><svg><use href="#i-prev"/></svg></button>
+        <button id="ed-next" type="button" aria-label="Next move"><svg><use href="#i-next"/></svg></button>
+        <button id="ed-best" type="button"><b>Best</b><span>engine move</span></button>
+        <button id="ed-finish" type="button"><b>Finish</b><span>to the end</span></button>
+        <button id="ed-cut" type="button"><b>Cut</b><span>moves after</span></button>
+        <button id="ed-flip" type="button"><svg><use href="#i-flip"/></svg><span>Flip</span></button>
       </div>
     </section>
 
@@ -186,14 +225,31 @@
 
   <dialog id="line-sheet" aria-labelledby="line-title">
     <form method="dialog">
-      <h2 id="line-title"></h2>
+      <div class="sheet-head">
+        <h2 id="line-title"></h2>
+        <button id="line-rename" class="link" type="button">Rename</button>
+      </div>
       <p id="line-status" class="line-status"></p>
       <div id="line-moves" class="line-moves"></div>
+      <div class="sheet-links">
+        <button id="line-restore" class="link" type="button">Restore the original</button>
+        <button id="line-delete" class="link danger" type="button">Delete</button>
+      </div>
       <div class="dialog-actions">
         <button value="close" type="submit">Close</button>
+        <button value="edit" type="submit">Edit</button>
         <button value="test" type="submit">Test</button>
         <button value="train" type="submit" class="primary">Train</button>
       </div>
+    </form>
+  </dialog>
+
+  <dialog id="name-dialog" aria-labelledby="name-title">
+    <form method="dialog">
+      <h2 id="name-title"></h2>
+      <input id="name-input" class="search" type="text" maxlength="60" autocomplete="off" aria-label="Name">
+      <p id="name-note" class="line-status"></p>
+      <div class="dialog-actions" id="name-actions"></div>
     </form>
   </dialog>
 

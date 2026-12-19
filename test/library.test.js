@@ -7,6 +7,7 @@ import { Position, gameResult } from "../js/rules.js";
 import {
   LIBRARY_URL, readLibrary, nodeAt, choicesAt, parentBranch, formatLine, bookAnalysis, parseEval,
   gameKey, recordTest, recordTraining, isLearned, isDue, nextNew, dueGames, addDays, REVIEW_DAYS,
+  allGames, searchGames, lineEnd, moveWords,
 } from "../js/library.js";
 
 // 1.e4 (60%) c5 and then 2.Nf3 (70%) g6 or 2.c3 (20%) g6; or 1.d4 (40%) d5. Three games.
@@ -80,15 +81,59 @@ test("reviews: each pass waits longer, a slip brings the game back tomorrow", ()
 });
 
 test("what to learn and review next", () => {
-  const lib = readLibrary(tiny);
+  const games = readLibrary(tiny).games;
   const progress = {};
-  assert.equal(nextNew(lib, progress, "b").no, 1);
+  assert.equal(nextNew(games, progress, "b").no, 1);
   progress["b:g"] = recordTest(undefined, true, "2026-12-01");
   progress["b:g1"] = recordTest(undefined, true, "2026-12-05");
-  assert.equal(nextNew(lib, progress, "b").no, 3);
-  assert.equal(nextNew(lib, progress, "w").no, 1); // each side has its own progress
-  assert.deepEqual(dueGames(lib, progress, "b", "2026-12-02").map((g) => g.no), [1]);
-  assert.deepEqual(dueGames(lib, progress, "b", "2026-12-10").map((g) => g.no), [1, 2]);
+  assert.equal(nextNew(games, progress, "b").no, 3);
+  assert.equal(nextNew(games, progress, "w").no, 1); // each side has its own progress
+  assert.deepEqual(dueGames(games, progress, "b", "2026-12-02").map((g) => g.no), [1]);
+  assert.deepEqual(dueGames(games, progress, "b", "2026-12-10").map((g) => g.no), [1, 2]);
+});
+
+test("your games: names, changed library games, your own games first", () => {
+  const lib = readLibrary(tiny);
+  const lines = {
+    g: { name: "Main line" },                                            // renamed
+    g01: { moves: ["e2e4", "c7c5", "c2c3", "d7d5"], updated: "x" },      // changed
+    cb: { name: "Later", moves: ["d2d4", "g8f6"], created: "2026-12-21" },
+    ca: { name: "Mine", moves: ["c2c4", "c7c5"], created: "2026-12-20" },
+  };
+  const games = allGames(lib, lines);
+  assert.deepEqual(games.map((g) => [g.key, g.no, g.name, g.custom, g.edited]), [
+    ["ca", null, "Mine", true, false], ["cb", null, "Later", true, false],
+    ["g", 1, "Main line", false, false], ["g1", 2, "Game #2", false, false], ["g01", 3, "Game #3", false, true],
+  ]);
+  const changed = games.find((g) => g.key === "g01");
+  assert.deepEqual(changed.moves, ["e2e4", "c7c5", "c2c3", "d7d5"]);
+  assert.deepEqual(changed.original, ["e2e4", "c7c5", "c2c3", "g7g6"]);
+  assert.equal(changed.end, null);
+  assert.equal(nextNew(games, {}, "b").key, "ca"); // your own games are learned first
+  assert.deepEqual(allGames(null, lines).map((g) => g.key), ["ca", "cb"]); // before the library loads
+});
+
+test("search: every word, in the name, the number or the moves", () => {
+  const games = allGames(readLibrary(tiny), { g: { name: "Open Sicilian" }, ca: { name: "London idea", moves: ["d2d4", "d7d5", "c1f4"], created: "1" } });
+  const keys = (q) => searchGames(games, q).map((g) => g.key);
+  assert.deepEqual(keys(""), games.map((g) => g.key));
+  assert.deepEqual(keys("sicilian"), ["g"]);
+  assert.deepEqual(keys("#2"), ["g1"]);
+  assert.deepEqual(keys("#20"), []);             // a number is that game, not #2's neighbours
+  assert.deepEqual(keys("Bf4"), ["ca"]);
+  assert.deepEqual(keys("f4"), []);              // the pawn move, not Bf4
+  assert.deepEqual(keys("c5 nf3"), ["g"]);       // moves, any case, every word
+  assert.deepEqual(keys("nf"), ["g"]);           // the start of a move
+  assert.deepEqual(keys("2.c3"), ["g01"]);
+  assert.deepEqual(keys("1...d5 2.bf4+"), ["ca"]);
+  assert.deepEqual(keys("c5 london"), []);
+  assert.deepEqual(moveWords(["e2e4", "c7c5"]), ["e4", "1.e4", "c5", "1...c5"]);
+});
+
+test("how a line ends", () => {
+  assert.equal(lineEnd(["e2e4", "e7e5"]), null);
+  assert.deepEqual(lineEnd(["f2f3", "e7e5", "g2g4", "d8h4"]), { result: "0-1", reason: "checkmate" });
+  assert.equal(lineEnd(["e2e4", "e2e4"]), null); // not legal: not an ending
 });
 
 // ---------- The real library ----------

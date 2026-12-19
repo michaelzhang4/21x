@@ -14,6 +14,7 @@
 //               { type: "ready", model, cached, threads, backend }
 //               { type: "error", message, id? }
 //               { type: "move", id, uci, moves: [{ uci, p }] (top 5), result: { win, draw, loss }, ms }
+//               { type: "skipped", id } (a newer move was asked for before this one's turn came)
 import { BLACK, Position, START_FEN, moveToUci } from "./rules.js";
 import { Maia3, Maia3Part, splitModel, pickMove } from "./maia3.js";
 import { remotePart, whenReady } from "./parts.js";
@@ -151,7 +152,7 @@ async function fallBack() {
 }
 
 async function move({ id, moves, elo, oppoElo, style, startFen }) {
-  if (id !== latest) return; // the page has asked for a newer move since (takeback, new game)
+  if (id !== latest) { postMessage({ type: "skipped", id }); return; } // asked for a newer move since (takeback, new game)
   try {
     await load();
     const t0 = performance.now();

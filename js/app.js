@@ -13,8 +13,9 @@ import {
 import { BoardView, pieceClass } from "./board.js";
 import { LEVELS, MODEL_BYTES } from "./config.js";
 import {
-  LIBRARY_URL, readLibrary, choicesAt, parentBranch, formatLine, bookAnalysis, recordTest,
-  recordTraining, isLearned, isDue, nextNew, dueGames, today, addDays,
+  LIBRARY_URL, LIBRARY_ELO, readLibrary, choicesAt, parentBranch, formatLine, bookAnalysis, recordTest,
+  recordTraining, isLearned, isDue, nextNew, dueGames, today, addDays, allGames, searchGames, lineEnd,
+  moveWords,
 } from "./library.js";
 import { Stockfish, DEPTH, toWhite, formatScore, judge, GLYPHS, stored, store as keepAnalysis } from "./analysis.js";
 
@@ -34,10 +35,11 @@ function loadStore() {
       return {
         settings: { ...DEFAULT_SETTINGS, ...s.settings }, stats: s.stats || {}, game: s.game || null,
         progress: s.progress || {}, // opening library: "b:g012" -> { trained, tests, passed, streak, due, ... }
+        lines: s.lines || {},       // your names and changes, and your own games (see allGames in library.js)
       };
     }
   } catch { /* fall through */ }
-  return { settings: { ...DEFAULT_SETTINGS }, stats: {}, game: null, progress: {} };
+  return { settings: { ...DEFAULT_SETTINGS }, stats: {}, game: null, progress: {}, lines: {} };
 }
 const store = loadStore();
 const settings = store.settings;
@@ -73,8 +75,10 @@ function bookMove() {
   return g.moves.length < g.line.length ? g.line[g.moves.length] : null;
 }
 const botName = () => `Maia ${game().level}`;
+/** A training game's name (games saved before names existed only have their number). */
+const lineTitle = (g = game()) => g.lineName || (g.lineNo ? `Game #${g.lineNo}` : "Your game");
 /** Who the player is up against: the library game while on its line, else Maia. */
-const opponentName = () => (onBook() ? `Game #${game().lineNo}` : botName());
+const opponentName = () => (onBook() ? lineTitle() : botName());
 const playerToMove = () => !!game() && !game().result && live().turn === playerColor();
 
 function rebuild() {
@@ -113,8 +117,36 @@ function startHelpers() {
   }
   return ports;
 }
+// Moves asked for by the editor, by request id: resolve to the reply ({ uci, moves }) or null.
+const maiaWaiters = new Map();
+let maiaChain = Promise.resolve();
+
+/** Maia's most likely moves after `moves` (one request at a time, so none is dropped). */
+function askMaia(moves, elo = LIBRARY_ELO) {
+  const ask = () => new Promise((resolve) => {
+    const id = ++requestSeq;
+    maiaWaiters.set(id, resolve);
+    worker.postMessage({ type: "move", id, moves: moves.slice(), elo, style: "top" });
+  });
+  const p = maiaChain.then(ask, ask);
+  maiaChain = p.catch(() => {});
+  return p;
+}
+
 worker.onmessage = (e) => {
   const m = e.data;
+  if (m.id !== undefined && maiaWaiters.has(m.id)) {
+    const resolve = maiaWaiters.get(m.id);
+    maiaWaiters.delete(m.id);
+    if (m.type === "error") toast(`Maia couldn't move: ${m.message}`);
+    resolve(m.type === "move" ? m : null);
+    return;
+  }
+  if (m.type === "skipped") {
+    // A move asked for in a game, overtaken by another request: ask again when the game is back.
+    if (pending && m.id === pending.id) { pending = null; thinking = false; }
+    return;
+  }
   if (m.type === "progress") {
     engine.status = "downloading";
     engine.loaded = m.loaded;
@@ -141,6 +173,7 @@ worker.onmessage = (e) => {
   }
   renderEngineStatus();
   if (!$("game").hidden) renderPlayers();
+  if (ed && !$("editor").hidden) renderEdInfo();
 };
 worker.onerror = (e) => {
   engine.status = "error";
@@ -213,13 +246,13 @@ function startGame(level, colorChoice) {
   maybeBotMove();
 }
 
-/** Train or test a library game: entry is one of library.games (or the same shape). */
+/** Train or test a game: entry is one of games() (or the same shape). */
 function startLine(entry, kind, side = settings.trainSide) {
   cancelThinking();
   stopAnalysis();
   store.game = {
     mode: kind, level: settings.trainLevel, color: side, moves: [], line: entry.moves.slice(),
-    lineNo: entry.no, lineKey: `${side}:${entry.key}`,
+    lineNo: entry.no, lineName: entry.name || (entry.no ? `Game #${entry.no}` : "Your game"), lineKey: `${side}:${entry.key}`,
     offBook: null, // { ply, played, expected } while the game has left the line (test)
     slip: null,    // the first time it did (it stays, even after a take back): the test isn't passed
     slips: 0,      // wrong tries (train)
@@ -237,7 +270,7 @@ function startLine(entry, kind, side = settings.trainSide) {
 function restartLine(kind) {
   const g = game();
   const [side, key] = g.lineKey.split(":");
-  const entry = (library && library.games.find((x) => x.key === key)) || { moves: g.line, no: g.lineNo, key };
+  const entry = games().find((x) => x.key === key) || { moves: g.line, no: g.lineNo, name: g.lineName, key };
   startLine(entry, kind, side);
 }
 
@@ -441,13 +474,13 @@ function renderPlayers() {
     el.classList.toggle("to-move", !g.result && live().turn === color);
     el.querySelector(".material").innerHTML = materialFor(pos, color);
   }
-  $("game-title").textContent = mode() === "train" ? `Train · game #${g.lineNo}` : mode() === "test" ? `Test · game #${g.lineNo}` : `vs ${botName()}`;
+  $("game-title").textContent = mode() === "train" ? `Train · ${lineTitle()}` : mode() === "test" ? `Test · ${lineTitle()}` : `vs ${botName()}`;
 }
 
 function startHint() {
   const g = game();
-  if (mode() === "train") return playerToMove() ? "Play the move the arrow shows." : `Game #${g.lineNo}: play the moves the arrows show.`;
-  if (mode() === "test") return `Game #${g.lineNo} from memory.${playerToMove() ? " Your move." : ""}`;
+  if (mode() === "train") return playerToMove() ? "Play the move the arrow shows." : `${lineTitle(g)}: play the moves the arrows show.`;
+  if (mode() === "test") return `${lineTitle(g)} from memory.${playerToMove() ? " Your move." : ""}`;
   return playerToMove() ? "You start. Make your first move." : `${botName()} plays White.`;
 }
 
@@ -527,11 +560,11 @@ function progressLine(key) {
 
 /** What to do after a passed test: the next review if one's due, else the next new game. */
 function nextAction() {
-  if (!library) return null;
-  const due = dueGames(library, store.progress, settings.trainSide);
-  if (due.length) return ["review", `Review #${due[0].no}`];
-  const n = nextNew(library, store.progress, settings.trainSide);
-  return n ? ["learn", `Learn #${n.no}`] : null;
+  const all = games();
+  const due = dueGames(all, store.progress, settings.trainSide);
+  if (due.length) return ["review", "Review next"];
+  const n = nextNew(all, store.progress, settings.trainSide);
+  return n ? ["learn", "Learn next"] : null;
 }
 
 /** The result card: { title, reason, record, actions: [[action, label]] } (the first is the main one). */
@@ -539,7 +572,7 @@ function resultText() {
   const g = game();
   if (g.mode === "train") {
     return {
-      title: `Game #${g.lineNo}: done`,
+      title: `${lineTitle(g)}: done`,
       reason: g.slips ? `${g.slips} wrong ${g.slips === 1 ? "try" : "tries"} on the way` : "Every move right",
       record: progressLine(g.lineKey),
       actions: [["test", "Test it"], ["train", "Train again"]],
@@ -549,7 +582,7 @@ function resultText() {
     if (g.passed) {
       const p = store.progress[g.lineKey];
       return {
-        title: `You know game #${g.lineNo}!`,
+        title: `You know ${lineTitle(g)}!`,
         reason: `Played from memory to the end. Next review ${whenText(p && p.due)}.`,
         record: progressLine(g.lineKey),
         actions: [nextAction() || ["library", "Library"], ["test", "Test again"]],
@@ -716,6 +749,8 @@ let library = null;
 let libraryLoading = null;
 let libraryError = "";
 let browsePath = []; // the branch point being looked at
+let libraryFilter = "all"; // all | mine | learned | due | new
+let librarySearch = "";
 let sheetGame = null; // the game in the line sheet
 
 function ensureLibrary() {
@@ -729,8 +764,28 @@ function ensureLibrary() {
   return libraryLoading;
 }
 
+/** Every game to learn: your own, then the library's with your names and changes (library.js). */
+const games = () => allGames(library, store.lines);
+const gameByKey = (key) => games().find((g) => g.key === key) || null;
 const progressOf = (x, side = settings.trainSide) => store.progress[`${side}:${x.key}`];
+const resetProgress = (key) => { delete store.progress[`b:${key}`]; delete store.progress[`w:${key}`]; };
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const pctText = (p) => (p >= 0.01 ? `${Math.round(p * 100)}%` : p >= 0.001 ? `${(p * 100).toFixed(1)}%` : "<0.1%");
+
+// A game's moves as search words, and how it ends, worked out once per line of moves.
+const wordsCache = new Map(), endCache = new Map();
+function wordsOf(g) {
+  const k = g.moves.join(" ");
+  if (!wordsCache.has(k)) wordsCache.set(k, moveWords(g.moves));
+  return wordsCache.get(k);
+}
+function endOf(g) {
+  if (g.end) return g.end;
+  const k = g.moves.join(" ");
+  if (!endCache.has(k)) endCache.set(k, lineEnd(g.moves));
+  return endCache.get(k);
+}
 
 function renderTrainerCard() {
   const el = $("open-library");
@@ -740,15 +795,18 @@ function renderTrainerCard() {
     el.innerHTML = `${icon}<span><b>Opening library</b><small>${libraryError ? "Couldn't load it. Tap to try again." : "Loading…"}</small></span>`;
     return;
   }
-  const learned = library.games.filter((x) => isLearned(progressOf(x))).length;
-  const due = dueGames(library, store.progress, side).length;
-  el.innerHTML = `${icon}<span><b>${library.name}</b><small>${plural(library.games.length, "game")} · ${learned} learned${due ? ` · ${due} to review` : ""}</small></span>`;
+  const all = games();
+  const learned = all.filter((x) => isLearned(progressOf(x))).length;
+  const due = dueGames(all, store.progress, side).length;
+  el.innerHTML = `${icon}<span><b>${esc(library.name)}</b><small>${plural(all.length, "game")} · ${learned} learned${due ? ` · ${due} to review` : ""}</small></span>`;
+}
+
+function showScreen(id) {
+  for (const s of ["home", "library", "game", "editor"]) $(s).hidden = s !== id;
 }
 
 function showLibrary() {
-  $("home").hidden = true;
-  $("game").hidden = true;
-  $("library").hidden = false;
+  showScreen("library");
   renderLibrary();
   if (!library) ensureLibrary().then(renderLibrary, renderLibrary);
   window.scrollTo(0, 0);
@@ -758,7 +816,9 @@ function renderLibrary() {
   if ($("library").hidden) return;
   const side = settings.trainSide;
   for (const b of $("train-side").querySelectorAll("button")) b.setAttribute("aria-checked", String(b.dataset.side === side));
+  for (const b of $("filters").querySelectorAll("button")) b.setAttribute("aria-checked", String(b.dataset.filter === libraryFilter));
   $("train-level").innerHTML = LEVELS.map((lv) => `<option value="${lv}"${lv === settings.trainLevel ? " selected" : ""}>Maia ${lv}</option>`).join("");
+  if ($("search").value !== librarySearch) $("search").value = librarySearch;
   if (!library) {
     $("library-summary").textContent = libraryError ? `Couldn't load the library (${libraryError}).` : "Loading the library…";
     $("learn-next").hidden = true;
@@ -767,20 +827,22 @@ function renderLibrary() {
     $("browse-path").innerHTML = "";
     return;
   }
+  const all = games();
   const day = today();
-  const learned = library.games.filter((x) => isLearned(progressOf(x)));
-  const due = dueGames(library, store.progress, side, day);
-  const fresh = nextNew(library, store.progress, side);
+  const learned = all.filter((x) => isLearned(progressOf(x)));
+  const due = dueGames(all, store.progress, side, day);
+  const fresh = nextNew(all, store.progress, side);
   const newToday = learned.filter((x) => progressOf(x).learned === day).length;
+  const own = all.filter((x) => x.custom).length;
   $("library-title").textContent = library.name;
-  $("library-summary").textContent = `${plural(library.games.length, "game")} · ${learned.length} learned · ${newToday} new today`;
+  $("library-summary").textContent = `${plural(all.length, "game")}${own ? ` (${own} yours)` : ""} · ${learned.length} learned · ${newToday} new today`;
   const learn = $("learn-next");
   learn.hidden = false;
   learn.disabled = !fresh;
-  learn.innerHTML = fresh ? `<b>Learn game #${fresh.no}</b><small>${formatLine(fresh.moves, 0, 10)} …</small>` : "<b>Every game learned</b>";
+  learn.innerHTML = fresh ? `<b>Learn: ${esc(fresh.name)}</b><small>${formatLine(fresh.moves, 0, 10)} …</small>` : "<b>Every game learned</b>";
   const review = $("review-due");
   review.hidden = !due.length;
-  if (due.length) review.innerHTML = `<b>Review ${plural(due.length, "game")}</b><small>Next: game #${due[0].no}, from memory</small>`;
+  if (due.length) review.innerHTML = `<b>Review ${plural(due.length, "game")}</b><small>Next: ${esc(due[0].name)}, from memory</small>`;
   renderBrowse();
   $("library-about").textContent = `White is ${library.white}. Black is ${library.black}. Made ${library.made}.`;
 }
@@ -793,21 +855,28 @@ function gameStatus(x) {
   return "new";
 }
 
-const resultShort = (x) => `${x.end.result.replace("1/2-1/2", "½–½")} in ${Math.ceil(x.moves.length / 2)} moves`;
+function resultShort(g) {
+  const end = endOf(g);
+  return `${end ? end.result.replace("1/2-1/2", "½–½") : "stops"} in ${Math.ceil(g.moves.length / 2)} moves`;
+}
 
+const tags = (g) => (g.custom ? '<span class="tag mine">yours</span>' : g.edited ? '<span class="tag edited">edited</span>' : "");
+
+/** The games: by White's choices (all, no search), or as a list (a filter or a search). */
 function renderBrowse() {
-  const atStart = !browsePath.length;
-  $("browse-path").innerHTML = atStart
+  if (libraryFilter !== "all" || librarySearch.trim()) { renderGameList(); return; }
+  if (!library) return;
+  $("browse-path").innerHTML = !browsePath.length
     ? `<span>White's first moves, and how often Maia 2500 plays each</span>`
     : `<button type="button" data-up>‹ Back</button><span>${formatLine(browsePath)}</span>`;
   const whiteChoice = browsePath.length % 2 === 0;
   $("browse").innerHTML = choicesAt(library, browsePath).map((c, i) => {
-    const pct = !whiteChoice || c.p === undefined ? "" : c.p >= 0.01 ? `${Math.round(c.p * 100)}%`
-      : c.p >= 0.001 ? `${(c.p * 100).toFixed(1)}%` : "<0.1%";
+    const pct = whiteChoice && c.p !== undefined ? pctText(c.p) : "";
     if (c.end) {
-      const x = c.games[0];
-      return `<button type="button" data-game="${x.no}"><span class="mv">${formatLine(c.to, browsePath.length, browsePath.length + 6)} …</span>` +
-        `<span class="pct">${pct}</span><span class="sub">Game #${x.no} · ${resultShort(x)} · ${gameStatus(x)}</span></button>`;
+      const g = gameByKey(c.games[0].key);
+      const named = g.name !== `Game #${g.no}` ? `${esc(g.name)} · ` : "";
+      return `<button type="button" data-key="${esc(g.key)}"><span class="mv">${formatLine(c.to, browsePath.length, browsePath.length + 6)} …</span>` +
+        `<span class="pct">${pct}</span><span class="sub">${named}Game #${g.no}${tags(g)} · ${resultShort(g)} · ${gameStatus(g)}</span></button>`;
     }
     const learned = c.games.filter((x) => isLearned(progressOf(x))).length;
     return `<button type="button" data-choice="${i}"><span class="mv">${formatLine(c.to, browsePath.length)}</span><span class="pct">${pct}</span>` +
@@ -815,12 +884,35 @@ function renderBrowse() {
   }).join("");
 }
 
-const RESULT_WORDS = { "1-0": "White wins", "0-1": "Black wins", "1/2-1/2": "Draw", "*": "Stops" };
+function renderGameList() {
+  let list = games();
+  if (libraryFilter === "mine") list = list.filter((g) => g.custom || g.edited || g.name !== `Game #${g.no}`);
+  else if (libraryFilter === "learned") list = list.filter((g) => isLearned(progressOf(g)));
+  else if (libraryFilter === "due") list = dueGames(list, store.progress, settings.trainSide);
+  else if (libraryFilter === "new") list = list.filter((g) => { const p = progressOf(g); return !p || (!p.tests && !p.trained); });
+  list = searchGames(list, librarySearch, wordsOf);
+  $("browse-path").innerHTML = `<span class="count">${plural(list.length, "game")}</span>`;
+  const shown = list.slice(0, 80);
+  const rows = shown.map((g) => `<button type="button" data-key="${esc(g.key)}"><span class="mv">${esc(g.name)}${tags(g)}</span>` +
+    `<span class="pct">${g.no && g.name !== `Game #${g.no}` ? `#${g.no}` : ""}</span>` +
+    `<span class="sub">${formatLine(g.moves, 0, 8)} … · ${resultShort(g)} · ${gameStatus(g)}</span></button>`).join("");
+  const more = list.length > shown.length ? `<p class="muted">And ${list.length - shown.length} more: search to narrow it down.</p>` : "";
+  $("browse").innerHTML = rows + more || `<p class="muted">${libraryFilter === "mine" && !librarySearch.trim()
+    ? "None yet. Edit a game (its page has Edit) or start a new one, and it shows here." : "No games match."}</p>`;
+}
 
-function openLine(x) {
+const RESULT_WORDS = { "1-0": "White wins", "0-1": "Black wins", "1/2-1/2": "Draw", "*": "Stops" };
+const END_WORDS = { checkmate: "by checkmate", "move limit": "at the move limit" };
+
+/** The game's page: its moves, where it came from, your progress, and what you can do with it. */
+function fillSheet(x) {
   sheetGame = x;
   const p = progressOf(x);
-  const reason = { checkmate: "by checkmate", "end of the line": "", "move limit": "at the move limit" }[x.end.reason] ?? `(${x.end.reason})`;
+  const end = endOf(x);
+  const n = Math.ceil(x.moves.length / 2);
+  const ending = end ? `${RESULT_WORDS[end.result] || end.result} ${END_WORDS[end.reason] ?? `(${end.reason})`} after ${n} moves`
+    : `Stops after ${n} moves`;
+  const origin = x.custom ? "Your game" : x.edited ? `Your version of game #${x.no}` : x.name !== `Game #${x.no}` ? `Game #${x.no}` : "";
   let status;
   if (isLearned(p)) {
     status = `<span class="${isDue(p) ? "due" : "learned"}">${isDue(p) ? "Review due" : "Learned"}</span> · passed ${p.passed} of ${plural(p.tests, "test")} · next review ${whenText(p.due)}`;
@@ -829,12 +921,481 @@ function openLine(x) {
   } else {
     status = "New";
   }
-  $("line-title").textContent = `Game #${x.no}`;
-  $("line-status").innerHTML = `${RESULT_WORDS[x.end.result] || x.end.result} ${reason} after ${Math.ceil(x.moves.length / 2)} moves<br>${status}`;
+  $("line-title").textContent = x.name;
+  $("line-status").innerHTML = `${origin ? esc(origin) + " · " : ""}${ending}<br>${status}`;
   $("line-moves").textContent = formatLine(x.moves);
-  $("line-sheet").returnValue = "";
-  $("line-sheet").showModal();
+  $("line-restore").hidden = !x.edited;
+  $("line-delete").hidden = !x.custom;
+}
+
+function openLine(x) {
+  if (!x) return;
+  fillSheet(x);
+  const d = $("line-sheet");
+  d.returnValue = "";
+  if (!d.open) d.showModal();
   $("line-moves").scrollTop = 0;
+}
+
+/** Ask for a name. actions: [[value, label]] (the last is the main one). Resolves { action, name } or null. */
+function askName({ title, value = "", note = "", actions }) {
+  const d = $("name-dialog");
+  const input = $("name-input");
+  $("name-title").textContent = title;
+  input.value = value;
+  $("name-note").textContent = note;
+  $("name-actions").innerHTML = `<button value="cancel" type="submit">Cancel</button>` + actions.map(([v, label], i) =>
+    `<button value="${v}" type="submit"${i === actions.length - 1 ? ' class="primary"' : ""}>${esc(label)}</button>`).join("");
+  d.returnValue = "";
+  d.showModal();
+  input.focus();
+  input.select();
+  return new Promise((resolve) => d.addEventListener("close", () => {
+    const v = d.returnValue;
+    resolve(v && v !== "cancel" ? { action: v, name: input.value.trim().replace(/\s+/g, " ").slice(0, 60) } : null);
+  }, { once: true }));
+}
+
+async function renameGame(x) {
+  const r = await askName({
+    title: "Rename", value: x.name, actions: [["save", "Save"]],
+    note: x.custom ? "" : `Leave it empty to go back to “Game #${x.no}”.`,
+  });
+  if (!r) return;
+  const l = (store.lines[x.key] ||= {});
+  if (r.name && (x.custom || r.name !== `Game #${x.no}`)) l.name = r.name;
+  else if (!x.custom) delete l.name;
+  if (!x.custom && !l.name && !l.moves) delete store.lines[x.key];
+  save();
+  refreshAfterChange(x.key);
+}
+
+async function restoreGame(x) {
+  if (!(await confirmDialog(`Go back to the library's moves for game #${x.no}? Your version, and your progress on it, go.`, "Restore"))) return;
+  const l = store.lines[x.key];
+  if (l) { delete l.moves; if (!l.name) delete store.lines[x.key]; }
+  resetProgress(x.key);
+  save();
+  refreshAfterChange(x.key);
+}
+
+async function deleteGame(x) {
+  if (!(await confirmDialog(`Delete “${x.name}”? This can't be undone.`, "Delete"))) return;
+  delete store.lines[x.key];
+  resetProgress(x.key);
+  save();
+  $("line-sheet").close();
+  renderLibrary();
+}
+
+function refreshAfterChange(key) {
+  const g = gameByKey(key);
+  if (g && $("line-sheet").open) fillSheet(g);
+  renderLibrary();
+}
+
+// Back up: your own games, your changes and names, and your progress, as a file to keep or move
+// to another device (a phone's home-screen app keeps its own storage). Restoring merges it in.
+function backup() {
+  const data = { app: "maia-offline", kind: "trainer-backup", version: 1, exported: new Date().toISOString(), lines: store.lines, progress: store.progress };
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
+  a.download = `maia-trainer-${today()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  toast("Backup saved");
+}
+
+async function restoreBackup(file) {
+  let data = null;
+  try { data = JSON.parse(await file.text()); } catch { /* not JSON */ }
+  const ok = data && data.kind === "trainer-backup" && data.lines && typeof data.lines === "object" && data.progress && typeof data.progress === "object";
+  if (!ok) { toast("That file isn't a backup from here."); return; }
+  const own = Object.keys(data.lines).filter((k) => k.startsWith("c")).length;
+  if (!(await confirmDialog(`Restore this backup (${plural(own, "game")} of your own, your changes and names, and your progress)? Where you have the same game here, the backup's version wins.`, "Restore"))) return;
+  Object.assign(store.lines, data.lines);
+  Object.assign(store.progress, data.progress);
+  save();
+  wordsCache.clear();
+  endCache.clear();
+  renderLibrary();
+  toast("Backup restored");
+}
+
+// ---------- Editor: change a game and carry it on ----------
+// An analysis board for a game's moves. Play another move anywhere and the game is cut there; the
+// other side answers with Maia's most likely move (at 2500, as in the library), Stockfish suggests
+// yours, and Finish plays both on to the end. Saving makes it your version of a library game (the
+// original can be restored) or a game of your own.
+
+const FILL_DEPTH = 16; // Stockfish for your moves when carrying a game on
+const INFO_DEPTH = 14; // Stockfish for the evaluation and suggestion on screen
+const MAX_PLIES = 200;
+
+let ed = null; // { key, no, name, base, moves, positions, sans, ply, side, filling, waiting, flipped }
+const edInfo = { sf: new Map(), maia: new Map() }; // by the moves to the position
+let edLooking = false;
+
+const edBoard = new BoardView($("ed-board"), { movesFrom: edMovesFrom, onMove: edOnMove });
+
+function edRebuild() {
+  ed.positions = [Position.start()];
+  ed.sans = [];
+  for (let i = 0; i < ed.moves.length; i++) {
+    const pos = ed.positions[i];
+    const m = pos.moveFromUci(ed.moves[i]);
+    if (!m) { ed.moves.length = i; break; }
+    ed.sans.push(pos.san(m));
+    ed.positions.push(pos.play(m));
+  }
+  ed.ply = Math.min(ed.ply, ed.moves.length);
+}
+
+const edPos = () => ed.positions[ed.ply];
+const edKey = () => ed.moves.slice(0, ed.ply).join(" ");
+const edMine = (pos) => (pos.turn === WHITE ? "w" : "b") === ed.side; // your move in this position
+const edOver = (ply) => !!gameResult(ed.positions.slice(0, ply + 1));
+const edDirty = () => !!ed && ed.moves.join(" ") !== ed.base.join(" ");
+
+function openEditor(entry) {
+  stopAnalysis();
+  const moves = entry ? entry.moves.slice() : [];
+  ed = {
+    key: entry ? entry.key : null, no: entry ? entry.no : null, name: entry ? entry.name : "",
+    custom: !!(entry && entry.custom), base: moves.slice(), moves, ply: 0, side: settings.trainSide,
+    filling: false, waiting: false, flipped: false,
+  };
+  edRebuild();
+  showScreen("editor");
+  renderEditor();
+  edLookup();
+  window.scrollTo(0, 0);
+}
+
+async function edBack() {
+  if (!ed) return;
+  if (ed.filling) edStopFill();
+  if (edDirty() && !(await confirmDialog("Leave without saving your changes?", "Leave"))) return;
+  const key = ed.key;
+  ed = null;
+  showLibrary();
+  if (key) openLine(gameByKey(key));
+}
+
+function edMovesFrom(sq) {
+  if (!ed || ed.filling || ed.waiting) return null;
+  const pos = edPos();
+  const p = pos.board[sq];
+  if (!p || ((p & 8) ? BLACK : WHITE) !== pos.turn) return null;
+  return [...new Set(pos.legalMoves().filter((m) => m.from === sq).map((m) => m.to))];
+}
+
+async function edOnMove(from, to) {
+  const pos = edPos();
+  const options = pos.legalMoves().filter((m) => m.from === from && m.to === to);
+  if (!options.length) return;
+  let move = options[0];
+  if (move.flags & PROMOTION) {
+    const type = await edBoard.choosePromotion(to, pos.turn);
+    if (!ed || !type || edPos() !== pos) { renderEditor(); return; }
+    move = options.find((m) => m.promotion === type);
+  }
+  edPlay(moveToUci(move));
+}
+
+const slide = (m) => {
+  const a = [{ from: m.from, to: m.to }];
+  if (m.flags & CASTLE) {
+    const kingside = m.to > m.from;
+    a.push({ from: kingside ? m.from + 3 : m.from - 4, to: kingside ? m.from + 1 : m.from - 1 });
+  }
+  return a;
+};
+
+/**
+ * Play a move in the position on screen: along the game if it's the game's move, else the game
+ * changes here (the moves after it go). After your move at the end of the game, Maia answers.
+ */
+function edPlay(uci, quiet = false) {
+  const pos = edPos();
+  const m = pos.moveFromUci(uci);
+  if (!m) return;
+  if (ed.moves[ed.ply] === uci) {
+    ed.ply++;
+  } else {
+    ed.moves = [...ed.moves.slice(0, ed.ply), uci];
+    ed.ply++;
+    edRebuild();
+  }
+  if (!quiet) sound(m.flags & CAPTURE ? "capture" : "move");
+  renderEditor(slide(m));
+  if (edMine(pos) && ed.ply === ed.moves.length && !edOver(ed.ply)) edReply();
+  else edLookup();
+}
+
+/** Maia's top three moves after `moves`: [{ uci, p }] (or null if it couldn't). */
+async function edMaiaTop(moves) {
+  const k = moves.join(" ");
+  if (edInfo.maia.has(k)) return edInfo.maia.get(k);
+  const r = await askMaia(moves);
+  const top = r && r.moves ? r.moves.slice(0, 3) : null;
+  if (top) edInfo.maia.set(k, top);
+  return top;
+}
+
+/** Stockfish on a position: { best, score (White's view), depth }, from the library or the store if it can. */
+async function edStockfish(moves, pos, depth) {
+  const k = moves.join(" ");
+  const have = edInfo.sf.get(k);
+  if (have && have.depth >= depth) return have;
+  const book = library && bookAnalysis(library, moves);
+  if (book && book.best) { const v = { ...book, depth: 99 }; edInfo.sf.set(k, v); return v; }
+  const s = await stored(pos.key());
+  if (s && s.depth >= depth) { edInfo.sf.set(k, s); return s; }
+  stockfish ||= new Stockfish();
+  const r = await stockfish.analyse(moves, { depth, movetime: depth >= FILL_DEPTH ? 4000 : 2000 });
+  if (!r) return null;
+  const v = { best: r.best, score: toWhite(r.score, pos.turn === BLACK), depth: r.depth };
+  keepAnalysis(pos.key(), v);
+  const shown = { ...v, depth: Math.max(v.depth, depth) }; // as deep as this asked for (time may have cut it)
+  edInfo.sf.set(k, shown);
+  return shown;
+}
+
+/** The other side's answer at the end of the game: Maia's most likely move. */
+async function edReply() {
+  const token = ed, at = ed.moves.join(" ");
+  ed.waiting = true;
+  renderEditor();
+  const top = await edMaiaTop(ed.moves.slice());
+  if (ed !== token) return;
+  ed.waiting = false;
+  if (top && top[0] && ed.moves.join(" ") === at && ed.ply === ed.moves.length) edPlay(top[0].uci);
+  else { renderEditor(); edLookup(); }
+}
+
+/** The evaluation, Stockfish's suggestion and Maia's choices for the position on screen. */
+async function edLookup() {
+  if (!ed || edLooking || ed.filling || ed.waiting) return;
+  const pos = edPos();
+  if (!pos.legalMoves().length) return;
+  const moves = ed.moves.slice(0, ed.ply), k = moves.join(" ");
+  const needMaia = !edMine(pos) && !edInfo.maia.has(k);
+  const needSf = !edInfo.sf.has(k);
+  if (!needMaia && !needSf) return;
+  edLooking = true;
+  const token = ed;
+  try {
+    if (needMaia) await edMaiaTop(moves);
+    if (needSf) await edStockfish(moves, pos, INFO_DEPTH);
+  } catch { /* shown as unknown */ }
+  edLooking = false;
+  if (ed !== token || $("editor").hidden) return;
+  renderEdInfo();
+  edBoard.drawArrows(edArrows());
+  edLookup(); // the position on screen may have changed meanwhile
+}
+
+/** Best: Stockfish's move if it's yours to play, Maia's most likely if it's the other side's. */
+async function edBest() {
+  if (!ed || ed.filling || ed.waiting) return;
+  const pos = edPos();
+  if (!pos.legalMoves().length) return;
+  const moves = ed.moves.slice(0, ed.ply), at = moves.join(" ");
+  const token = ed;
+  ed.waiting = true;
+  renderEditor();
+  let uci = null;
+  try {
+    if (edMine(pos)) { const v = await edStockfish(moves, pos, FILL_DEPTH); uci = v && v.best; }
+    else { const top = await edMaiaTop(moves); uci = top && top[0] && top[0].uci; }
+  } catch { /* nothing to play */ }
+  if (ed !== token) return;
+  ed.waiting = false;
+  if (uci && edKey() === at) edPlay(uci);
+  else renderEditor();
+}
+
+/** Finish: from the end of the game, Stockfish for you and Maia for the other side, to the end. */
+async function edFinish() {
+  if (!ed || ed.waiting) return;
+  if (ed.filling) { edStopFill(); return; }
+  const token = ed;
+  ed.filling = true;
+  ed.ply = ed.moves.length;
+  renderEditor();
+  while (ed === token && ed.filling && !edOver(ed.moves.length) && ed.moves.length < MAX_PLIES) {
+    const moves = ed.moves.slice(), pos = ed.positions[moves.length];
+    let uci = null;
+    try {
+      if (edMine(pos)) { const v = await edStockfish(moves, pos, FILL_DEPTH); uci = v && v.best; }
+      else { const top = await edMaiaTop(moves); uci = top && top[0] && top[0].uci; }
+    } catch { /* stop below */ }
+    if (ed !== token || !ed.filling) break;
+    if (!uci || !pos.moveFromUci(uci)) { toast("Couldn't carry the game on from here."); break; }
+    ed.moves.push(uci);
+    ed.ply = ed.moves.length;
+    edRebuild();
+    renderEditor(slide(pos.moveFromUci(uci)));
+  }
+  if (ed === token) {
+    ed.filling = false;
+    renderEditor();
+    edLookup();
+  }
+}
+
+function edStopFill() {
+  if (!ed) return;
+  ed.filling = false;
+  if (stockfish) stockfish.stop();
+  renderEditor();
+}
+
+function edCut() {
+  if (!ed || ed.filling || ed.ply >= ed.moves.length) return;
+  ed.moves = ed.moves.slice(0, ed.ply);
+  edRebuild();
+  renderEditor();
+}
+
+function edStep(delta) {
+  if (!ed || ed.filling) return;
+  ed.ply = Math.max(0, Math.min(ed.moves.length, ed.ply + delta));
+  renderEditor();
+  edLookup();
+}
+
+function edArrows() {
+  const arrows = [];
+  const next = ed.moves[ed.ply];
+  if (next) arrows.push(arrow(next, "hint"));
+  const info = edInfo.sf.get(edKey());
+  if (info && info.best && edMine(edPos()) && info.best !== next) arrows.push(arrow(info.best, "best"));
+  return arrows;
+}
+
+function edHelp() {
+  const pos = edPos();
+  if (ed.filling) return "Finishing the game: Stockfish plays for you, Maia for the other side.";
+  if (ed.waiting) return edMine(pos) ? "Stockfish is thinking…" : "Maia is choosing its move…";
+  if (!pos.legalMoves().length || edOver(ed.ply)) return "The game ends here. Save it, or go back and change a move.";
+  if (ed.ply < ed.moves.length) return "Green: the game's next move. Play a different move to change the game from here.";
+  return edMine(pos) ? "Your move: play one, or Best for Stockfish's. Finish plays on to the end."
+    : "The other side's move: one of Maia's, or play any move for it.";
+}
+
+function renderEditor(animate) {
+  if (!ed || $("editor").hidden) return;
+  const pos = edPos();
+  const last = ed.ply > 0 ? ed.moves[ed.ply - 1] : null;
+  const legal = pos.legalMoves().length > 0;
+  edBoard.render({
+    board: pos.board,
+    orientation: (ed.side === "b") !== ed.flipped ? "black" : "white",
+    lastMove: last ? { from: parseSquare(last.slice(0, 2)), to: parseSquare(last.slice(2, 4)) } : null,
+    check: pos.inCheck() ? pos.kingSquare(pos.turn) : -1,
+    interactive: !ed.filling && !ed.waiting && legal,
+    showDests: settings.dots,
+    animate,
+    arrows: edArrows(),
+  });
+  $("ed-title").textContent = ed.key ? `Edit · ${ed.name}` : "New game";
+  $("ed-save").disabled = ed.filling || !ed.moves.length || (!!ed.key && !edDirty());
+  $("ed-help").textContent = edHelp();
+  renderEdInfo();
+  renderEdMoves();
+  $("ed-prev").disabled = ed.filling || ed.ply === 0;
+  $("ed-next").disabled = ed.filling || ed.ply >= ed.moves.length;
+  $("ed-best").disabled = ed.filling || ed.waiting || !legal;
+  $("ed-cut").disabled = ed.filling || ed.waiting || ed.ply >= ed.moves.length;
+  const finish = $("ed-finish");
+  finish.classList.toggle("running", ed.filling);
+  finish.innerHTML = ed.filling ? "<b>Stop</b><span>finishing…</span>" : "<b>Finish</b><span>to the end</span>";
+  finish.disabled = !ed.filling && (ed.waiting || edOver(ed.moves.length) || ed.moves.length >= MAX_PLIES);
+}
+
+function renderEdInfo() {
+  const el = $("ed-info");
+  const pos = edPos();
+  if (!pos.legalMoves().length) {
+    el.innerHTML = `<span class="eval${pos.inCheck() && pos.turn === WHITE ? " black" : ""}">${pos.inCheck() ? "Mate" : "Draw"}</span>` +
+      `<span class="note">${pos.inCheck() ? "Checkmate" : "Stalemate"}</span>`;
+    return;
+  }
+  const k = edKey();
+  const sf = edInfo.sf.get(k);
+  const black = sf && ("mate" in sf.score ? sf.score.mate < 0 : sf.score.cp < 0);
+  let html = `<span class="eval${black ? " black" : ""}" title="Stockfish's evaluation (White's view)">${sf ? formatScore(sf.score) : "…"}</span><span class="note">`;
+  if (edMine(pos)) {
+    const bm = sf && sf.best && pos.moveFromUci(sf.best);
+    html += bm ? `<button type="button" class="chip best" data-play="${sf.best}">Stockfish: ${pos.san(bm)}</button>` : `<span class="muted">Stockfish…</span>`;
+  } else {
+    const top = edInfo.maia.get(k);
+    if (top) {
+      html += `<span class="muted">Maia ${LIBRARY_ELO}</span>` + top.map((t) => {
+        const m = pos.moveFromUci(t.uci);
+        return m ? `<button type="button" class="chip" data-play="${t.uci}">${pos.san(m)}<small>${pctText(t.p)}</small></button>` : "";
+      }).join("");
+    } else {
+      html += `<span class="muted">${engine.status === "downloading" ? `Downloading Maia ${Math.round((100 * engine.loaded) / engine.total)}%` : "Maia…"}</span>`;
+    }
+  }
+  html += "</span>";
+  if (ed.filling) html += `<span class="progress">move ${Math.ceil(ed.moves.length / 2)}</span>`;
+  el.innerHTML = html;
+}
+
+function renderEdMoves() {
+  const el = $("ed-moves");
+  let html = "";
+  ed.sans.forEach((san, i) => {
+    if (i % 2 === 0) html += `<span class="num">${i / 2 + 1}.</span>`;
+    html += `<button type="button" data-ply="${i + 1}"${i + 1 === ed.ply ? ' class="cur"' : ""}>${san}</button>`;
+  });
+  if (!ed.sans.length) html = `<span class="hint">Play the first move on the board, or tap one of Maia's.</span>`;
+  const end = ed.moves.length && gameResult(ed.positions);
+  if (end) html += `<span class="result">${end.result.replace("1/2-1/2", "½–½")}</span>`;
+  el.innerHTML = html;
+  const cur = el.querySelector(".cur") || (ed.ply === 0 ? el.firstElementChild : el.lastElementChild);
+  if (cur) el.scrollLeft = cur.offsetLeft - el.clientWidth / 2 + cur.offsetWidth / 2;
+}
+
+/** Save: your version of a library game, changes to your own game, or a new game. */
+async function edSave() {
+  if (!ed || ed.filling || !ed.moves.length) return;
+  const builtIn = !!ed.key && !ed.custom;
+  const own = !!ed.key && ed.custom;
+  const ownCount = games().filter((g) => g.custom).length;
+  const actions = builtIn ? [["new", "Save as new"], ["save", "Replace"]] : own ? [["new", "Save as new"], ["save", "Save"]] : [["save", "Save"]];
+  const note = builtIn
+    ? `Replace: your version takes the place of game #${ed.no} (its page can restore the original), and your progress on it starts again. Save as new: game #${ed.no} stays as it is and this becomes a game of your own.`
+    : own ? "Save: your progress on this game starts again. Save as new: keeps this game as it was." : "It goes into your games, to train and test like the others.";
+  const r = await askName({ title: "Save game", value: builtIn && ed.name === `Game #${ed.no}` ? "" : ed.name || `My game ${ownCount + 1}`, note, actions });
+  if (!r || !ed) return;
+  const now = new Date().toISOString();
+  let key = ed.key;
+  if (r.action === "new" || !key) {
+    key = "c" + Date.now().toString(36);
+    store.lines[key] = { name: r.name || `My game ${ownCount + 1}`, moves: ed.moves.slice(), created: now, updated: now };
+  } else {
+    const l = (store.lines[key] ||= {});
+    const original = builtIn && library ? library.games.find((g) => g.key === key) : null;
+    if (original && original.moves.join(" ") === ed.moves.join(" ")) delete l.moves; // the same as the library's
+    else l.moves = ed.moves.slice();
+    l.updated = now;
+    if (r.name && (own || r.name !== `Game #${ed.no}`)) l.name = r.name;
+    else if (builtIn) delete l.name;
+    if (builtIn && !l.name && !l.moves) delete store.lines[key];
+    if (edDirty()) resetProgress(key);
+  }
+  save();
+  ed = null;
+  toast("Saved");
+  showLibrary();
+  openLine(gameByKey(key));
 }
 
 // ---------- Home ----------
@@ -849,9 +1410,9 @@ function renderHome() {
   resume.hidden = !(g && !g.result);
   if (g && !g.result) {
     const n = Math.ceil(g.moves.length / 2);
-    const title = g.mode === "train" ? `Continue training game #${g.lineNo}` : g.mode === "test" ? `Continue testing game #${g.lineNo}` : `Continue vs Maia ${g.level}`;
+    const title = g.mode === "train" ? `Continue training: ${lineTitle(g)}` : g.mode === "test" ? `Continue testing: ${lineTitle(g)}` : `Continue vs Maia ${g.level}`;
     resume.innerHTML = `<span class="piece ${g.color === "w" ? "wk" : "bk"}" style="position:static;width:36px;height:36px"></span>
-      <span><b>${title}</b><small>You're ${g.color === "w" ? "White" : "Black"} · ${n ? `move ${n}` : "not started"}</small></span>`;
+      <span><b>${esc(title)}</b><small>You're ${g.color === "w" ? "White" : "Black"} · ${n ? `move ${n}` : "not started"}</small></span>`;
   }
   renderTrainerCard();
   renderEngineStatus();
@@ -886,17 +1447,13 @@ function renderEngineStatus() {
 }
 
 function showHome() {
-  $("game").hidden = true;
-  $("library").hidden = true;
-  $("home").hidden = false;
+  showScreen("home");
   renderHome();
   window.scrollTo(0, 0);
 }
 
 function showGame() {
-  $("home").hidden = true;
-  $("library").hidden = true;
-  $("game").hidden = false;
+  showScreen("game");
   render();
 }
 
@@ -964,14 +1521,14 @@ function toast(text, action, ms = action ? 8000 : 2500) {
 
 async function copyPgn() {
   const g = game();
-  const opponent = training() && !g.slip && !g.offBook ? `${library ? library.name : "Library"} game #${g.lineNo}` : botName();
+  const opponent = training() && !g.slip && !g.offBook ? lineTitle(g) : botName();
   const pgn = toPgn({
     white: g.color === "w" ? "You" : opponent,
     black: g.color === "b" ? "You" : opponent,
     result: g.result ? g.result.result : "*",
     date: g.started.slice(0, 10).replace(/-/g, "."),
     sans,
-    event: training() ? `${g.mode === "train" ? "Training" : "Test"}: game #${g.lineNo}` : `Casual game vs ${botName()}`,
+    event: training() ? `${g.mode === "train" ? "Training" : "Test"}: ${lineTitle(g)}` : `Casual game vs ${botName()}`,
   });
   try {
     await navigator.clipboard.writeText(pgn);
@@ -1081,7 +1638,7 @@ $("result").addEventListener("click", (e) => {
   else if (act === "analyse") startAnalysis();
   else if (act === "train" || act === "test") restartLine(act);
   else if (act === "review" || act === "learn") {
-    const next = act === "review" ? dueGames(library, store.progress, settings.trainSide)[0] : nextNew(library, store.progress, settings.trainSide);
+    const next = act === "review" ? dueGames(games(), store.progress, settings.trainSide)[0] : nextNew(games(), store.progress, settings.trainSide);
     if (next) startLine(next, act === "review" ? "test" : "train");
   }
 });
@@ -1096,11 +1653,11 @@ $("reset-record").addEventListener("click", async () => {
 
 // Opening library
 $("learn-next").addEventListener("click", () => {
-  const next = library && nextNew(library, store.progress, settings.trainSide);
+  const next = nextNew(games(), store.progress, settings.trainSide);
   if (next) startLine(next, "train");
 });
 $("review-due").addEventListener("click", () => {
-  const next = library && dueGames(library, store.progress, settings.trainSide)[0];
+  const next = dueGames(games(), store.progress, settings.trainSide)[0];
   if (next) startLine(next, "test");
 });
 $("train-side").addEventListener("click", (e) => {
@@ -1115,24 +1672,74 @@ $("train-level").addEventListener("change", () => {
   save();
 });
 $("browse").addEventListener("click", (e) => {
-  if (!library) return;
   const choice = e.target.closest("button[data-choice]");
-  if (choice) {
+  if (choice && library) {
     browsePath = choicesAt(library, browsePath)[Number(choice.dataset.choice)].to;
     renderBrowse();
     return;
   }
-  const g = e.target.closest("button[data-game]");
-  if (g) openLine(library.games[Number(g.dataset.game) - 1]);
+  const g = e.target.closest("button[data-key]");
+  if (g) openLine(gameByKey(g.dataset.key));
 });
 $("browse-path").addEventListener("click", (e) => {
   if (!library || !e.target.closest("button[data-up]")) return;
   browsePath = parentBranch(library, browsePath);
   renderBrowse();
 });
+$("filters").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-filter]");
+  if (!b) return;
+  libraryFilter = b.dataset.filter;
+  renderLibrary();
+});
+$("search").addEventListener("input", () => {
+  librarySearch = $("search").value;
+  renderBrowse();
+});
+$("new-line").addEventListener("click", () => openEditor(null));
 $("line-sheet").addEventListener("close", () => {
   const v = $("line-sheet").returnValue;
-  if (sheetGame && (v === "train" || v === "test")) startLine(sheetGame, v);
+  if (!sheetGame) return;
+  if (v === "train" || v === "test") startLine(sheetGame, v);
+  else if (v === "edit") openEditor(sheetGame);
+});
+$("line-rename").addEventListener("click", () => { if (sheetGame) renameGame(sheetGame); });
+$("line-restore").addEventListener("click", () => { if (sheetGame) restoreGame(sheetGame); });
+$("line-delete").addEventListener("click", () => { if (sheetGame) deleteGame(sheetGame); });
+$("name-input").addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  e.preventDefault(); // Enter means the main action, not the first button (Cancel)
+  const buttons = $("name-actions").querySelectorAll("button");
+  $("name-dialog").close(buttons[buttons.length - 1].value);
+});
+$("backup").addEventListener("click", backup);
+$("restore").addEventListener("click", () => $("restore-file").click());
+$("restore-file").addEventListener("change", () => {
+  const file = $("restore-file").files[0];
+  $("restore-file").value = "";
+  if (file) restoreBackup(file);
+});
+
+// Editor
+$("ed-back").addEventListener("click", edBack);
+$("ed-save").addEventListener("click", edSave);
+$("ed-prev").addEventListener("click", () => edStep(-1));
+$("ed-next").addEventListener("click", () => edStep(1));
+$("ed-best").addEventListener("click", edBest);
+$("ed-finish").addEventListener("click", edFinish);
+$("ed-cut").addEventListener("click", edCut);
+$("ed-flip").addEventListener("click", () => { if (ed) { ed.flipped = !ed.flipped; renderEditor(); } });
+$("ed-moves").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-ply]");
+  if (!b || !ed || ed.filling) return;
+  ed.ply = Number(b.dataset.ply);
+  renderEditor();
+  edLookup();
+});
+$("ed-info").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-play]");
+  if (!b || !ed || ed.filling || ed.waiting) return;
+  edPlay(b.dataset.play);
 });
 
 function step(delta) {
@@ -1152,7 +1759,13 @@ $("moves").addEventListener("click", (e) => {
   render();
 });
 document.addEventListener("keydown", (e) => {
-  if ($("game").hidden || document.querySelector("dialog[open]")) return;
+  if (document.querySelector("dialog[open]")) return;
+  if (!$("editor").hidden && !(e.target instanceof HTMLInputElement)) {
+    if (e.key === "ArrowLeft") { edStep(-1); e.preventDefault(); }
+    else if (e.key === "ArrowRight") { edStep(1); e.preventDefault(); }
+    return;
+  }
+  if ($("game").hidden) return;
   if (e.key === "ArrowLeft") { step(-1); e.preventDefault(); }
   else if (e.key === "ArrowRight") { step(1); e.preventDefault(); }
   else if (e.key === "Home") { viewPly = positions.length > 1 ? 0 : null; render(); }
