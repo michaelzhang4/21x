@@ -16,6 +16,8 @@
   --sel: rgba(20, 85, 30, 0.45);
   --dest: rgba(20, 85, 30, 0.42);
   --radius: 12px;
+  /* What a screen can use: the viewport, less the notch and home-bar padding on #app. */
+  --screen-h: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   color-scheme: dark;
 }
 body[data-theme="green"] { --light: #ebecd0; --dark: #739552; --last: rgba(255, 255, 51, 0.42); }
@@ -45,7 +47,7 @@ a { color: var(--accent); }
   min-height: 100%;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
-.screen { display: flex; flex-direction: column; min-height: 100dvh; }
+.screen { display: flex; flex-direction: column; min-height: var(--screen-h); }
 
 /* ---------- Buttons ---------- */
 button {
@@ -69,18 +71,19 @@ button.icon:hover { background: var(--panel); }
 button svg { width: 22px; height: 22px; display: block; }
 
 /* ---------- Home ---------- */
-#home { padding: 20px 18px 16px; gap: 6px; }
-.hero { text-align: center; margin: 8px 0 14px; }
-.hero h1 { margin: 6px 0 6px; font-size: 30px; letter-spacing: -0.5px; }
+#home { padding: 12px 18px 12px; gap: 4px; }
+.hero { text-align: center; margin: 2px 0 4px; }
+.hero h1 { margin: 2px 0 0; font-size: 27px; letter-spacing: -0.5px; }
 .hero p { margin: 0 auto; max-width: 30em; color: var(--muted); }
 .hero-pieces { display: flex; justify-content: center; gap: 2px; }
-.hero-pieces .piece { position: static; width: 56px; height: 56px; }
+.hero-pieces .piece { position: static; width: 46px; height: 46px; }
 .hero-pieces .piece.wn { transform: scaleX(-1); }
-#home h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 16px 0 8px; font-weight: 600; }
+#home.resuming .hero-pieces { display: none; } /* the Continue card takes their place */
+#home h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 12px 0 6px; font-weight: 600; }
 
 .resume {
   width: 100%; text-align: left; background: var(--panel); border: 1px solid var(--line);
-  padding: 12px 14px; display: flex; align-items: center; gap: 12px; border-radius: var(--radius);
+  padding: 9px 14px; display: flex; align-items: center; gap: 12px; border-radius: var(--radius);
 }
 .resume b { display: block; }
 .resume small { color: var(--muted); }
@@ -98,19 +101,35 @@ button svg { width: 22px; height: 22px; display: block; }
 
 .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .seg button {
-  background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column;
-  align-items: center; gap: 2px; padding: 8px 4px 10px;
+  background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: row;
+  align-items: center; justify-content: center; gap: 6px; padding: 8px 4px;
 }
 .seg button[aria-checked="true"] { border-color: var(--accent); background: #34402a; box-shadow: inset 0 0 0 1px var(--accent); }
-.seg .piece { position: static; width: 34px; height: 34px; display: block; }
-.half { position: relative; width: 34px; height: 34px; display: block; }
+.seg .piece { position: static; width: 28px; height: 28px; display: block; flex: none; }
+.half { position: relative; width: 28px; height: 28px; display: block; flex: none; }
 .half .piece { position: absolute; inset: 0; }
 .half .piece.bk { clip-path: inset(0 0 0 50%); }
 .half .piece.wk { clip-path: inset(0 50% 0 0); }
 
-#play { margin-top: 22px; padding: 15px; font-size: 18px; border-radius: var(--radius); }
-.home-foot { margin-top: auto; padding-top: 22px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; }
-.engine-status { color: var(--muted); }
+#play { margin-top: 14px; padding: 14px; font-size: 18px; border-radius: var(--radius); }
+
+/* The bar at the bottom of the home screen: how Maia picks its moves, and Settings. */
+.home-foot { margin-top: auto; padding-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.home-bar { display: flex; gap: 8px; align-items: stretch; }
+.style-seg {
+  flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.style-seg button { background: none; padding: 11px 4px; border-radius: 9px; font-size: 15px; font-weight: 600; color: var(--muted); }
+.style-seg button:hover { background: var(--panel-2); }
+.style-seg button[aria-checked="true"] { background: var(--accent); color: var(--accent-text); }
+.settings-btn {
+  display: flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: var(--radius);
+  background: var(--panel-2); border: 1px solid var(--line); font-size: 15px; font-weight: 600;
+}
+.settings-btn svg { width: 22px; height: 22px; }
+.engine-status { color: var(--muted); font-size: 13px; text-align: center; }
+.engine-status:empty { display: none; }
 .engine-status.ok { color: var(--accent); }
 .engine-status.bad { color: var(--danger); }
 .engine-status button { margin-left: 6px; padding: 4px 10px; font-size: 13px; }
@@ -175,7 +194,7 @@ button.big small { font-weight: 400; opacity: 0.85; font-size: 13px; max-width: 
 .save-btn { background: var(--accent); color: var(--accent-text); font-weight: 600; padding: 8px 16px; margin-right: 4px; }
 .save-btn:hover { background: var(--accent-2); }
 .ed-help { margin: 0 14px 6px; font-size: 13px; color: var(--muted); min-height: 1.3em; text-align: center; }
-.board-wrap.ed-wrap { width: min(100%, calc(100dvh - 250px)); }
+.board-wrap.ed-wrap { width: min(100%, calc(var(--screen-h) - 250px)); }
 .ed-info { min-height: 42px; overflow-x: auto; scrollbar-width: none; }
 .ed-info::-webkit-scrollbar { display: none; }
 .chip { padding: 5px 10px; border-radius: 999px; background: var(--panel-2); font-size: 14px; flex: none; }
@@ -216,7 +235,7 @@ button.big small { font-weight: 400; opacity: 0.85; font-size: 13px; max-width: 
 
 .board-wrap {
   position: relative;
-  width: min(100%, calc(100dvh - 268px));
+  width: min(100%, calc(var(--screen-h) - 268px));
   min-width: min(100%, 280px);
   margin: 0 auto;
 }
@@ -311,7 +330,7 @@ button.big small { font-weight: 400; opacity: 0.85; font-size: 13px; max-width: 
 .analysis .note { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .analysis .note .muted { margin-left: 4px; }
 .analysis .progress { margin-left: auto; color: var(--muted); font-size: 12px; flex: none; }
-#game.analysing .board-wrap { width: min(100%, calc(100dvh - 300px)); }
+#game.analysing .board-wrap { width: min(100%, calc(var(--screen-h) - 300px)); }
 
 .controls {
   display: grid; grid-template-columns: 1.3fr 0.7fr 0.7fr 1fr 1fr; gap: 6px; padding: 6px 8px 8px;
@@ -355,6 +374,19 @@ legend { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; col
 }
 .toast button { background: #1e1c19; color: #fff; padding: 6px 12px; }
 
+@media (max-height: 660px) {
+  .hero-pieces { display: none; }
+  .hero h1 { font-size: 24px; }
+  #home h2 { margin: 9px 0 5px; }
+  #play { margin-top: 10px; padding: 12px; }
+  .picker select { padding: 9px 40px 9px 14px; }
+  .seg button { padding: 6px 4px; }
+  .home-foot { padding-top: 10px; }
+}
+@media (max-height: 560px) {
+  .hero { display: none; }
+  .style-seg button { padding: 9px 4px; }
+}
 @media (min-height: 820px) {
   .player { min-height: 52px; }
   .moves { min-height: 46px; }

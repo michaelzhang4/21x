@@ -59,7 +59,13 @@
 
       <footer class="home-foot">
         <span id="engine-status" class="engine-status" aria-live="polite"></span>
-        <button id="home-settings" class="link" type="button">Settings</button>
+        <div class="home-bar">
+          <div class="style-seg" id="style-toggle" role="radiogroup" aria-label="How Maia picks its moves">
+            <button type="button" role="radio" data-style="human" title="Maia plays each move as often as players of its rating do">Like a human</button>
+            <button type="button" role="radio" data-style="top" title="Maia always plays its single most likely move">Top move</button>
+          </div>
+          <button id="home-settings" class="settings-btn" type="button"><svg aria-hidden="true"><use href="#i-gear"/></svg>Settings</button>
+        </div>
       </footer>
     </section>
 
@@ -184,7 +190,7 @@
         <label class="choice"><input type="radio" name="style" value="human">
           <span><b>Like a human</b></span></label>
         <label class="choice"><input type="radio" name="style" value="top">
-          <span><b>Its top choice</b></span></label>
+          <span><b>Top move</b></span></label>
       </fieldset>
 
       <fieldset>

@@ -1405,9 +1405,11 @@ function renderHome() {
   const s = store.stats[settings.level];
   $("level-record").textContent = s ? `${s.w} won · ${s.d} drawn · ${s.l} lost` : "";
   for (const b of $("colors").querySelectorAll("button")) b.setAttribute("aria-checked", String(b.dataset.color === settings.color));
+  renderStyleToggle();
   const g = game();
   const resume = $("resume");
   resume.hidden = !(g && !g.result);
+  $("home").classList.toggle("resuming", !resume.hidden);
   if (g && !g.result) {
     const n = Math.ceil(g.moves.length / 2);
     const title = g.mode === "train" ? `Continue training: ${lineTitle(g)}` : g.mode === "test" ? `Continue testing: ${lineTitle(g)}` : `Continue vs Maia ${g.level}`;
@@ -1416,6 +1418,10 @@ function renderHome() {
   }
   renderTrainerCard();
   renderEngineStatus();
+}
+
+function renderStyleToggle() {
+  for (const b of $("style-toggle").querySelectorAll("button")) b.setAttribute("aria-checked", String(b.dataset.style === settings.style));
 }
 
 function renderEngineStatus() {
@@ -1491,6 +1497,7 @@ $("settings").addEventListener("change", () => {
   settings.sound = field("sound").checked;
   applySettings();
   save();
+  renderStyleToggle();
   if (!$("game").hidden) renderBoard();
 });
 
@@ -1600,6 +1607,13 @@ $("level").addEventListener("change", () => {
   settings.level = Number($("level").value);
   save();
   renderHome();
+});
+$("style-toggle").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-style]");
+  if (!b) return;
+  settings.style = b.dataset.style;
+  save();
+  renderStyleToggle();
 });
 $("colors").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-color]");

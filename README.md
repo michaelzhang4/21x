@@ -25,12 +25,12 @@ and **Stockfish analysis** of any game you finish.
 - A game in progress is saved, so you can close the app and carry on later.
 - After a game, **Analyse** runs Stockfish over it (see [Analysis](#analysis)).
 
-**Settings** has how Maia picks its moves:
+How Maia picks its moves is the switch at the bottom of the home screen (and in **Settings**):
 
 - **Like a human** (default): Maia predicts how likely players of its rating are to play each
   move, and plays one with exactly those odds. This is what makes it play *like* a 1200 or a 1700,
   including their typical mistakes, and gives a different game each time.
-- **Its top choice**: always the single most likely move. Steadier, and stronger than the
+- **Top move**: always the single most likely move. Steadier, and stronger than the
   rating suggests, because it never picks the occasional bad move a real player would.
 
 Ratings are Lichess ratings (Lichess's average is around 1500; its ratings run higher than FIDE's
