@@ -33,6 +33,11 @@ const storage = (() => { try { return window.localStorage; } catch { return null
 let host = null; // the app around the course: see courseHost in js/app.js
 let on = false;  // the course is on show
 
+let scrolls = 0;    // how often the page was told where to scroll to
+let moving = false; // it's being scrolled, or glides somewhere (always, once it was, in a browser that doesn't tell when that ends)
+window.addEventListener("scroll", () => { moving = true; }, { passive: true });
+window.addEventListener("scrollend", () => { moving = false; });
+
 const app = {
   page: $("page"), panel: $("panel"),
   course: null, guides: null, store: null, stage: null,
@@ -130,7 +135,26 @@ const app = {
   bringUp(el) {
     if (!el) return;
     const top = app.coveredTop(), at = el.getBoundingClientRect().top;
-    if (at < top || at > innerHeight * 0.75) window.scrollBy({ top: at - top - 12, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    if (at < top || at > innerHeight * 0.75) app.glideTo(window.scrollY + at - top - 12);
+  },
+
+  /** Glide to a place down the page, or go straight there if they'd rather have less motion. */
+  glideTo(y) {
+    scrolls++;
+    moving = true;
+    window.scrollTo({ top: y, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  },
+
+  /** Go straight to a place down the page. If it was moving, the browser adds the last bit of that, so the next frames make sure of it. */
+  scrollTo(y) {
+    const mine = ++scrolls;
+    let frames = moving ? 4 : 0;
+    const go = () => {
+      if (mine !== scrolls) return;
+      window.scrollTo(0, y);
+      if (frames--) requestAnimationFrame(go);
+    };
+    go();
   },
 };
 
@@ -198,7 +222,7 @@ async function route() {
     stage.flipped = !!was.flipped;
     stage.show(stage.scene, { ply: was.ply });
   }
-  window.scrollTo(0, typeof fresh === "number" ? fresh : fresh ? 0 : was.y);
+  app.scrollTo(typeof fresh === "number" ? fresh : fresh ? 0 : was.y);
 }
 
 /** The app takes the page back. The screen is kept, as when you go to another one. */

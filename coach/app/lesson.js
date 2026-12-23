@@ -184,7 +184,7 @@ export class LessonView {
     const before = s.parts[at - 1] && s.parts[at - 1].step, now = this.part.step;
     // Somewhere on the way, in either direction, the lesson went on from another position.
     const jumped = s.parts.slice(Math.min(from, at) + 1, Math.max(from, at) + 1).some((p) => p.step && p.step.elsewhere);
-    window.scrollTo(0, 0);
+    app.scrollTo(0);
     this.show({ slide: at > from && !jumped && !!now && !!before && before.pos.key() !== now.pos.key(), jumped });
   }
 

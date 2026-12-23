@@ -140,7 +140,7 @@ export class PracticeView {
     if (rating === "missed" && !item.again) s.queue = askAgain(s.queue, s.at, { ...item, again: true });
     s.at++;
     s.question = null;
-    window.scrollTo(0, 0);
+    this.app.scrollTo(0);
     this.show({ slide: true });
   }
 

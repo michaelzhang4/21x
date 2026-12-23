@@ -105,7 +105,7 @@ export class GuideView {
     if (name === "jump") {
       const section = document.getElementById(`s-${el.dataset.to}`);
       if (!section) return true;
-      window.scrollTo({ top: this.placeOf(section), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      this.app.glideTo(this.placeOf(section));
       const title = section.querySelector("h2"); // the Tab key, and a screen reader, go on from there
       title.tabIndex = -1;
       title.focus({ preventScroll: true });

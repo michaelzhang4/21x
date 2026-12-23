@@ -202,7 +202,7 @@ export class Question {
     this.plan = 0; // the best one, whichever they chose: that's the news
     this.at = null;
     this.show({ slide: false });
-    window.scrollTo(0, 0);
+    this.app.scrollTo(0);
   }
 
   get uci() { return this.move ? moveToUci(this.move) : null; }
