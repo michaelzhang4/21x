@@ -16,7 +16,8 @@
   --fair: #e5b94e;
   --bad: #ea776d;
   --soft: #cfc9bf;        /* reading text a shade quieter than --text */
-  --board: min(100vw, calc(100svh - var(--head) - 236px));
+  --half: calc(50svh - 52px); /* with the bar above it, the board has the upper half of the screen: the words get the rest */
+  --board: min(100vw, var(--half));
 }
 /* Zooming is fine here (these screens are for reading); the board still handles its own touches. */
 * { touch-action: manipulation; }
@@ -86,21 +87,22 @@ button.inline:hover { background: none; color: #a4d06c; }
 .step.at::before { background: var(--text); height: 6px; margin-top: -1px; }
 
 /* ---------- The board and the words ---------- */
-.desk-board { background: var(--bg); } /* as wide as the page, so that nothing shows beside the board as it scrolls by */
+/* The bar, the board and its moves stay where they are: only the words scroll, and the page doesn't bounce at its ends either. */
+:root:has(body[data-layout="desk"]), body[data-layout="desk"] { overscroll-behavior-y: none; }
+body[data-layout="desk"] .top { position: sticky; top: 0; }
+.desk-board { position: sticky; top: var(--head); z-index: 12; background: var(--bg); } /* as wide as the page, so that nothing shows beside the board as it scrolls by */
 .desk-board .board-wrap { width: var(--board); min-width: 0; }
 .panel { padding: 14px 16px calc(24px + env(safe-area-inset-bottom, 0px)); font-size: 17px; line-height: 1.55; }
-/* While reading, the board stays in sight at the top of the screen, a little smaller. */
-body:is([data-phase="read"], [data-phase="reveal"], [data-phase="play"], [data-phase="analysis"], [data-phase="map"]) { --board: min(100vw, 46svh); }
-body:is([data-phase="read"], [data-phase="reveal"], [data-phase="play"], [data-phase="analysis"], [data-phase="map"]) .desk-board {
-  position: sticky; top: var(--notch); z-index: 12; box-shadow: 0 calc(-1 * var(--notch)) 0 var(--bg);
-}
-body[data-phase="chapter"] { --board: min(100vw, 62svh); }
+/* On a low screen that's little for fingers, so it's larger where moves are made on it. */
+body[data-phase="ask"] { --board: min(100vw, max(var(--half), min(360px, calc(100svh - var(--head) - 240px)))); }
+body:is([data-phase="play"], [data-phase="analysis"]) { --board: min(100vw, max(var(--half), min(320px, 46svh))); }
 
 .linebox {
-  position: sticky; top: calc(var(--board) + var(--notch)); z-index: 11; background: var(--panel); border-bottom: 1px solid var(--line);
+  position: sticky; top: calc(var(--head) + var(--board)); z-index: 11; background: var(--panel); border-bottom: 1px solid var(--line);
   padding: 6px 10px 8px; box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.5);
 }
 body[data-phase="ask"] .linebox, body[data-phase="chapter"] .linebox { position: static; box-shadow: none; }
+body:is([data-phase="ask"], [data-phase="chapter"]) .desk-board { box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.5); } /* the words go straight under the board */
 .lb-head { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--muted); padding: 0 2px; }
 .lb-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; min-width: 0; flex: 0 1 auto; }
 .lb-label:empty, .lb-chances:empty, .lb-corner:empty { display: none; }
@@ -134,6 +136,7 @@ body[data-phase="ask"] .linebox, body[data-phase="chapter"] .linebox { position:
 .lb-moves button.said { text-decoration: underline dotted 1.5px #8a8378; text-underline-offset: 5px; } /* it has a comment */
 .lb-moves button.cur { background: var(--text); color: #1e1c19; font-weight: 600; text-decoration: none; }
 .lb-note { font-size: 16px; line-height: 1.45; padding: 2px 2px 0; min-height: 2.9em; }
+:where(.linebox:not(.moved):has(> .lb-legend:not([hidden]))) .lb-note { min-height: 1.45em; } /* what the colours mean takes the other line, until there's a move */
 .lb-legend { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; color: var(--muted); padding: 4px 2px 0; }
 .lb-legend > span { display: inline-flex; align-items: center; gap: 6px; }
 .lb-legend svg { width: 24px; height: 11px; }
@@ -631,6 +634,11 @@ ul { margin: 0; padding-left: 20px; }
   body[data-phase] .desk-board { top: calc(var(--head) + 4px); }
   body[data-phase] .linebox { position: static; box-shadow: none; margin-bottom: 12px; }
   .ratebar { position: static; }
+}
+/* Half a screen, and the like: too low for a board that stays and words beside it. */
+@media (max-height: 440px) and (max-width: 599px) {
+  body[data-layout="desk"] .top { position: relative; } /* (its marks are placed in it) */
+  body[data-phase] .desk-board, body[data-phase] .linebox { position: static; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mymove.nudge, .play .status.thinking::after { animation: none; }
