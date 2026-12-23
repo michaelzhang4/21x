@@ -1,0 +1,774 @@
+{
+ "id": "tactics-against-you-05-queen-runs-out",
+ "title": "Your queen has gone for a walk",
+ "kind": "tactic",
+ "level": 2,
+ "side": "black",
+ "patterns": [
+  "queen-runs-out"
+ ],
+ "goal": "Count your queen's exits before White starts to take them away.",
+ "start": {
+  "moves": "1.e4 c5 2.Nf3 g6 3.d4 cxd4 4.Nxd4 Bg7 5.Nc3 Nc6 6.Be3 Nf6 7.Bc4 Qa5"
+ },
+ "steps": [
+  {
+   "type": "read",
+   "title": "Count the exits",
+   "text": "In your openings the queen leaves home early. On a5 she hits e4, looks at White's king and gets in the way of White's plans. It's a good square.\n\nIt also has a price. Out there White can attack her with cheap pieces, and each attack is a free move for White: a pawn to b4, a knight to b3, a bishop to d2. Usually that only costs you time. It's a trick when she has **no good square left**, or when the move that attacks her does something else as well.\n\nSo count exits. Before you play on the other side of the board, ask: if White's b-pawn or a knight hits her next, where does she go? Two good squares are enough. One is a warning. If there's none, this move has to be about the queen.\n\nIt's the last part of the short check, \"what's next?\", asked for your most expensive piece.",
+   "arrows": [
+    "b2b4 red",
+    "d4b3 red",
+    "a5d8 blue",
+    "a5h5 blue"
+   ],
+   "squares": [
+    "a5"
+   ]
+  },
+  {
+   "type": "ask",
+   "start": {
+    "fen": "2r2rk1/pp1bppbp/2np1np1/q7/2P1P3/1PN1BP2/P1NQB1PP/R2R2K1 b - - 4 14"
+   },
+   "prompt": "A Maroczy Bind. Everything is developed and nothing is attacked. What does White want on the queenside, and what do you play?",
+   "hints": [
+    "Which white pawn could attack your queen, and what does White need before pushing it?",
+    "Your bishop on g7 looks at the knight on c3 and the rook on a1. Which of your own pieces is in its way?"
+   ],
+   "opponent": {
+    "text": "White wants to push the b-pawn to b4. The knight on c2 already supports it, and a rook on b1 will stand behind it. Then your queen has to run home, and White's knight lands on d5 while you're busy.\n\nThere's a second problem on the same line. White's queen on d2 looks at yours, and only the knight on c3 stands in between.",
+    "arrows": [
+     "b3b4 red",
+     "a1b1 red",
+     "d2a5 red"
+    ],
+    "line": [
+     {
+      "m": "a6",
+      "t": "Suppose you prepare something of your own."
+     },
+     {
+      "m": "Rab1",
+      "t": "Now b4 is ready."
+     },
+     "Be6",
+     {
+      "m": "b4",
+      "t": "Your queen has to go home."
+     },
+     "Qd8",
+     {
+      "m": "Nd5",
+      "t": "And White has the queenside and the best square, without having spent a move on it."
+     }
+    ]
+   },
+   "plans": [
+    {
+     "name": "Hit first",
+     "tag": "main",
+     "style": "sharp",
+     "line": [
+      {
+       "m": "Ng4",
+       "t": "Your knight steps off the long diagonal and hits the bishop on e3. Behind it your bishop suddenly sees c3 and a1.",
+       "arrows": [
+        "g7c3",
+        "g4e3"
+       ]
+      },
+      {
+       "m": "Nd5",
+       "t": "White's sharpest reply: the queens look at each other, and e7 is attacked."
+      },
+      "Qxd2",
+      "Bxd2",
+      {
+       "m": "Bxa1",
+       "t": "Your bishop takes the rook that nobody was watching."
+      },
+      "Nxa1",
+      {
+       "m": "Nf6",
+       "t": "And the knight comes home. You have a rook for a bishop, White has two active bishops. It's a game, and your queen is out of it."
+      }
+     ],
+     "idea": "White needs one more move for b4, so this is the moment. If White takes your knight on g4 with the pawn, your bishop takes on c3 and hits the queen and the rook together. White's knight on c3 was standing in front of two things, and neither has a proper guard.",
+     "arrows": [
+      "f6g4",
+      "g7c3",
+      "g4e3",
+      "g7a1 blue"
+     ],
+     "goal": "Queens off, your bishop has done its work on the long diagonal, and nothing of yours is left on a5 to be chased.",
+     "choose_when": "White is one move away from winning time against your queen, and you have a move that hits something now.",
+     "fails_when": "The rook has already left a1 or the knight on c3 has a second guard. Then ...Ng4 only loses a knight for a bishop's view."
+    }
+   ],
+   "mistakes": [
+    {
+     "move": "a6",
+     "tempting": "It prepares ...b5, the break you want in every Maroczy. A normal plan and a popular move.",
+     "why": "It doesn't stop b4, and it takes one of your queen's own exits away. White gets the rook to b1, the pawn comes, and your queen goes back to d8. You've lost three moves with her, and your ...b5 isn't coming any more. It isn't a disaster. It's how a comfortable position turns into a cramped one.",
+     "line": [
+      {
+       "m": "a6",
+       "t": "The right idea for a quiet moment."
+      },
+      {
+       "m": "Rab1",
+       "t": "This isn't one."
+      },
+      "Be6",
+      {
+       "m": "b4",
+       "t": "Here it comes.",
+       "arrows": [
+        "b4a5 red"
+       ]
+      },
+      "Qd8",
+      {
+       "m": "Nd5",
+       "t": "White has all the space."
+      }
+     ],
+     "arrows": [
+      "a7a6",
+      "a1b1 red",
+      "b3b4 red"
+     ]
+    },
+    {
+     "move": "Rfd8",
+     "tempting": "Your last rook comes to the centre. A useful move that you'd play in most positions.",
+     "why": "White doesn't even have to prepare. The b-pawn goes forward at once, and if you take it, the rook comes to b1 with a hit on your queen and lands on b7. (...Rfe8 runs into the same thing.)",
+     "line": [
+      "Rfd8",
+      {
+       "m": "b4",
+       "t": "At once."
+      },
+      "Nxb4",
+      "Nxb4",
+      {
+       "m": "Qxb4",
+       "t": "You've won a pawn for a moment."
+      },
+      {
+       "m": "Rab1",
+       "t": "But your queen has to move, and b7 is next.",
+       "arrows": [
+        "b1b4 red",
+        "b1b7 red"
+       ]
+      },
+      "Qa5",
+      {
+       "m": "Rxb7",
+       "t": "White's rook is on your second rank."
+      }
+     ],
+     "arrows": [
+      "f8d8",
+      "b3b4 red",
+      "a1b1 red"
+     ]
+    },
+    {
+     "move": "Nb4",
+     "tempting": "It stops the b-pawn with a piece and offers to trade a knight, which is what you want with less space.",
+     "why": "It forgets the other queen. White's knight jumps to d5 and opens the line from d2 to a5, with your queen on it and nobody behind her. You know this one from the lesson on d5.",
+     "line": [
+      {
+       "m": "Nb4",
+       "t": "The pawn is stopped. The line isn't."
+      },
+      {
+       "m": "Nd5",
+       "t": "Queen against queen.",
+       "arrows": [
+        "d2a5 red"
+       ]
+      },
+      "Nfxd5",
+      "exd5",
+      {
+       "m": "Nxc2",
+       "t": "You try to get as much as you can."
+      },
+      {
+       "m": "Qxa5",
+       "t": "But your queen is gone."
+      }
+     ],
+     "arrows": [
+      "c6b4",
+      "c3d5 red",
+      "d2a5 red"
+     ]
+    }
+   ],
+   "ideas": [
+    {
+     "text": "White wants to push the b-pawn against my queen",
+     "match": [
+      "b4",
+      "b-pawn",
+      "b pawn",
+      "pawn",
+      "chase",
+      "attack the queen",
+      "queen"
+     ]
+    },
+    {
+     "text": "The knight goes to g4 and opens my bishop's diagonal",
+     "match": [
+      "g4",
+      "Ng4",
+      "diagonal",
+      "bishop",
+      "g7",
+      "discover",
+      "open"
+     ]
+    },
+    {
+     "text": "White's rook on a1 and knight on c3 have no proper guard",
+     "match": [
+      "a1",
+      "c3",
+      "rook",
+      "loose",
+      "unguarded",
+      "undefended",
+      "weak"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "ask",
+   "start": {
+    "fen": "r1r3k1/1p2ppbp/p1npbnp1/2qN4/2P1P3/1P3N1P/P2BBPP1/2RQ1RK1 b - - 7 13"
+   },
+   "prompt": "Your queen stands on c5, and White's knight has just landed on d5. What does White want now, and what do you play?",
+   "hints": [
+    "The knight covers two of your queen's squares. Which ones? How many are left?",
+    "A piece that arrives somewhere has left somewhere. What did the knight guard before?"
+   ],
+   "opponent": {
+    "text": "The knight on d5 takes away b6 and c7. Next comes the b-pawn to b4. After that your queen has only a7 on her way home, and a bishop on e3 follows her there.\n\nWhite would also be happy if you took on d5. The c-pawn takes back, and the rook on c1 looks up the file at your queen.",
+    "arrows": [
+     "b3b4 red",
+     "d5b6 red",
+     "d5c7 red",
+     "c1c5 red"
+    ],
+    "line": [
+     {
+      "m": "Nd7",
+      "t": "Suppose you bring a knight to help."
+     },
+     {
+      "m": "b4",
+      "t": "One attack."
+     },
+     {
+      "m": "Qa7",
+      "t": "The only way back."
+     },
+     {
+      "m": "Be3",
+      "t": "And another. She's boxed in behind her own pawns.",
+      "arrows": [
+       "e3a7 red"
+      ]
+     }
+    ]
+   },
+   "plans": [
+    {
+     "name": "Take the pawn the knight left behind",
+     "tag": "main",
+     "style": "active",
+     "line": [
+      {
+       "m": "Nxe4",
+       "t": "The knight guarded e4 from c3. Now it's on d5, and the pawn is free."
+      },
+      {
+       "m": "b4",
+       "t": "White does what White wanted."
+      },
+      {
+       "m": "Qa7",
+       "t": "She still has this square."
+      },
+      "Be3",
+      {
+       "m": "Qb8",
+       "t": "And this one. She has been pushed home, but a white pawn has gone for it.",
+       "arrows": [
+        "b8a7 blue"
+       ]
+      }
+     ],
+     "idea": "You count her exits and find two in a row: a7, then b8. That's enough to survive the chase, so there's time to take something. If White spends moves on hunting her, White should at least pay for them.",
+     "arrows": [
+      "f6e4",
+      "c5a7 blue",
+      "b3b4 red"
+     ],
+     "goal": "Your queen is back on b8, a bit out of play but safe, and you have a pawn more.",
+     "choose_when": "She has a safe way home, and White's attack left something hanging.",
+     "fails_when": "The way home is closed: if a rook of yours stood on b8, or if White's bishop already covered a7. Then the queen comes first."
+    },
+    {
+     "name": "Go forward instead of back",
+     "tag": "good",
+     "style": "active",
+     "line": [
+      {
+       "m": "Qa3",
+       "t": "On a3 no pawn can reach her, and she looks at a2.",
+       "arrows": [
+        "a3a2"
+       ]
+      },
+      {
+       "m": "Nc3",
+       "t": "White guards the pawn."
+      },
+      {
+       "m": "b5",
+       "t": "And you open the queenside while your queen is there to help.",
+       "arrows": [
+        "b5c4"
+       ]
+      }
+     ],
+     "idea": "The exits behind her are covered, but nobody watches a3. Once she's past White's pawns, they can't attack her any more. It looks risky, so check that no white piece can get to b1, c1 or d3 with an attack on her before you do it.",
+     "arrows": [
+      "c5a3",
+      "a3a2",
+      "b7b5 blue"
+     ],
+     "goal": "Your queen ties a white piece to a2, and ...b5 opens lines for your rooks.",
+     "choose_when": "White's pawns are what's chasing her. Behind them she's safe.",
+     "fails_when": "A bishop on c1 or a rook on a1 can catch her there. Look at both squares first."
+    }
+   ],
+   "mistakes": [
+    {
+     "move": "Bxd5",
+     "tempting": "The knight takes your queen's squares away, so you remove it. You also trade a piece in a cramped position.",
+     "why": "White's c-pawn takes back, hits your knight on c6 and opens the file for the rook. Your queen has to run from the rook, and then the pawn takes the knight. It's the trick from the first lesson: look at what a white pawn leaves behind when it takes.",
+     "line": [
+      {
+       "m": "Bxd5",
+       "t": "The knight is gone."
+      },
+      {
+       "m": "cxd5",
+       "t": "The file is open, and the pawn hits c6.",
+       "arrows": [
+        "c1c5 red",
+        "d5c6 red"
+       ]
+      },
+      {
+       "m": "Qa7",
+       "t": "The queen runs."
+      },
+      {
+       "m": "dxc6",
+       "t": "And the knight falls."
+      }
+     ],
+     "arrows": [
+      "e6d5",
+      "c4d5 red",
+      "c1c5 red"
+     ]
+    },
+    {
+     "move": "Qa7",
+     "tempting": "You see b4 coming and step out of the way in good time.",
+     "why": "She goes into the box by herself. White doesn't even need the b-pawn now: the bishop comes to e3, she has only b8, and the knight settles on b6 in front of your rook on a8.",
+     "line": [
+      {
+       "m": "Qa7",
+       "t": "Too early."
+      },
+      {
+       "m": "Be3",
+       "t": "One attack.",
+       "arrows": [
+        "e3a7 red"
+       ]
+      },
+      "Qb8",
+      {
+       "m": "Nb6",
+       "t": "Now your rook and your queen are both shut in, and the rook is attacked.",
+       "arrows": [
+        "b6a8 red"
+       ]
+      }
+     ],
+     "arrows": [
+      "c5a7",
+      "d2e3 red",
+      "d5b6 red"
+     ]
+    }
+   ],
+   "ideas": [
+    {
+     "text": "White wants to push the b-pawn and trap my queen",
+     "match": [
+      "b4",
+      "trap",
+      "b-pawn",
+      "b pawn",
+      "no squares",
+      "queen",
+      "chase"
+     ]
+    },
+    {
+     "text": "The knight left e4 without a guard",
+     "match": [
+      "e4",
+      "Nxe4",
+      "left",
+      "free",
+      "pawn",
+      "hanging"
+     ]
+    },
+    {
+     "text": "She still has a7 and b8, or a3",
+     "match": [
+      "a7",
+      "b8",
+      "a3",
+      "exit",
+      "square",
+      "escape",
+      "way home"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "ask",
+   "start": {
+    "moves": "1.e4 c5 2.Nf3 g6 3.d4 cxd4 4.Qxd4 Nf6 5.e5 Nc6 6.Qd3 Ng4 7.Bf4 Bg7 8.Qe4 Qa5+ 9.c3 Ngxe5 10.b4"
+   },
+   "prompt": "White took on d4 with the queen, and you've won the pawn on e5. Now White's b-pawn attacks your queen, and your knight on e5 is attacked as well. Is she in trouble? What do you play?",
+   "hints": [
+    "Before you move the queen, look for a check of your own.",
+    "If your knight leaves e5, what happens to the fifth rank?"
+   ],
+   "opponent": {
+    "text": "It looks like the real thing: one pawn move, and your queen has to go. If she simply runs, White takes on e5, and you lose the knight. Two targets, one move.\n\nBut White's king is still on e1, and White's queen on e4 has just one square to take back on f3. You have a move that comes first.",
+    "arrows": [
+     "b4a5 red",
+     "f3e5 red",
+     "f4e5 red"
+    ]
+   },
+   "plans": [
+    {
+     "name": "The check comes first",
+     "tag": "main",
+     "style": "active",
+     "line": [
+      {
+       "m": "Nxf3+",
+       "t": "One of the two attacked pieces leaves with a check and takes something on its way."
+      },
+      {
+       "m": "Qxf3",
+       "t": "White has to answer that before anything else."
+      },
+      {
+       "m": "Qf5",
+       "t": "And now the fifth rank is open, so your queen has a fine square in the middle.",
+       "arrows": [
+        "f5b1 blue"
+       ]
+      },
+      "Be2",
+      {
+       "m": "Nxb4",
+       "t": "The pawn that attacked her is gone too. If White takes back, your bishop on g7 takes the rook on a1.",
+       "arrows": [
+        "g7a1"
+       ]
+      }
+     ],
+     "idea": "White attacked two things with one move, and that normally works. It fails because one of the two can leave with a check. That's the first thing to look for whenever you're forked: does one of my attacked pieces have a check or a capture that White has to answer?",
+     "arrows": [
+      "e5f3",
+      "a5f5 blue",
+      "g7a1 blue"
+     ],
+     "goal": "Two pawns up, queen in the middle, and White's queenside full of holes on the long diagonal.",
+     "choose_when": "Two of your pieces are attacked, and one of them can check.",
+     "fails_when": "The check can be answered by a move that also saves White's own attack, for example with a pawn that then hits your queen again."
+    }
+   ],
+   "mistakes": [
+    {
+     "move": "Qc7",
+     "tempting": "It saves your queen and guards the knight on e5. One move, both problems solved.",
+     "why": "It works, and you're still better. But White gets a free developing move, and the pawn on b4 lives. When you have a check that wins time and a second pawn, don't settle for a defence.",
+     "line": [
+      {
+       "m": "Qc7",
+       "t": "Safe."
+      },
+      {
+       "m": "Na3",
+       "t": "White develops and looks at b5."
+      },
+      "Nxf3+",
+      "Qxf3",
+      {
+       "m": "d6",
+       "t": "Good for you, but it could have been more."
+      }
+     ],
+     "arrows": [
+      "a5c7",
+      "b1a3 red"
+     ]
+    }
+   ],
+   "ideas": [
+    {
+     "text": "I have a check first",
+     "match": [
+      "check",
+      "Nxf3",
+      "f3",
+      "first",
+      "in between"
+     ]
+    },
+    {
+     "text": "After that my queen has the fifth rank",
+     "match": [
+      "f5",
+      "rank",
+      "square",
+      "Qf5",
+      "open",
+      "escape"
+     ]
+    },
+    {
+     "text": "It's a false alarm",
+     "match": [
+      "false alarm",
+      "no trick",
+      "not in trouble",
+      "safe",
+      "not trapped",
+      "no"
+     ]
+    }
+   ]
+  }
+ ],
+ "takeaway": {
+  "rule": "When your queen is out, count her exits before every move: two is fine, one is a warning, none means this move is about her.",
+  "signs": [
+   "White's b-pawn can go to b4, and a knight or a rook supports it",
+   "A white knight covers the squares behind her, such as b6 and c7",
+   "Your own pawns stand on a6 and b7, so her way home is narrow",
+   "White's queen on d2 looks at her through a knight on c3"
+  ],
+  "not_when": [
+   "One of your attacked pieces can leave with a check. Then you're the one who gains time.",
+   "The pawn that attacks her leaves something hanging that she can take."
+  ]
+ },
+ "practice": [
+  {
+   "id": "p1",
+   "pattern": "queen-runs-out",
+   "side": "white",
+   "start": {
+    "fen": "r1b2rk1/p3bppp/1pp1pn2/q1Pp4/3P1P2/2N1P2P/PP1N2P1/R2QKB1R w KQ - 0 12"
+   },
+   "prompt": "A Queen's Gambit, and you have White. Black's queen has come to a5. What do you play?",
+   "answers": [
+    "Nb3"
+   ],
+   "line": [
+    {
+     "m": "Nb3",
+     "t": "It attacks her, and it closes the b-file she wanted to use.",
+     "arrows": [
+      "b3a5"
+     ]
+    },
+    {
+     "m": "Qb4",
+     "t": "Forward is the only way."
+    },
+    {
+     "m": "a3",
+     "t": "And the small pawn closes the last door.",
+     "arrows": [
+      "a3b4"
+     ]
+    },
+    {
+     "m": "Qxb3",
+     "t": "She sells herself for a knight."
+    },
+    "Qxb3"
+   ],
+   "why": "Count her exits on a5: her own pawns on b6 and c6 stand in the way home. A knight on b3 leaves only b4, and a pawn takes that. If you ever put your queen on a5 behind your own pawns, look at b3 and a3 before you do it.",
+   "arrows": [
+    "d2b3",
+    "b3a5",
+    "a2a3"
+   ],
+   "from": "Lichess puzzle hpycm",
+   "url": "https://lichess.org/training/hpycm"
+  },
+  {
+   "id": "p2",
+   "pattern": "queen-runs-out",
+   "side": "black",
+   "start": {
+    "fen": "r4rk1/1p1npp1p/p2p2p1/q2P4/1P1QP3/5P2/P3B1PP/2R1K2R b K - 0 16"
+   },
+   "prompt": "You gave check on a5, and White has blocked with the b-pawn, which now attacks your queen. What do you play?",
+   "answers": [
+    "Qxa2"
+   ],
+   "line": [
+    {
+     "m": "Qxa2",
+     "t": "The pawn left a2 to its fate. Your queen takes it and stands behind White's lines."
+    },
+    {
+     "m": "Rc7",
+     "t": "White gets some activity."
+    },
+    {
+     "m": "Qb1+",
+     "t": "And you check on the way back."
+    },
+    "Bd1",
+    {
+     "m": "Ne5",
+     "t": "Your knight joins in. You're a pawn up."
+    }
+   ],
+   "why": "She isn't short of squares here: a3, b6 and d8 are all free. So this isn't a trap, only an attack, and the question is what she can take on her way. The b-pawn was a2's neighbour, and now nobody guards it.",
+   "arrows": [
+    "a5a2",
+    "b4a5 red"
+   ],
+   "from": "tekneri - rafatopino, Lichess blitz, 2026",
+   "url": "https://lichess.org/game/MD77cdiO#31"
+  },
+  {
+   "id": "p3",
+   "pattern": "queen-runs-out",
+   "side": "white",
+   "start": {
+    "fen": "r4rk1/1p2ppbp/p2p2p1/2p5/NqP1PP2/3PB2P/PP4P1/R2Q2K1 w - - 0 19"
+   },
+   "prompt": "White to move. Black's queen attacks your knight on a4. What do you play?",
+   "answers": [
+    "Bd2"
+   ],
+   "line": [
+    {
+     "m": "Bd2",
+     "t": "Attacked from behind, and there's no square for her.",
+     "arrows": [
+      "d2b4"
+     ]
+    },
+    {
+     "m": "b5",
+     "t": "Black looks for a way out."
+    },
+    {
+     "m": "Bxb4",
+     "t": "There isn't one."
+    }
+   ],
+   "why": "On b4 she looked active. But your knight covers b6 and c5, your pawns cover the squares next to them, and her own pawns cover the rest. Before a queen goes to b4 or b2, count the squares she can go back to after the first attack.",
+   "arrows": [
+    "e3d2",
+    "d2b4",
+    "a4b6 blue"
+   ],
+   "from": "Lichess puzzle K4Ey3",
+   "url": "https://lichess.org/training/K4Ey3"
+  },
+  {
+   "id": "p4",
+   "pattern": "queen-runs-out",
+   "side": "white",
+   "start": {
+    "fen": "r1b2rk1/ppp2pbp/1nn1pqp1/1N6/3PPB2/PP3N2/5PPP/R2Q1RK1 w - - 0 13"
+   },
+   "prompt": "The other side of the board this time, and you have White. What do you play?",
+   "answers": [
+    "Bg5"
+   ],
+   "line": [
+    {
+     "m": "Bg5",
+     "t": "In the middle of her own army she has no square.",
+     "arrows": [
+      "g5f6"
+     ]
+    },
+    {
+     "m": "Qxg5",
+     "t": "She takes what she can get."
+    },
+    "Nxg5"
+   ],
+   "why": "A queen can run out of squares close to home too. On f6 her own bishop, pawns and knights stand around her, and one attack is enough. The question is the same as on a5: if something hits her now, where does she go?",
+   "arrows": [
+    "f4g5",
+    "g5f6"
+   ],
+   "from": "Lichess puzzle 75Qxy",
+   "url": "https://lichess.org/training/75Qxy"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Kidbuulocou - Featcrazyball, Lichess blitz, 2026",
+   "url": "https://lichess.org/game/57YZzCrw#19",
+   "used_for": "the false alarm with the pawn on b4"
+  },
+  {
+   "title": "quantumLeaper26 - OJIM21, Lichess blitz, 2026",
+   "url": "https://lichess.org/game/t9nTR8xv#27",
+   "used_for": "the first position, with the queen on a5"
+  },
+  {
+   "title": "ProDChessparadoX - malorita1239, Lichess blitz, 2026",
+   "url": "https://lichess.org/game/df6wUgpC#25",
+   "used_for": "the second position, with the queen on c5"
+  }
+ ]
+}

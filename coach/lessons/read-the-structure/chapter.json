@@ -1,0 +1,150 @@
+{
+  "id": "read-the-structure",
+  "title": "Read the Structure",
+  "group": "structures",
+  "order": 11,
+  "checked": "A reference with one board for every pawn structure of the repertoire was asked for, so there are more than three maps, and they show pawns only.",
+  "blurb": "Look at the pawns and know within seconds where to play. Six questions, the same every time, and a lesson for each of the pawn structures you meet most. The maps are for looking things up.",
+  "maps": [
+    {
+      "checked": "Pawns only, on purpose; the text names the pieces' usual squares.",
+      "title": "The Dragon: your two centre pawns against one",
+      "start": { "fen": "6k1/pp2pp1p/3p2p1/8/4P3/8/PPP2PPP/6K1 b - - 0 12" },
+      "arrows": ["b7b5", "b5b4", "d6d5", "c2c4 red", "e4e5 red"],
+      "squares": ["d5", "c4"],
+      "you": ["Break: ...d5, once its guards are gone (the pawn on e4, the knight on c3, the bishop on b3)", "...b5-b4 chases the knight from c3, and the rook goes to c8", "A knight on c4: it hits b2 and stands in the b3-bishop's way"],
+      "them": ["A knight to d5. After a trade there his pawn cramps you and the e-file opens against e7", "c2-c4, if you give him time. Then ...d5 is gone and you're in the bind", "f4-f5 or h4-h5 at your king, mostly after castling long"],
+      "trades": ["Good: his bishop on b3 and his knight on c3, because they guard d5", "Queens: fine for you", "Bad: your g7-bishop for a knight, unless it wrecks his pawns"],
+      "endgame": "You like it as long as ...d5 is still possible: two centre pawns against one. White likes it with pawns on c4 and e4 and a knight on d5."
+    },
+    {
+      "checked": "Pawns only, on purpose; the text names the pieces' usual squares.",
+      "title": "The pawn on e5: White's wedge",
+      "start": { "fen": "6k1/pp2pp1p/6p1/3pP3/3P4/8/PP3PPP/6K1 b - - 0 9" },
+      "arrows": ["f7f6", "f6e5", "f2f4 red", "f4f5 red"],
+      "squares": ["d4", "f5"],
+      "you": ["Break: ...f6 hits the front of the wedge. Do it when e6 is guarded and White has few pieces looking at e5", "Pile up on d4, which no white pawn can guard: ...Nc6, ...Bg4xf3, ...Nf5, ...Qb6", "A rook on the c-file, the only open one"],
+      "them": ["f4-f5 or h4-h5 at your king, behind the wedge", "A knight on f4 or e6 if you hurry with ...f6", "Rooks to the c-file if you leave it to him"],
+      "trades": ["Good: his knight on f3, which guards both d4 and e5", "Good: queens. The attack goes, d4 stays weak", "Bad: your dark-squared bishop, if the holes round your king are still open"],
+      "endgame": "Yours, as long as d4 needs a piece to guard it and you have the c-file."
+    },
+    {
+      "checked": "Pawns only, on purpose; the text names the pieces' usual squares.",
+      "title": "The locked centre: c5 against e4 and d3",
+      "start": { "fen": "6k1/pp2pp1p/3p2p1/2p5/4P3/3P2P1/PPP2P1P/6K1 b - - 0 9" },
+      "arrows": ["b7b5", "b5b4", "f7f5", "d6d5", "f2f4 red", "f4f5 red"],
+      "squares": ["d4"],
+      "you": ["Break where his pawn stands: ...f5 and ...d5 hit a pawn on e4, ...b5 and ...d5 hit a pawn on c4", "...b5-b4 chases the knight from c3 and opens your g7-bishop's line", "A knight on d4. If c3 chases it, trade it and the c-file opens"],
+      "them": ["f4-f5 with g4: everything at your king", "c3 and d4, if you leave d4 alone"],
+      "trades": ["Good: his dark-squared bishop, which wants to come to h6", "Good: the knight on e2 or f3 for yours on d4"],
+      "endgame": "You're further on the queenside, so the ending is usually yours."
+    },
+    {
+      "checked": "Pawns only, on purpose; the text names the pieces' usual squares.",
+      "title": "The London turned round: you have the minority attack",
+      "start": { "fen": "6k1/pp3ppp/4p3/3p4/3P4/2P5/PP3PPP/6K1 b - - 0 12" },
+      "arrows": ["b7b5", "b5b4", "b4c3", "g2g4 red"],
+      "squares": ["c3", "c4"],
+      "you": ["Break: ...b5-b4 hits c3. Bring the rook to b8 or c8 first", "A knight to c4, by way of a5 or d7-b6", "...f6 and ...e5 when White's pieces have left e5"],
+      "them": ["A knight on e5 with an attack on your king", "A knight to d3 or b3, looking at c5", "b4 or a4, to stop your b-pawn"],
+      "trades": ["Good: his dark-squared bishop and his knight on e5", "Careful: the attack on c3 needs pieces. Keep the rooks and a knight"],
+      "endgame": "Yours if c3 is weak and you still have rooks. Level if the b-pawn never got to b4."
+    },
+    {
+      "checked": "Pawns only, on purpose; the text names the pieces' usual squares.",
+      "title": "The same pawns on both sides",
+      "start": { "fen": "6k1/pp2pp1p/3p2p1/2p5/2P5/3P2P1/PP2PP1P/6K1 b - - 0 9" },
+      "arrows": ["b7b5", "d6d5", "b2b4 red", "d3d4 red"],
+      "squares": ["d4", "d5"],
+      "you": ["Break: ...b5 with ...a6 and ...Rb8, or ...d5 with ...e6", "A knight on d4. White needs e3 to chase it, and e3 costs him d3", "Or trade the bishop that guards his king: ...Qd7 and ...Bh3"],
+      "them": ["The same: b4 with a3 and Rb1, or d4 with e3", "A knight on d5"],
+      "trades": ["The side that breaks first wants the pieces off that guard the break square"],
+      "endgame": "Level, until somebody has opened a file. It belongs to the one who did."
+    },
+    {
+      "checked": "Pawns only, on purpose; the text names the pieces' usual squares.",
+      "title": "White's lonely d-pawn",
+      "start": { "fen": "6k1/pp3ppp/4p3/8/3P4/8/PP3PPP/6K1 b - - 0 12" },
+      "arrows": ["d4d5 red", "e6d5"],
+      "squares": ["d5", "d4"],
+      "you": ["Put a knight on d5. A blocked pawn can't open lines for him", "Trade the minor pieces, then attack d4 with rook and queen", "...b6 and ...Bb7, or ...Bd7-c6: more guards for d5"],
+      "them": ["d4-d5, to swap the weak pawn and open everything", "A knight on e5, a rook on e3, the bishop on the b1-h7 line: an attack on your king"],
+      "trades": ["Good: minor pieces, above all his light-squared bishop and the knight on c3", "If he takes on d5 or you take on c3, look at the new pawns first: c3 and d4 stand better than d4 alone"],
+      "endgame": "Yours. With only rooks left the pawn has to be guarded and can't go anywhere."
+    },
+    {
+      "checked": "Pawns only, on purpose; the text names the pieces' usual squares.",
+      "title": "The pawn on c6: White traded on c6",
+      "start": { "fen": "6k1/p2ppp1p/2p3p1/8/4P3/8/PPP2PPP/6K1 b - - 0 9" },
+      "arrows": ["d7d5", "e4e5 red"],
+      "squares": ["d5", "b2"],
+      "you": ["...d5: you have an extra centre pawn, so use it", "The b-file: ...Rb8 against b2", "...Ba6 when his light-squared bishop has to stay at home"],
+      "them": ["e5, to shut your bishop and your knight out", "Pressure on c6 and a7 when the pieces are gone", "A knight to c5 or a5"],
+      "trades": ["Good: his light-squared bishop", "Careful with the rooks: they're what makes your b-file worth something"],
+      "endgame": "Fine with rooks on, because of the b-file. Without rooks a7 and c6 need nursing."
+    },
+    {
+      "checked": "Pawns only, on purpose; the text names the pieces' usual squares.",
+      "title": "The bind: White's pawns on c4 and e4",
+      "start": { "fen": "6k1/pp2pp1p/3p2p1/8/2P1P3/8/PP3PPP/6K1 b - - 0 10" },
+      "arrows": ["b7b5", "f7f5", "c4c5 red"],
+      "squares": ["d4", "d5"],
+      "you": ["Less room, so trade: a pair of knights first", "Break: ...b5 with ...a6, ...Rfc8 and ...Qa5", "Break: ...f5 when White hasn't played f3", "A knight to c5. The square d4 can't be guarded by a pawn"],
+      "them": ["A knight on d5. If you take it, his new pawn on d5 cramps you", "b4 and c5, slowly", "Nothing in a hurry: he's happy to sit"],
+      "trades": ["Good: knights, and his dark-squared bishop", "Bad: all the minor pieces. With only queens and rooks left you have no break and nothing to attack"],
+      "endgame": "Good with your knight against his light-squared bishop. Bad with only heavy pieces."
+    },
+    {
+      "checked": "Pawns only, on purpose; the text names the pieces' usual squares.",
+      "title": "The Carlsbad: c6 and d5 against d4 and e3",
+      "start": { "fen": "6k1/pp3ppp/2p5/3p4/3P4/4P3/PP3PPP/6K1 b - - 0 12" },
+      "arrows": ["b7b5", "c6c5", "b2b4 red", "b4b5 red", "e3e4 red"],
+      "squares": ["c4", "e4", "c6"],
+      "you": ["A knight on e4, a rook on e8, your pieces on the kingside", "When White's b-pawn is on b4: ...b5 and a knight to c4", "When it has got to b5: ...c5 rather than ...cxb5"],
+      "them": ["b4-b5 to leave you with a weak pawn on c6 or d5", "f3 and e4, with the knight on e2"],
+      "trades": ["Good: his light-squared bishop", "Keep a knight: it's the piece for c4 and e4"],
+      "endgame": "White's, if c6 is left alone with no knight in front of it. Level if b5 never comes."
+    },
+    {
+      "checked": "Pawns only, on purpose; the text names the pieces' usual squares.",
+      "title": "Your own lonely d-pawn",
+      "start": { "fen": "6k1/pp3ppp/8/3p4/8/4P3/PP3PPP/6K1 b - - 0 12" },
+      "arrows": ["d5d4", "d4e3"],
+      "squares": ["d4", "e4"],
+      "you": ["Break: ...d4. When it comes off, your pieces are the active ones", "A knight on e4 or c4, rooks on the c- and e-files", "Keep the pieces on"],
+      "them": ["A knight on d4 in front of the pawn", "Trades, then rook and queen against d5"],
+      "trades": ["The one you want: his knight on d4. If he takes back with the e-pawn, both sides have a lonely pawn", "Bad: all the others"],
+      "endgame": "White's, unless ...d4 has gone through. Then nobody's."
+    },
+    {
+      "checked": "Pawns only, on purpose; the text names the pieces' usual squares.",
+      "title": "Your pawns on c5 and d5 side by side",
+      "start": { "fen": "6k1/p4ppp/8/2pp4/8/4P3/PP3PPP/6K1 b - - 0 14" },
+      "arrows": ["d5d4", "c5c4", "b2b4 red", "e3e4 red"],
+      "squares": ["d4", "c4"],
+      "you": ["Leave them side by side until your pieces stand behind them", "...d4 at the moment when White can't take and his pieces have to step back", "...c4 only if White can't put a piece on d4"],
+      "them": ["b4 or e4, to make one of them move. Then the other is weak", "Rooks on c1 and d1, the queen in front of them"],
+      "trades": ["Bad: your knight on f6. It guards d5", "Bad: queens and minor pieces in general"],
+      "endgame": "White's, unless one of them has become a passed pawn."
+    }
+  ],
+  "patterns": [
+    { "id": "six-questions", "name": "Read the pawns before the pieces", "rule": "Before you look for a move, ask the pawns: where is my break, where is theirs, which squares can no pawn ever guard again, which wing is mine, which trades help me, who likes the ending?", "signs": ["Nothing is hanging and you don't know what to do", "A pawn has just moved or been traded"], "not_when": ["Something is hanging or a king is in danger: count first"] },
+    { "id": "no-pawn-can-guard-it", "name": "A square no pawn can ever guard again", "rule": "When a pawn has gone past a square, or been traded, put a knight on what it left behind.", "signs": ["White's b-pawn on b4 with his pawn on d4: c4 is yours"], "not_when": ["You have no piece that can get there"] },
+    { "id": "count-the-guards-of-d5", "name": "Count the guards of the break square", "rule": "Your break in the Dragon is ...d5. Count what guards d5, chase or block the guards one by one, and break before White has a pawn on c4.", "signs": ["The knight has left c3, or your knight on c4 stands in the b3-bishop's way", "White is about to play c4"], "not_when": ["White's e-pawn can go past and hit your knight", "You can simply take on e4"] },
+    { "id": "hit-the-head-or-the-base", "name": "Front pawn or back pawn?", "rule": "Against a chain of two pawns, hit the front one with a pawn and the back one with pieces.", "signs": ["White pawns on d4 and e5: ...f6 for the front, ...Nc6, ...Bg4 and ...Nf5 for the back"], "not_when": ["...f6 leaves a pawn on e6 that nothing guards", "White has more pieces on e5 than you have"] },
+    { "id": "break-where-his-pawn-stands", "name": "Break where his pawn stands", "rule": "In a locked centre a pawn on e4 asks for ...f5 or ...d5, a pawn on c4 asks for ...b5 or ...d5.", "signs": ["The pawns in the middle can't move past each other", "White has a pawn on e4 but none on c4, or the other way round"], "not_when": ["The break opens the lines in front of your own king while White's pieces stand ready"] },
+    { "id": "minority-attack", "name": "Two pawns against three", "rule": "Where you have fewer pawns, send one forward and trade it: what's left behind is weak.", "signs": ["Your b-pawn can reach a white pawn on c3", "You have the half-open c-file"], "not_when": ["Your rooks and knights are gone", "White can answer with a pawn on b4 and keep c5 for himself"] },
+    { "id": "who-breaks-first", "name": "When the pawns are the same, get there first", "rule": "In a symmetrical position the first break that works decides whose game it is.", "signs": ["Both sides have the same pawns and both want b4/...b5 or d4/...d5"], "not_when": ["Your break only opens a file that White's rook already stands on"] },
+    { "id": "block-trade-attack", "name": "The lonely pawn: block it, trade pieces, attack it", "rule": "Against an isolated pawn put a knight in front of it, swap the minor pieces, and only then go after it.", "signs": ["A white pawn on d4 with no pawn on c or e"], "not_when": ["The trade gives the pawn a neighbour", "White can push it with an open board and more active pieces"] },
+    { "id": "extra-centre-pawn", "name": "Use the extra centre pawn", "rule": "When White has traded on c6 you have one more pawn in the middle: push it to d5 and put a rook on the b-file.", "signs": ["Your b-pawn has gone to c6", "White's light-squared bishop is away from c4"], "not_when": ["White gets e5 in and your bishop and knight are shut out", "The rooks are gone and a7 and c6 have to be guarded"] }
+  ],
+  "sources": [
+    { "title": "Pawn formations (Exeter Chess Club, after Euwe and Kramer)", "url": "https://exeterchessclub.org.uk/content/pawn-formations", "used_for": "Which side has which break in each type of centre" },
+    { "title": "The isolated queen's pawn (Exeter Chess Club)", "url": "https://exeterchessclub.org.uk/node/1666", "used_for": "How the lonely pawn turns into two pawns side by side" },
+    { "title": "Common Chess Structures (Lichess study by noodledmynoodle)", "url": "https://lichess.org/study/W0TzSTBl/QGmsNuEj", "used_for": "Two centre pawns against one in the ending" },
+    { "title": "Pawn Structure (Lichess study by Champ0o)", "url": "https://lichess.org/study/oG1vtq5c", "used_for": "Plans for both sides, structure by structure" },
+    { "title": "Chess structures in practice: the Carlsbad (Mauricio Flores Rios)", "url": "https://www.chess.com/blog/mauricioflores/chess-structures-in-practice---carlsbad-structure", "used_for": "Trading the light-squared bishop, the knight for c4 and e4" },
+    { "title": "Pawn structure (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Pawn_structure", "used_for": "Names and typical themes" }
+  ]
+}

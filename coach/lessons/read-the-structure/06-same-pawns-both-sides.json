@@ -1,0 +1,288 @@
+{
+  "id": "read-the-structure-06-same-pawns-both-sides",
+  "title": "The same pawns on both sides: who goes first?",
+  "kind": "structure",
+  "level": 2,
+  "side": "black",
+  "patterns": ["who-breaks-first", "six-questions"],
+  "goal": "Play the mirror positions of the English with a plan of your own instead of copying White's.",
+  "start": { "moves": "1.g3 c5 2.Bg2 Nc6 3.Nf3 g6 4.O-O Bg7 5.c4 e6 6.d3 Nge7 7.Nc3 O-O 8.Rb1" },
+  "steps": [
+    {
+      "type": "read",
+      "start": { "fen": "6k1/pp2pp1p/3p2p1/2p5/2P5/3P2P1/PP2PP1P/6K1 b - - 0 9" },
+      "title": "A mirror",
+      "checked": "The breaks are named on purpose; the questions are about when and how.",
+      "text": "In the English White plays your own opening against you. The pawns are the same, the bishops stand on the same diagonal, and it looks as if nothing can happen. Ask the six questions anyway. Every answer comes twice.\n\n**Where is my break?** ...b5, with ...Rb8 and often ...a6. Or ...d5, with ...e6. Both hit c4.\n**Where is theirs?** The same two: b4, with Rb1 and a3, or d4, with e3. Both hit c5.\n**Which squares can no pawn ever guard again?** None yet. But each side has one square in the middle to look after: you d5, he d4. An e-pawn on the third or second row still guards it. An e-pawn that has gone two steps doesn't.\n**Which wing is mine?** The queenside. And it's his as well. So it belongs to the one who gets there first.\n**Which trades help me?** His bishop on g2. It guards his king and looks at b7. The queen on d7 and the bishop on h3 do that job.\n**Who likes the ending?** Whoever opened a file. Until then nobody.\n\nSo in these positions one move matters more than anywhere else. Don't ask only what your plan is. Ask who's ahead with it.",
+      "arrows": ["b7b5", "d6d5", "b2b4 red", "d3d4 red"],
+      "squares": ["d4", "d5"]
+    },
+    {
+      "type": "ask",
+      "start": { "moves": "1.g3 c5 2.Bg2 Nc6 3.Nf3 g6 4.O-O Bg7 5.c4 e6 6.d3 Nge7 7.Nc3 O-O 8.Rb1" },
+      "prompt": "White has just put his rook on b1. You know what that's for. What do you do about it?",
+      "hints": [
+        "You could prepare the same thing on your side. Count the moves: who gets there first?",
+        "Your e-pawn stands on e6 and your knight on e7. What have they been getting ready for?"
+      ],
+      "opponent": {
+        "text": "White wants a3 and b4. His rook stands behind the b-pawn already. If the pawn gets to b4 it hits c5, and when you take, the b-file is his and his g2-bishop looks down to b7.",
+        "arrows": ["a2a3 red", "b2b4 red", "b4c5 red"],
+        "squares": ["c5"],
+        "line": [
+          { "m": "a6", "t": "The mirror move: you want ...b5 as well." },
+          "Be3",
+          { "m": "d6", "t": "The pawn on c5 has to be guarded first." },
+          "a3",
+          "Rb8",
+          "Qc1",
+          { "m": "b5", "t": "You've got it in." },
+          "cxb5",
+          "axb5",
+          { "m": "b4", "t": "And so has he, with one move more. It's White who hits something: the pawn on c5, with the bishop behind it.", "arrows": ["b4c5 red", "e3c5 red"], "squares": ["c5"] }
+        ]
+      },
+      "plans": [
+        {
+          "name": "The other break, at once",
+          "tag": "main",
+          "style": "active",
+          "line": [
+            { "m": "d5", "t": "White has spent a move on b1, where the rook does nothing against this. You have a pawn and a knight behind the d-pawn." },
+            "cxd5",
+            { "m": "Nxd5", "t": "The mirror is broken. You have a pawn on c5, he has none on c4, and that gives you more room. His queenside plan now has nothing to hit but c5." },
+            { "m": "Bg5", "t": "It hits your queen." },
+            { "m": "Nxc3", "t": "She can stay. This hits his." },
+            { "m": "bxc3", "t": "Now his pawns are split: a2 is alone, and c3 stands in your bishop's line.", "squares": ["a2", "c3"] },
+            { "m": "Qa5", "t": "The queen hits both.", "arrows": ["a5a2", "a5c3"], "squares": ["a2", "c3"] }
+          ],
+          "also": ["b6"],
+          "idea": "Both sides are getting a break ready, and White's needs one more move, a3. Yours is ready now: that's what the e-pawn on e6 and the knight on e7 were for. You don't stop his plan. You make it unimportant, because the game is now about the middle and his rook stands at the edge. (Guarding c5 with the b-pawn first is just as good. Then you break a move later, and his b4 hits nothing.)",
+          "arrows": ["d7d5", "d5c4", "e6d5 blue", "e7d5 blue"],
+          "squares": ["d5", "c4"],
+          "goal": "The c- and d-pawns have been traded or pushed so that you have more room in the middle, and White's rook on b1 has nothing to do.",
+          "choose_when": "your e-pawn is on e6 and your knight on e7, and White has spent a move on the queenside.",
+          "fails_when": "your knight stands on f6 and your pawn on d6 or e7. Then the d-pawn has no helpers, and the b-pawn is your break.",
+          "query": "push:d5"
+        },
+        {
+          "name": "Copy him: a6, rook b8, then the b-pawn",
+          "tag": "playable",
+          "style": "solid",
+          "line": [
+            { "m": "a6", "t": "Many people play this, and it's the right plan in other positions." },
+            "Be3",
+            { "m": "d6", "t": "Your c-pawn was hit." },
+            "a3",
+            { "m": "Rb8", "t": "The same move that White made three moves ago." },
+            "Qc1",
+            "b5",
+            "cxb5",
+            "axb5",
+            { "m": "b4", "t": "Both have done the same thing, but White moved first. You have to be careful now, and he doesn't." }
+          ],
+          "idea": "The plan isn't wrong, only one move late. In a mirror position the second one to do the same thing gets less out of it. If you want the queenside break, choose a moment when White has just spent a move on something else.",
+          "arrows": ["a7a6", "a8b8", "b7b5"],
+          "squares": ["b5"],
+          "goal": "The b-pawns meet in the middle and the position is about level.",
+          "choose_when": "White has put his pieces on the kingside and isn't in a hurry on yours.",
+          "fails_when": "White is already a move ahead with the same plan, as here.",
+          "query": "push:b5"
+        }
+      ],
+      "mistakes": [
+        {
+          "move": "e5",
+          "checked": "Few people play it here, but it's the typical way to go wrong in this structure.",
+          "tempting": "It takes room in the middle and holds d4.",
+          "why": "It gives d5 away for good. Your c-pawn and your e-pawn have both gone past it, so no black pawn can ever guard it again. And you've moved the e-pawn twice.",
+          "line": [
+            "e5",
+            { "m": "a3", "t": "White goes on with his plan." },
+            "a5",
+            { "m": "Ne1", "t": "The knight starts a walk: c2, e3, and then d5." },
+            "d6",
+            { "m": "Nc2", "t": "Your break in the middle is gone, and his square there is for ever.", "arrows": ["c2e3 red", "e3d5 red", "g2d5 red"], "squares": ["d5"] }
+          ],
+          "arrows": ["e6e5", "c3d5 red", "g2d5 red"]
+        }
+      ],
+      "ideas": [
+        { "text": "Break with ...d5 now, because it's ready", "match": ["d5", "break", "centre", "ready"] },
+        { "text": "White wants a3 and b4", "match": ["b4", "a3", "queenside", "b-file"] },
+        { "text": "If I copy him, I'm a move behind", "match": ["copy", "behind", "tempo", "move late", "first"] }
+      ]
+    },
+    {
+      "type": "ask",
+      "start": { "moves": "1.Nf3 c5 2.c4 Nc6 3.g3 g6 4.Bg2 Bg7 5.O-O d6 6.Nc3 Bf5 7.Re1 Qd7 8.Nd5 Nf6 9.d3 O-O 10.Ne3 Bh3 11.Bh1 h6 12.Bd2 Rab8 13.Bc3" },
+      "title": "The mirror is cracked",
+      "prompt": "Navara has Black. White has moved his knight three times and kept his bishop by hiding it in the corner. Your rook stands on b8. What now?",
+      "hints": [
+        "Who's ahead on the queenside this time? Count White's moves there.",
+        "Your queen on d7 and your rook on b8 look at one square together. Do you need any more help for it?"
+      ],
+      "opponent": {
+        "text": "White would like to be the one who starts on the queenside: a3 and then b4. His bishop on c3 also wants to trade itself for your g7-bishop, the piece that makes your queenside play dangerous.",
+        "arrows": ["a2a3 red", "b2b4 red"],
+        "squares": ["b4", "c5"],
+        "line": [
+          { "m": "Kh7", "t": "A careful move. It isn't needed." },
+          { "m": "a3", "t": "Now b4 is coming, and you're the one who has to react." },
+          "b6",
+          { "m": "b4", "t": "White has his break, and the rook on b8 stands behind a pawn that can't move forward any more.", "arrows": ["b4c5 red"], "squares": ["c5"] }
+        ]
+      },
+      "plans": [
+        {
+          "name": "The b-pawn, without waiting",
+          "tag": "main",
+          "style": "active",
+          "line": [
+            { "m": "b5", "t": "It needs no help: the rook and the queen both guard b5." },
+            { "m": "b3", "t": "White has to look after c4 instead of playing his own a3 and b4." },
+            { "m": "b4", "t": "It gains another move on the bishop, and it stops White's play on this wing altogether.", "arrows": ["b4c3"], "squares": ["b4"] },
+            "Bb2",
+            "e6",
+            "Rc1",
+            { "m": "a5", "t": "The a-pawn comes as well. When it goes to a4 the file opens, and White can only watch.", "arrows": ["a5a4", "a4b3"], "squares": ["b3"] }
+          ],
+          "idea": "White used three moves for his knight, and that decides it. The same break that comes too late in one mirror position comes first in the other. Your b-pawn hits c4, goes on to b4 and takes away the square his own b-pawn wanted.",
+          "arrows": ["b7b5", "b5c4", "b5b4", "b8b5 blue"],
+          "squares": ["c4", "b4"],
+          "goal": "Your pawns stand on b4 and a5, White's queenside can't move, and you can open the a-file when you like.",
+          "choose_when": "your rook is on b8 and White hasn't played a3 and Rb1 yet.",
+          "fails_when": "White can take on b5 and then hit the b-file or c5 with gain of time.",
+          "query": "push:b5"
+        }
+      ],
+      "mistakes": [
+        {
+          "move": "d5",
+          "checked": "Few people play it, but it's the break from the question before, and the point is when it's wrong.",
+          "tempting": "It was the right break in the last position. Why not here?",
+          "why": "There the pawn on e6 and the knight on e7 stood behind it. Here nothing does. You have to take back with the queen, and White's bishop on h1 is looking at that square through his own knight.",
+          "line": [
+            "d5",
+            "cxd5",
+            "Nxd5",
+            "Nxd5",
+            { "m": "Qxd5", "t": "Now the queen stands on the bishop's line. Only the knight on f3 is in between." },
+            { "m": "Ne5", "t": "And it moves away with a second threat, to your knight on c6.", "arrows": ["h1d5 red", "e5c6 red"], "squares": ["d5", "c6"] },
+            "Qd6",
+            "Nxc6",
+            { "m": "bxc6", "t": "You've kept everything, but your pawns on c5 and c6 will need guards for the rest of the game.", "squares": ["c5", "c6"] }
+          ],
+          "arrows": ["d6d5", "c4d5 red", "h1d5 red"]
+        }
+      ],
+      "also_fine": [
+        { "move": "a6", "why": "It prepares what doesn't need preparing. White gets a move for his knight on d5 or for a3." },
+        { "move": "e5", "why": "It shuts his c3-bishop out and keeps the b-pawn's push for later. You do give up d5, and his knight is only one step away from it." },
+        { "move": "Ng4", "why": "It trades two pairs of pieces, and nothing is wrong with that. But the g7-bishop is the one you'd like to keep when the b-pawn gets going." }
+      ],
+      "ideas": [
+        { "text": "...b5 now: the rook and the queen guard it already", "match": ["b5", "rook", "b8", "b-pawn", "queen"] },
+        { "text": "This time I'm ahead on the queenside", "match": ["ahead", "first", "queenside", "tempo", "time"] },
+        { "text": "The pawn on b4 stops White's own plan", "match": ["b4", "stop", "a3"] }
+      ]
+    },
+    {
+      "type": "read",
+      "at": "b5 b3 b4 Bb2 e6 Rc1 a5 Qc2",
+      "title": "Out of the mirror",
+      "text": "White's queenside is stuck, so Black can choose the moment to change the pawns. He gives White the square on d5 for one move and takes it back with a trade. Compare the pawns before and after.",
+      "arrows": ["e6e5"],
+      "squares": ["d4", "d5"],
+      "line": [
+        { "m": "e5", "t": "In the first position this was a mistake. Here White's knight that comes to d5 can be traded." },
+        "Nd5",
+        "Nxd5",
+        { "m": "cxd5", "t": "White's c-pawn has left c4. It can never help d3 or b3 again." },
+        { "m": "Nd4", "t": "And your knight takes the square in the middle." },
+        "Bxd4",
+        { "m": "exd4", "t": "Nothing is a mirror any more. Your pawns hold the whole queenside, White's e-pawn can't move without losing d3, and Navara won the game with the h-pawn on the other wing.", "squares": ["d3", "e2"] }
+      ]
+    }
+  ],
+  "takeaway": {
+    "rule": "When the pawns are the same, count moves: the first break that works decides the game. If White is ahead with one break, play the other.",
+    "signs": [
+      "White has just spent a move on Rb1 or a3, and your pawn on e6 and knight on e7 are ready for ...d5",
+      "White has moved a knight three times or tucked his bishop away: your b-pawn goes first",
+      "Your rook and queen already guard b5: don't spend a move on ...a6"
+    ],
+    "not_when": [
+      "Your rook still stands on a8 or his on a1 in the line of a bishop on the long diagonal. Then a push on the b-file can lose material",
+      "Your break leaves d5 without a pawn to guard it and he has a knight ready for it"
+    ]
+  },
+  "practice": [
+    {
+      "id": "p3",
+      "pattern": "who-breaks-first",
+      "side": "black",
+      "start": { "fen": "1r1r2k1/pp1qpp1p/2np1bpB/2p2b2/2P5/3P2P1/PP1NPPBP/1R1QR1K1 b - - 7 13" },
+      "prompt": "Svidler has Black. White has traded a pair of knights and brought his bishop to h6. What do you play?",
+      "answers": ["b5"],
+      "line": [
+        { "m": "b5", "t": "It hits c4. The rook and the queen guard it, so it needs no help from the a-pawn." },
+        "cxb5",
+        { "m": "Rxb5", "t": "The b-file is open and the rook looks straight at b2. The bishop on f6 looks there too.", "arrows": ["b5b2", "f6b2"], "squares": ["b2"] },
+        "Qa4",
+        { "m": "Rdb8", "t": "And the second rook. White's own rook on b1 is stuck guarding a pawn.", "arrows": ["b8b2"], "squares": ["b2"] }
+      ],
+      "why": "White's pieces have gone to h6 and d2, and his b-pawn is still at home. So you're first. Count the guards of b5 before you spend a move on preparing it.",
+      "arrows": ["b7b5", "b5c4", "b8b5 blue"],
+      "squares": ["b5", "c4"],
+      "from": "Lizak - Svidler, 2024",
+      "url": "https://lichess.org/broadcast/ix-arpad-csaba-memorial--blitz/round-3/Z43nSZmH/SVjmdot1#25"
+    },
+    {
+      "id": "p1",
+      "checked": "The other sound move here is a waiting system; the practice asks for the break.",
+      "pattern": "who-breaks-first",
+      "side": "black",
+      "start": { "fen": "rn1q1rk1/pb1pbppp/1p2pn2/2p5/2P5/1PN2NP1/PB1PPPBP/R2Q1RK1 b - - 5 8" },
+      "prompt": "No g7-bishop this time, but look at the pawns on the c-file. White wants d4. What do you play?",
+      "answers": ["d5"],
+      "line": [
+        { "m": "d5", "t": "You get to the middle first." },
+        "cxd5",
+        { "m": "Nxd5", "t": "The c4-pawn is gone and yours on c5 is still there." },
+        "Nxd5",
+        { "m": "Bxd5", "t": "The bishop is well placed in the middle, and White's d4 now only leads to trades." }
+      ],
+      "why": "Both sides have a pawn on the c-file and want to push the d-pawn. White needs one move for it, and it's your turn. That's all there is to it.",
+      "arrows": ["d7d5", "d5c4", "d2d4 red"],
+      "squares": ["d5", "c4"],
+      "from": "Van Foreest - Erigaisi, 2026",
+      "url": "https://lichess.org/broadcast/total-chess-world-championship-tour-pilot-2026-semifinals/game-4-blitz/MlzaWZ8A/awBVgtz3#15"
+    },
+    {
+      "id": "p2",
+      "pattern": "who-breaks-first",
+      "side": "black",
+      "start": { "fen": "1rbq1rk1/pp2ppbp/2np1np1/2p5/1PP5/P1NP1NP1/4PPBP/R1BQ1RK1 b - - 0 9" },
+      "prompt": "White was first: his pawn is on b4 already. But has he prepared it? Black to move.",
+      "answers": ["Ne4", "cxb4"],
+      "line": [
+        { "m": "Ne4", "t": "The knight steps out of the g7-bishop's line. The knight on c3 is hit twice, and behind it stands the rook in the corner.", "arrows": ["g7c3", "e4c3", "g7a1"], "squares": ["c3", "a1"] },
+        "dxe4",
+        { "m": "Bxc3", "t": "You have the piece back, and the rook on a1 is attacked." },
+        "Bh6",
+        { "m": "cxb4", "t": "White saves himself by hitting your rook as well, but the pawn he pushed is gone." }
+      ],
+      "why": "Being first doesn't help if the break isn't ready. White's rook still stands on a1, in the line of your g7-bishop. That's why people play Rb1 before b4. (Taking on b4 first and then jumping to e4 uses the same idea.)",
+      "arrows": ["f6e4", "e4c3", "g7a1 blue"],
+      "squares": ["c3", "a1"],
+      "from": "Padalka - Mickiewicz, Warsaw 2022",
+      "url": "https://lichess.org/broadcast/warsaw-chess-open-2022-a/round-7/0WY2WrGk/BRna65VR#16"
+    }
+  ],
+  "sources": [
+    { "title": "Stachowiak - Tazbir, Anderssen Memorial 2021", "url": "https://lichess.org/broadcast/adolf-anderssen-memorial--adolf-anderssen-chess-festival-2021/round-8/tBPj79E0/6OEpyuc0#15", "used_for": "The first question" },
+    { "title": "Pezelj - Navara, European Blitz Championship 2023", "url": "https://lichess.org/broadcast/european-blitz-championship-2023/round-6/TKHjapOK/eGPkFwkV#25", "used_for": "The second question and the change of structure" },
+    { "title": "Pawn Structure (Lichess study by Champ0o)", "url": "https://lichess.org/study/oG1vtq5c", "used_for": "Plans in symmetrical pawn structures" }
+  ]
+}

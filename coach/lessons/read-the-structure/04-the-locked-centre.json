@@ -1,0 +1,283 @@
+{
+  "id": "read-the-structure-04-the-locked-centre",
+  "title": "The locked centre: nothing moves, so where do you play?",
+  "kind": "structure",
+  "level": 1,
+  "side": "black",
+  "patterns": ["break-where-his-pawn-stands", "six-questions"],
+  "goal": "Find your break when the centre is closed and White is getting ready to storm your king.",
+  "start": { "moves": "1.e4 c5 2.Ne2 Nf6 3.Nbc3 d6 4.g3 Nc6 5.Bg2 g6 6.d3 Bg7 7.h3 O-O 8.O-O Rb8 9.a4" },
+  "steps": [
+    {
+      "type": "read",
+      "start": { "fen": "6k1/pp2pp1p/3p2p1/2p5/P3P3/3P2PP/1PP2P2/6K1 b - - 0 9" },
+      "title": "No pawns traded, no open files",
+      "checked": "The breaks are named on purpose; the questions are about choosing one and preparing it.",
+      "text": "This is the Closed Sicilian, and most of the slow systems against you end up looking like it. White keeps his pawns on e4 and d3 and nothing gets traded. Nobody attacks anything. That's when it's easiest to drift, and when the six questions help most.\n\n**Where is my break?** Look where his pawn stands. It's on e4, so ...d5 and ...f5 hit it. And his a-pawn has come to a4, so ...b5 hits that one.\n**Where is theirs?** f4-f5, against g6. That's White's whole plan in most of these games. The other one is d4, with c3 first.\n**Which squares can no pawn ever guard again?** None yet. But d4 has only c3 to help it, so it's a good home for your knight.\n**Which wing is mine?** The queenside. Your pawns point that way, his point at your king.\n**Which trades help me?** His dark-squared bishop, which wants to come to h6. And his knight on e2 for yours on d4.\n**Who likes the ending?** You do, a little. You'll have got further on your wing, and his attack needs queens.\n\nNow it's a race between two wings, but a slow one. You have time to get your break ready. You don't have time for moves that don't help it.",
+      "arrows": ["b7b5", "d6d5", "f7f5", "f2f4 red", "f4f5 red"],
+      "squares": ["d4"]
+    },
+    {
+      "type": "ask",
+      "start": { "moves": "1.e4 c5 2.Ne2 Nf6 3.Nbc3 d6 4.g3 Nc6 5.Bg2 g6 6.d3 Bg7 7.h3 O-O 8.O-O Rb8 9.a4" },
+      "prompt": "Caruana has Black. White has just put his a-pawn on a4 to hold up your queenside. Which break do you want, and what does it need first?",
+      "hints": [
+        "There are two sound answers. One goes round the pawn on a4, the other goes through the middle.",
+        "If you want the queenside, one pawn has to help another. If you want the middle, a knight has to get out of the way and a pawn has to come and help."
+      ],
+      "opponent": {
+        "text": "White will play f4 and g4 and then f5. If you've done nothing by then, his pawns hit g6, the file opens in front of your king, and all his pieces are on that side already.",
+        "arrows": ["f2f4 red", "f4f5 red", "g3g4 red"],
+        "squares": ["g6"],
+        "line": [
+          { "m": "b6", "t": "Useful, perhaps, but it gets no break ready." },
+          "f4",
+          "Bb7",
+          { "m": "g4", "t": "White doesn't have to hurry." },
+          "Nd7",
+          { "m": "f5", "t": "There's his break. It hits g6, his bishop on c1 sees h6, and a knight is coming to f4. You haven't started yet.", "arrows": ["f5g6 red", "c1h6 red"], "squares": ["g6"] }
+        ]
+      },
+      "plans": [
+        {
+          "name": "The b-pawn, with the a-pawn's help",
+          "tag": "main",
+          "style": "active",
+          "line": [
+            { "m": "a6", "t": "Now ...b5 can be played: if White takes, you take back with the a-pawn." },
+            { "m": "Nd5", "t": "White gets out of the b-pawn's way before it comes." },
+            { "m": "Nd7", "t": "The g7-bishop looks down to b2, and your knight can go to e5 or b6." },
+            "f4",
+            { "m": "b5", "t": "You're first." },
+            "axb5",
+            { "m": "axb5", "t": "The b-pawn can go on to b4. White's knight has no way back to c3 then.", "arrows": ["b5b4"], "squares": ["c3"] },
+            { "m": "g4", "t": "White plays on his side." },
+            { "m": "Nd4", "t": "And you use the square that only a pawn on c3 could take away. When c3 comes, your b-pawn hits it.", "arrows": ["b5b4", "g7b2"], "squares": ["d4", "c3"] }
+          ],
+          "also": ["Bd7"],
+          "idea": "Your rook stands on b8 already, so the b-pawn has everything behind it. It needs one helper because of the pawn on a4. After ...b5 the g7-bishop comes to life too: every pawn that disappears on the queenside makes his diagonal longer. White can't stop this. He can only hurry on the other side.",
+          "arrows": ["a7a6", "b7b5", "b5b4", "g7b2 blue"],
+          "squares": ["b5", "d4"],
+          "goal": "Your b-pawn has gone to b5 or b4, the g7-bishop looks at b2, and a knight sits on d4.",
+          "choose_when": "your rook is on b8 and White has started on the kingside. It's the plan that works against nearly every closed setup.",
+          "fails_when": "White gets d4 in first. Then the centre opens and the b-pawn is only a loose pawn.",
+          "query": "push:b5"
+        },
+        {
+          "name": "Through the middle: ...e6 and a knight to c7",
+          "tag": "good",
+          "style": "positional",
+          "line": [
+            { "m": "Ne8", "t": "This is what Caruana did. The knight goes to c7, where it looks at d5 and b5." },
+            "Nd5",
+            { "m": "e6", "t": "It chases White's knight and helps the d-pawn." },
+            "Ne3",
+            { "m": "Nc7", "t": "Three pieces and a pawn look at d5 now. White's a-pawn on a4 has stopped the wrong break.", "arrows": ["c7d5", "e6d5", "d6d5"], "squares": ["d5"] }
+          ],
+          "idea": "White has spent a move on a4, so you go where it doesn't help him. The knight on f6 stands in nobody's way, but from c7 it supports both breaks. Your pawn on e6 takes d5 away from White's knight. Then you hit e4 from the side and see what he does with it.",
+          "arrows": ["f6e8", "e8c7", "e7e6", "d6d5"],
+          "squares": ["d5"],
+          "goal": "The d-pawn hits e4 with a knight and a pawn behind it. White has to take, push past, or let you go to d4.",
+          "choose_when": "White has stopped ...b5, or he has put a knight on e2 and a bishop on g2, where neither hits d5.",
+          "fails_when": "White gets f5 in while your pawn is on e6. Then the f-file opens in front of your king.",
+          "query": "push:d5"
+        }
+      ],
+      "mistakes": [
+        {
+          "move": "d5",
+          "checked": "Few people fall for it, but the lesson is about this break and what it needs first.",
+          "tempting": "It hits e4 at once. Why wait?",
+          "why": "It's the right break without its helpers. When the e-pawn goes, White's bishop on g2 looks straight at d5, and you can't take back.",
+          "line": [
+            "d5",
+            { "m": "exd5", "t": "The e-pawn has gone, and the bishop on g2 has a clear view.", "arrows": ["g2d5 red", "c3d5 red"], "squares": ["d5"] },
+            { "m": "Nb4", "t": "Taking back loses a piece: the knights come off on d5, and then your queen can't take there because of the bishop." },
+            { "m": "Bf4", "t": "White is a pawn up, and he hits your rook as well." }
+          ],
+          "arrows": ["d6d5", "e4d5 red", "g2d5 red"]
+        }
+      ],
+      "ideas": [
+        { "text": "My wing is the queenside: ...a6 and then ...b5", "match": ["a6", "b5", "queenside", "b-pawn"] },
+        { "text": "Or ...d5 against the pawn on e4, with ...e6 first", "match": ["d5", "e6", "centre", "middle"] },
+        { "text": "White wants f4 and f5 at my king", "match": ["f4", "f5", "king", "kingside", "attack"] },
+        { "text": "A knight belongs on d4", "match": ["d4", "knight"] }
+      ]
+    },
+    {
+      "type": "read",
+      "at": "Ne8 Nd5 e6 Ne3 Nc7 c3",
+      "title": "Caruana's game goes on",
+      "text": "White has put a pawn on c3 to keep your knight out of d4, and a pawn on a4 to keep your b-pawn at home. That leaves the third break. Watch what it does to the pawns.",
+      "arrows": ["d6d5", "e6d5 blue", "c7d5 blue"],
+      "squares": ["d5"],
+      "line": [
+        { "m": "d5", "t": "It hits e4, and it has a pawn and a knight behind it." },
+        { "m": "f4", "t": "White leaves it there and plays on his own side." },
+        { "m": "d4", "t": "So it goes on, with a threat. The centre isn't locked any more, and it's Black who has more room." },
+        "Nc2",
+        { "m": "dxc3", "t": "A trade that changes the structure on purpose: White's pawn on d3 has lost its neighbour." },
+        "bxc3",
+        "b6",
+        "Ra3",
+        "Bb7",
+        { "m": "c4", "t": "He stops ...b5, and pays for it. No white pawn can ever guard d4 again.", "squares": ["d4"] },
+        { "m": "Na6", "t": "The knights go to b4 and d4, and nothing can chase them. Later on Caruana even got ...b5 in, and he won.", "arrows": ["a6b4", "c6d4"], "squares": ["b4", "d4"] }
+      ]
+    },
+    {
+      "type": "ask",
+      "start": { "fen": "2rq1rk1/pb1nbppp/3pp3/1pp5/4P3/2PPNQ1P/PPB2PP1/R1B1R1K1 b - - 2 14" },
+      "title": "Two breaks hit the same pawn",
+      "prompt": "Another locked centre. Your b-pawn has already gone to b5, and White is getting ready for d4. Two of your pawns can hit e4. Which one do you choose, and why not the other?",
+      "hints": [
+        "What stands behind the pawn on e4, on your bishop's line?",
+        "One of the two breaks opens the e-file, where White's rook is waiting. The other one doesn't have to open anything."
+      ],
+      "opponent": {
+        "text": "White wants d4. He has got it ready with c3 and the bishop on c2. If he gets it in while you're moving pieces about, he has the whole centre, and all his pieces look at your king.",
+        "arrows": ["d3d4 red", "c3d4 red"],
+        "squares": ["d4"],
+        "line": [
+          { "m": "Nf6", "t": "The knight comes out, but it steps in front of the f-pawn and asks nothing." },
+          { "m": "a4", "t": "First White loosens your queenside." },
+          "b4",
+          "a5",
+          { "m": "Ba8", "t": "Driven back, one step after another." },
+          "cxb4",
+          "cxb4",
+          { "m": "d4", "t": "There it is. White has two pawns in the middle, and your pawn on b4 has lost its friends.", "arrows": ["c2b3 red"], "squares": ["d4", "b4"] }
+        ]
+      },
+      "plans": [
+        {
+          "name": "Hit e4 with the f-pawn",
+          "tag": "main",
+          "style": "active",
+          "line": [
+            { "m": "f5", "t": "The e-pawn can't take. His queen stands behind it on f3, and your bishop on b7 is looking at her.", "arrows": ["b7f3", "f5e4"], "squares": ["e4", "f3"] },
+            { "m": "a4", "t": "White looks for something on the queenside." },
+            { "m": "Bh4", "t": "It hits nothing yet, but it keeps g3 under control and looks at f2." },
+            { "m": "Qe2", "t": "The queen leaves your bishop's line, so now the e-pawn could take." },
+            { "m": "f4", "t": "Too late: the f-pawn has gone past and drives the knight from e3. You're the one with room on the kingside." },
+            "Ng4",
+            { "m": "b4", "t": "And now the other wing. The b-pawn hits c3, the pawn that was going to help d4.", "arrows": ["b4c3"], "squares": ["c3"] }
+          ],
+          "idea": "In a locked centre you look where his pawn stands. It's on e4, so the d-pawn and the f-pawn can hit it. The f-pawn is the better one here, because the e-pawn is pinned to the queen and White can't make use of any open line. You gain time and space on the side where he wanted to attack.",
+          "arrows": ["f7f5", "f5e4", "b7f3 blue"],
+          "squares": ["e4"],
+          "goal": "Your pawn stands on f4 or has taken on e4, White's knight has been driven back, and d4 hasn't happened.",
+          "choose_when": "White's e-pawn can't take, and your own king isn't on the line you're opening.",
+          "fails_when": "White's queen isn't on f3. Then he takes on f5, and you have to be sure about the pawn on e6 or f5.",
+          "query": "push:f5"
+        }
+      ],
+      "mistakes": [
+        {
+          "move": "d5",
+          "tempting": "It hits the same pawn, and it's the break Caruana used.",
+          "why": "This one lets White trade, and then the e-file opens for his rook. His knight also gets a square on f5 that you can't take away.",
+          "line": [
+            "d5",
+            "exd5",
+            { "m": "Re8", "t": "You can't take back at once: the knight would come to f5 and hit the bishop on e7 together with the rook." },
+            "Qd1",
+            { "m": "exd5", "t": "Now you can, but your bishop on b7 stands behind your own pawn." },
+            { "m": "Nf5", "t": "The knight gets there all the same.", "squares": ["f5"] },
+            "Bf8",
+            "Rxe8",
+            "Qxe8",
+            { "m": "d4", "t": "And White has what he wanted all along. The knight on f5 can't be driven away without weakening your king, and your d-pawn needs a guard.", "arrows": ["d4c5 red"], "squares": ["f5", "d5"] }
+          ],
+          "arrows": ["d6d5", "e1e7 red", "e3f5 red"]
+        }
+      ],
+      "also_fine": [
+        { "move": "Ne5", "why": "It hits the queen and looks at d3. The knight is well placed there, and the f-pawn can still come afterwards. White gets a move to put his queen on a better square, though." },
+        { "move": "a5", "why": "The queenside pawns move on together. It gives you room there, but White gets to choose first in the middle." },
+        { "move": "Nf6", "why": "The knight develops, but it stands in the f-pawn's way and does nothing about d4." }
+      ],
+      "ideas": [
+        { "text": "...f5 hits e4, and the pawn can't take because of the queen on f3", "match": ["f5", "e4", "pinned", "queen", "bishop on b7"] },
+        { "text": "...d5 would open the e-file for his rook", "match": ["d5", "e-file", "e file", "rook"] },
+        { "text": "White wants d4, so I have to be quick", "match": ["d4", "centre", "quick", "stop"] }
+      ]
+    }
+  ],
+  "takeaway": {
+    "rule": "When the centre is locked, look where his pawn stands. On e4: ...d5 or ...f5. On c4: ...b5 or ...d5. Bring the helpers first, then break where it opens nothing for him.",
+    "signs": [
+      "No pawns are traded and White has a pawn on e4 with d3 behind it",
+      "White has stopped one break. Then he has usually made another one better",
+      "Something of his stands behind the pawn you want to hit"
+    ],
+    "not_when": [
+      "White's bishop on g2 looks at your loose pieces once his e-pawn is gone",
+      "The break opens a file his rook already stands on"
+    ]
+  },
+  "practice": [
+    {
+      "id": "p1",
+      "pattern": "break-where-his-pawn-stands",
+      "side": "black",
+      "start": { "fen": "r2q1rk1/1b1n1pb1/pp1pp1np/2p3p1/P3P1N1/2PP2P1/1P2NPBP/R1BQ1RK1 b - - 0 14" },
+      "prompt": "Black to move. The centre is locked. Where do you play?",
+      "answers": ["f5"],
+      "line": [
+        { "m": "f5", "t": "It hits the pawn on e4 and the knight on g4." },
+        "Ne3",
+        { "m": "f4", "t": "The pawn goes on and hits the knight again. This time it has nowhere to go.", "arrows": ["f4e3"], "squares": ["e3"] }
+      ],
+      "why": "White's pawn stands on e4, so that's what you hit. The knight on g4 made it easy: a break that attacks a piece as well comes with gain of time.",
+      "arrows": ["f7f5", "f5e4", "f5g4"],
+      "squares": ["e4", "g4"],
+      "from": "Lichess puzzle dYGUB",
+      "url": "https://lichess.org/training/dYGUB"
+    },
+    {
+      "id": "p2",
+      "pattern": "break-where-his-pawn-stands",
+      "side": "white",
+      "start": { "fen": "r2qk2r/ppp1npb1/2npb1pp/4p3/2P5/1PN1PNP1/PB1P1PBP/R2QK2R w KQkq - 0 9" },
+      "prompt": "You're White, and it's Black who has closed the centre. What do you play?",
+      "answers": ["d4", "O-O"],
+      "line": [
+        { "m": "d4", "t": "Black's pawn stands on e5, so that's the one to hit." },
+        "exd4",
+        { "m": "Ne2", "t": "No hurry. The knight comes round and takes back on d4, and your bishop on b2 looks right through to g7.", "arrows": ["e2d4", "b2g7"], "squares": ["d4"] },
+        "Qd7",
+        { "m": "Nfxd4", "t": "The centre is open while Black's king is still in it." }
+      ],
+      "why": "It's a Closed Sicilian with colours reversed: his pawns are on e5 and d6, yours is on c4. The pawn on e3 is the helper that makes the break possible. Castling first is just as good, as long as the d-pawn goes next.",
+      "arrows": ["d2d4", "d4e5", "e3d4 blue", "b2e5 blue"],
+      "squares": ["e5", "d4"],
+      "from": "Pechac - Nemsadze, European Team Championship 2025",
+      "url": "https://lichess.org/broadcast/european-team-chess-championship-2025--open/round-4/ZobBYM5c/FEJb4Tvd#16"
+    },
+    {
+      "id": "p3",
+      "pattern": "break-where-his-pawn-stands",
+      "side": "black",
+      "start": { "fen": "r2q1rk1/pb2bppp/1pnppn2/2p5/2B1P3/P1NPBN1P/1PPQ1PP1/R4RK1 b - - 0 10" },
+      "prompt": "White has put his bishop on c4 and kept the centre closed. Black to move.",
+      "answers": ["d5"],
+      "line": [
+        { "m": "d5", "t": "It hits the pawn and the bishop." },
+        "Ba2",
+        { "m": "d4", "t": "And now it hits the other bishop and the knight. One of them is lost.", "arrows": ["d4e3", "d4c3"], "squares": ["e3", "c3"] }
+      ],
+      "why": "Two pawns could hit e4, and here it's the d-pawn, because every step it takes attacks something. When White puts a bishop on c4 behind a closed centre, look for this first.",
+      "arrows": ["d6d5", "d5c4", "d5e4"],
+      "squares": ["d5", "d4"],
+      "from": "Lichess puzzle t8fd0",
+      "url": "https://lichess.org/training/t8fd0"
+    }
+  ],
+  "sources": [
+    { "title": "Kadric - Caruana, Saint Louis Masters 2026", "url": "https://lichess.org/broadcast/2026-saint-louis-masters/round-2/hsApxc1b/0qEy0stK#17", "used_for": "The first question and the game that follows" },
+    { "title": "Georgiev - Kotsur, World Senior Championship 2025", "url": "https://lichess.org/broadcast/fide-world-senior-championship-2025--open-50/round-11/fX1DoLhb/uiJAmlds#27", "used_for": "The second question" },
+    { "title": "Pawn formations (Exeter Chess Club, after Euwe and Kramer)", "url": "https://exeterchessclub.org.uk/content/pawn-formations", "used_for": "Closed centres: which break hits which pawn" }
+  ]
+}

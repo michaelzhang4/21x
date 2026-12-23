@@ -1,0 +1,849 @@
+{
+ "id": "anti-sicilians-attack-03-one-job-each",
+ "title": "White builds with c3. Which piece already has a job?",
+ "kind": "plan",
+ "level": 2,
+ "side": "black",
+ "patterns": [
+  "one-job-each"
+ ],
+ "goal": "Meet the c3 and d4 centre with a counter-blow, and put the right piece in the way of a check.",
+ "start": {
+  "moves": "1.e4 c5 2.Nf3 g6 3.Bc4 Bg7 4.c3"
+ },
+ "steps": [
+  {
+   "type": "read",
+   "title": "The pawn on c3 makes a promise",
+   "text": "White doesn't like having a knight on d4 as in most Sicilians, so a pawn is going there: c3 first, then d4, with a big centre and an open diagonal for the bishop on c4.\n\nIt's a healthy plan, but it's slow, and it costs something. The pawn stands on the square the b1 knight wanted, and the bishop on c4 can be hit by a black pawn on d5. So the whole lesson turns on one question: when White gets the centre, what will you hit it with?\n\nAfter that the position opens, checks come, and pieces start to do two things at once. Most of the points that Black loses in this line are lost there and not in the opening moves.",
+   "arrows": [
+    "c3d4 red",
+    "d2d4 red"
+   ]
+  },
+  {
+   "type": "ask",
+   "prompt": "White wants a pawn on d4 with another one behind it. How are you going to meet that?",
+   "hints": [
+    "Two black pawns could hit a white pawn centre. Which of them would also bother the bishop?",
+    "There's another way: let White build, and aim your pieces at what has been built."
+   ],
+   "opponent": {
+    "text": "White plays d4 next. If you do nothing about it, White has pawns on d4 and e4, room for every piece, and a bishop that looks at f7.\n\nWhite isn't threatening anything yet. But a move that only makes White go forward would be a gift.",
+    "arrows": [
+     "d2d4 red",
+     "c3d4 red",
+     "c4f7 red"
+    ]
+   },
+   "plans": [
+    {
+     "name": "Prepare to hit back with the d-pawn",
+     "tag": "main",
+     "style": "active",
+     "line": [
+      {
+       "m": "e6",
+       "t": "You're ready to answer d4 with ...d5, and it will come with an attack on the bishop."
+      },
+      {
+       "m": "Bb3",
+       "t": "Some players move the bishop out of the way first."
+      },
+      {
+       "m": "d5",
+       "t": "It works all the same: the e-pawn is attacked, and the b3 bishop looks at a wall."
+      },
+      "e5",
+      {
+       "m": "c4",
+       "t": "This gains time, because the bishop has to move again."
+      },
+      "Bc2",
+      {
+       "m": "Nc6",
+       "t": "Now it's White who has to look after a pawn, the one on e5."
+      }
+     ],
+     "idea": "White needs two moves for d4, c3 and d4 itself. You need two for ...d5, and yours ends with a threat. That's why ...e6 fits so well here: the bishop on c4 is the target. This is what your opening trainer teaches. The price is small, a bishop on c8 that has to wait for the centre to clear.",
+     "arrows": [
+      "e7e6",
+      "d7d5 blue",
+      "d5c4 blue"
+     ],
+     "goal": "You've played ...d5, the bishop has had to move, and White's centre has either been traded or stopped.",
+     "choose_when": "The bishop is on c4 or b3, so that ...d5 or ...c4 gains time.",
+     "fails_when": "You prepare for too long. If White gets d4 and castles while your d-pawn is still at home, there's nothing left to hit.",
+     "query": "push:d5"
+    },
+    {
+     "name": "Let White build, then aim your pieces at it",
+     "tag": "good",
+     "style": "positional",
+     "line": [
+      {
+       "m": "d6",
+       "t": "You stop e5 first, so that the knight can go to f6."
+      },
+      "d4",
+      "cxd4",
+      "cxd4",
+      {
+       "m": "Nf6",
+       "t": "The first question: how will White guard e4?"
+      },
+      "Nc3",
+      "O-O",
+      "Bb3",
+      {
+       "m": "Nc6",
+       "t": "The second: d4 is attacked by your knight, and by the bishop on g7 once the f6 knight moves."
+      },
+      {
+       "m": "h3",
+       "t": "White takes g4 away from your bishop."
+      },
+      {
+       "m": "b5",
+       "t": "If the c3 knight takes this pawn, your knight takes e4. And ...b4 comes next, to drive that knight away."
+      }
+     ],
+     "idea": "You don't fight for the centre with a pawn; you give it to White and make it hard to look after. Every one of your moves hits d4 or e4. It's the set-up you may already use against other quiet lines, and between club players it does at least as well as ...e6.",
+     "arrows": [
+      "d7d6",
+      "g8f6 blue",
+      "f6e4 blue",
+      "g7d4 blue"
+     ],
+     "goal": "White's pieces are all tied to d4 and e4, and you choose the moment to strike.",
+     "choose_when": "You like playing with pieces against pawns, and don't need the centre yourself.",
+     "fails_when": "You make a developing move that attacks nothing. White then plays Re1 and h3 in peace, and the centre is only strong.",
+     "query": "piece:N@f6"
+    },
+    {
+     "name": "Knight to c6, and see",
+     "tag": "playable",
+     "style": "solid",
+     "line": [
+      {
+       "m": "Nc6",
+       "t": "Natural, and it does watch d4."
+      },
+      "d4",
+      "cxd4",
+      "cxd4",
+      {
+       "m": "d6",
+       "t": "e5 has to be covered before your other knight comes out."
+      },
+      "O-O",
+      "Nf6",
+      {
+       "m": "d5",
+       "t": "But there's a kick in it: the pawn hits your knight."
+      },
+      {
+       "m": "Nb8",
+       "t": "Back home is best. White has gained space, but has also closed the bishop's diagonal, so you're still in the game."
+      }
+     ],
+     "idea": "You look at d4 and develop. It's the most natural move on the board and many people play it. The point against it is small but real: White's d-pawn will gain time on the knight. ...d6 and ...Nf6 first, with the knight on b8, gets the same position without that.",
+     "arrows": [
+      "b8c6",
+      "c6d4 blue"
+     ],
+     "goal": "White's pawn on d5 has shut in the c4 bishop, and you play around it with ...e6 or ...b5.",
+     "choose_when": "You're ready to go back to b8 without being offended.",
+     "fails_when": "You meet d5 with ...Na5 and the knight gets stuck out there after a quiet Be2 and b4."
+    }
+   ],
+   "mistakes": [
+    {
+     "move": "Nf6",
+     "tempting": "It develops a piece and attacks the pawn on e4.",
+     "why": "The knight attacks a pawn that's happy to run. With d6 uncovered, e5 comes with gain of time, and then White gets d4 for nothing. If you want the knight on f6, play ...d6 first.",
+     "line": [
+      {
+       "m": "Nf6",
+       "t": "It hits e4, and it's how you play against many slow openings."
+      },
+      {
+       "m": "e5",
+       "t": "White wanted this pawn forward anyway, and it comes with an attack."
+      },
+      {
+       "m": "Ng8",
+       "t": "4...Ng4 is no better, because d4 follows in any case."
+      },
+      "d4",
+      {
+       "m": "d5",
+       "t": "You have to do something about the centre at once."
+      },
+      "exd6",
+      "Qxd6",
+      {
+       "m": "Na3",
+       "t": "White's knight is heading for b5 with an attack on your queen."
+      }
+     ],
+     "arrows": [
+      "e4e5 red",
+      "e5f6 red"
+     ]
+    }
+   ],
+   "also_fine": [
+    {
+     "move": "d5",
+     "why": "A real gambit: 5.exd5 Nf6. You get quick development for a pawn. Hardly anybody plays it, so White will be surprised, but you have to be too, in a good way."
+    }
+   ],
+   "ideas": [
+    {
+     "text": "Answer d4 with ...d5, and hit the bishop with it",
+     "match": [
+      "d5",
+      "e6",
+      "hit the bishop",
+      "counter",
+      "break"
+     ]
+    },
+    {
+     "text": "...d6 and ...Nf6, and attack the centre with pieces",
+     "match": [
+      "d6",
+      "nf6",
+      "f6",
+      "pressure",
+      "attack the centre",
+      "attack d4",
+      "attack e4"
+     ]
+    },
+    {
+     "text": "4...Nf6 at once lets White gain time with e5",
+     "match": [
+      "e5",
+      "gain",
+      "tempo",
+      "time",
+      "chase"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "ask",
+   "at": "e6 d4",
+   "prompt": "White has built the centre you prepared for. Take, push, or develop first?",
+   "hints": [
+    "Something of yours can be taken now. What would it cost you to get it back?",
+    "Compare the b1 knight's prospects when White has a pawn on c3 and when it's gone."
+   ],
+   "opponent": {
+    "text": "White has the big centre, and also a small threat: dxc5. You'd win the pawn back sooner or later, but White would use the time.\n\nAnd White hopes you'll give the b1 knight a good square. As long as a pawn stands on c3, that knight has only a3 and d2.",
+    "arrows": [
+     "d4c5 red",
+     "d4d5 red"
+    ]
+   },
+   "plans": [
+    {
+     "name": "Take, then hit",
+     "tag": "main",
+     "style": "solid",
+     "line": [
+      {
+       "m": "cxd4",
+       "t": "Now there's nothing left on c5 to worry about."
+      },
+      "cxd4",
+      {
+       "m": "d5",
+       "t": "It hits the bishop and the e-pawn at once."
+      },
+      "exd5",
+      {
+       "m": "exd5",
+       "t": "The bishop has to move again. Each side is left with one lonely d-pawn, and it's your turn to develop in peace."
+      }
+     ],
+     "idea": "You clear up the question of the c5 pawn before you do anything else, and then the d-pawn comes with gain of time. It's simple and sound, and it's your trainer's order. What White gets is the c3 square for the knight. The middlegame with two lonely d-pawns has a lesson of its own further on.",
+     "arrows": [
+      "c5d4",
+      "d7d5 blue",
+      "d5c4 blue"
+     ],
+     "goal": "Your d-pawn stands on d5, the bishop has had to move twice, and your knights go to c6 and e7.",
+     "choose_when": "You want clear play where nothing hangs.",
+     "fails_when": "White castles instead of taking back, and you grab more. Go on with ...Ne7 and ...d5; that's better than a pawn on b2."
+    },
+    {
+     "name": "Hit at once",
+     "tag": "good",
+     "style": "active",
+     "line": [
+      {
+       "m": "d5",
+       "t": "You leave the c-pawns where they are."
+      },
+      "exd5",
+      {
+       "m": "exd5",
+       "t": "The bishop has to move, and White's knight on b1 still can't go to c3, because White's own pawn is there."
+      }
+     ],
+     "idea": "White's bishop is attacked, so there's no time for dxc5. And you haven't given the b1 knight its best square. That's a real advantage over the first plan. It has a price, though: your pawn on c5 stays where it can be taken, so from now on one of your pieces always has to be ready to take back there. Your trainer plays the other order; this one leads to a position where every decision has a clear reason, so the rest of the lesson goes this way.",
+     "arrows": [
+      "d7d5",
+      "d5c4 blue"
+     ],
+     "goal": "White has castled, the b1 knight has gone to a3 or d2, and your knight comes to c6 with everything guarded.",
+     "choose_when": "You don't mind keeping an eye on c5.",
+     "fails_when": "You forget the c5 pawn. When a check comes, the piece you put in the way may be the one that guarded it."
+    }
+   ],
+   "mistakes": [
+    {
+     "move": "Ne7",
+     "tempting": "It prepares ...d5 without weakening anything.",
+     "why": "With the pawns on c5 and d4 touching each other, somebody has to act, and if it isn't you, it's White. After dxc5 the d6 square is wide open, because your e-pawn has left it and your d-pawn can't cover it any more.",
+     "line": [
+      {
+       "m": "Ne7",
+       "t": "Development, and ...d5 is still coming. It feels right."
+      },
+      {
+       "m": "dxc5",
+       "t": "White takes what's there."
+      },
+      {
+       "m": "b6",
+       "t": "You offer a second pawn to get the lines open."
+      },
+      "Na3",
+      {
+       "m": "O-O",
+       "t": "Nobody has time for the b6 pawn; White has something better."
+      },
+      "cxb6",
+      "axb6",
+      {
+       "m": "Nb5",
+       "t": "The knight goes to d6, where no pawn can chase it."
+      }
+     ],
+     "arrows": [
+      "d4c5 red",
+      "b1a3 red",
+      "a3b5 red",
+      "b5d6 red"
+     ]
+    }
+   ],
+   "ideas": [
+    {
+     "text": "Take on d4, then hit the bishop with ...d5",
+     "match": [
+      "cxd4",
+      "take",
+      "exchange",
+      "trade",
+      "d4"
+     ]
+    },
+    {
+     "text": "...d5 at once, so that the b1 knight doesn't get c3",
+     "match": [
+      "d5",
+      "c3",
+      "knight",
+      "push"
+     ]
+    },
+    {
+     "text": "Watch out for dxc5",
+     "match": [
+      "dxc5",
+      "c5",
+      "hangs",
+      "hanging",
+      "loses a pawn"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "ask",
+   "at": "d5 exd5 exd5 Bb5+",
+   "prompt": "White's attacked piece escapes with a check. How do you answer it?",
+   "hints": [
+    "Look at each piece that could block, and ask what it's doing at the moment.",
+    "What can White take on the next move?"
+   ],
+   "opponent": {
+    "text": "The check isn't an attack; it's a question. White hopes that the piece you put in the way is one that was needed somewhere else.\n\nThe something else is the pawn on c5. White's d-pawn can take it, and after that it's hard to win back if your b8 knight is pinned.",
+    "arrows": [
+     "b5e8 red",
+     "d4c5 red"
+    ]
+   },
+   "plans": [
+    {
+     "name": "Block with the bishop",
+     "tag": "main",
+     "style": "solid",
+     "line": [
+      {
+       "m": "Bd7",
+       "t": "This piece had nothing else to do."
+      },
+      "Bxd7+",
+      {
+       "m": "Nxd7",
+       "t": "The knight takes back, and so it guards c5. Every piece has one job."
+      },
+      "O-O",
+      "Ne7",
+      "dxc5",
+      {
+       "m": "Nxc5",
+       "t": "White has taken, and your knight stands better than before."
+      },
+      "Re1",
+      {
+       "m": "O-O",
+       "t": "Your d-pawn is alone, but all your pieces have good squares and White has no attack."
+      }
+     ],
+     "idea": "The c8 bishop is your least useful piece here: your own pawn on d5 is in its way. You trade it for the bishop that was meant to attack you, and the b8 knight comes to d7, where it looks after c5. You block, develop and guard with one move.",
+     "arrows": [
+      "c8d7",
+      "b8d7 blue",
+      "d7c5 blue"
+     ],
+     "goal": "The light-squared bishops are off, your knight guards c5, and you castle next move.",
+     "choose_when": "The c-pawns are still on the board, so that c5 needs a guard.",
+     "fails_when": "You take back with the queen out of habit. Then nobody guards c5, and White wins the pawn.",
+     "query": "trade:B@d7"
+    },
+    {
+     "name": "Block with the knight on d7",
+     "tag": "good",
+     "style": "active",
+     "line": [
+      {
+       "m": "Nd7",
+       "t": "It guards c5, and the bishops stay on the board."
+      },
+      "dxc5",
+      {
+       "m": "Ne7",
+       "t": "You don't hurry to take the pawn back."
+      },
+      "Bxd7+",
+      {
+       "m": "Bxd7",
+       "t": "You have two bishops on an open board. White has an extra pawn and no easy squares."
+      },
+      "O-O",
+      "O-O"
+     ],
+     "idea": "You keep more pieces and hope that two bishops will be worth more than a pawn. It's sound, but harder to play than it looks: the bishops have to prove something, and the pawn is simply there.",
+     "arrows": [
+      "b8d7",
+      "d7c5 blue"
+     ],
+     "goal": "The bishops on g7 and d7 look at both sides of the board, and White is still trying to give back the pawn in a good way.",
+     "choose_when": "You're happy to be a pawn down for a while.",
+     "fails_when": "The pieces get traded one by one. Every exchange makes the missing pawn count for more."
+    }
+   ],
+   "mistakes": [
+    {
+     "move": "Nc6",
+     "tempting": "It's a developing move on the knight's best square, and a great many players choose it.",
+     "why": "The knight had a job on b8, although it didn't look like it: from there it could go to d7 or a6 to take back on c5. On c6 it's pinned. With the c-pawns off the board, the very same block is excellent, because then there's nothing on c5 to lose.",
+     "line": [
+      {
+       "m": "Nc6",
+       "t": "It develops, it guards d4, and it's what you'd play in most positions."
+      },
+      {
+       "m": "dxc5",
+       "t": "The knight is pinned and can't come to d7 or a6 to win the pawn back."
+      },
+      "Nf6",
+      "O-O",
+      "O-O",
+      {
+       "m": "Be3",
+       "t": "White guards the pawn as well."
+      },
+      "Qc7",
+      {
+       "m": "Bxc6",
+       "t": "The pin has done its work."
+      },
+      "Qxc6",
+      {
+       "m": "Na3",
+       "t": "White is a pawn up, and the knight goes to c2 and d4."
+      }
+     ],
+     "arrows": [
+      "d4c5 red",
+      "b5c6 red"
+     ]
+    }
+   ],
+   "ideas": [
+    {
+     "text": "Block with the c8 bishop: it's the idle piece",
+     "match": [
+      "bd7",
+      "d7",
+      "bishop",
+      "bad bishop",
+      "idle",
+      "trade"
+     ]
+    },
+    {
+     "text": "The b8 knight has to stay free to guard c5",
+     "match": [
+      "c5",
+      "guard",
+      "protect",
+      "defend",
+      "knight"
+     ]
+    },
+    {
+     "text": "...Nc6 walks into a pin",
+     "match": [
+      "pin",
+      "pinned",
+      "nc6"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "ask",
+   "at": "Bd7 Bxd7+ Nxd7 O-O Ne7 Re1 O-O Bg5",
+   "prompt": "White's bishop has joined in. What is White threatening, and which defence leaves your pieces best placed afterwards?",
+   "hints": [
+    "Count: how many white pieces hit e7, and what guards it?",
+    "The queen is doing a job that a less valuable piece could do."
+   ],
+   "opponent": {
+    "text": "The rook on e1 and the bishop on g5 both look at your knight on e7, and only your queen guards it. White threatens Bxe7, and then your queen and the rook on f8 are attacked at once.\n\nWhite hopes for a natural-looking move that doesn't notice this, like kicking the bishop.",
+    "arrows": [
+     "e1e7 red",
+     "g5e7 red",
+     "d8e7 blue"
+    ]
+   },
+   "plans": [
+    {
+     "name": "Rook to e8: guard it and take the file",
+     "tag": "main",
+     "style": "active",
+     "line": [
+      {
+       "m": "Re8",
+       "t": "A guard that costs you nothing: the rook wanted to be on this file."
+      },
+      "Nbd2",
+      {
+       "m": "h6",
+       "t": "Now that the knight is guarded twice, you can kick the bishop."
+      },
+      "Bh4",
+      {
+       "m": "g5",
+       "t": "And again."
+      },
+      "Bg3",
+      {
+       "m": "Nf5",
+       "t": "The rooks look at each other, and your knight goes after White's last bishop."
+      }
+     ],
+     "idea": "The queen was doing a rook's work. Once the rook stands on e8, the queen is free, the knight on e7 is safe, and the open file is contested. Moves like ...h6 and ...g5, which were blunders a moment ago, are now good, because nothing hangs behind them.",
+     "arrows": [
+      "f8e8",
+      "e8e7 blue",
+      "h7h6 blue"
+     ],
+     "goal": "Your knight has moved from e7 to f5, and White's dark-squared bishop has to be traded for it.",
+     "choose_when": "An open file with a white rook on it, and a rook of yours that isn't doing anything.",
+     "fails_when": "You play ...g5 and then trade the g7 bishop as well. The king needs that bishop once the pawns have moved.",
+     "query": "piece:R@e8"
+    },
+    {
+     "name": "Block on f6 with a knight",
+     "tag": "good",
+     "style": "positional",
+     "line": [
+      {
+       "m": "Nf6",
+       "t": "The bishop's view of e7 isn't changed, but the knight is on its way to e4."
+      },
+      {
+       "m": "dxc5",
+       "t": "White takes the pawn that the knight used to guard."
+      },
+      {
+       "m": "Qc7",
+       "t": "The queen steps out of the line and attacks c5."
+      },
+      "b4",
+      {
+       "m": "a5",
+       "t": "You attack the chain from the side."
+      },
+      "a3",
+      {
+       "m": "Ne4",
+       "t": "And there it is."
+      }
+     ],
+     "idea": "The knight leaves its post on d7 because it has seen something better: e4, in the middle of the board, guarded by the d-pawn. You give up a pawn for a while, and in return your pieces come alive.",
+     "arrows": [
+      "d7f6",
+      "f6e4 blue"
+     ],
+     "goal": "The knight is on e4 and White's extra pawn on c5 is surrounded.",
+     "choose_when": "You'd rather be active than tidy.",
+     "fails_when": "You wait with ...Ne4. If White has time for Nd4, you're just a pawn down."
+    },
+    {
+     "name": "Push the bishop back with the f-pawn",
+     "tag": "playable",
+     "style": "solid",
+     "line": [
+      {
+       "m": "f6",
+       "t": "It works: the bishop has to go, and the knight on e7 can breathe."
+      },
+      "Bf4",
+      {
+       "m": "c4",
+       "t": "You take space on the queenside."
+      },
+      "Na3",
+      {
+       "m": "a6",
+       "t": "b5 is covered."
+      }
+     ],
+     "idea": "It's what most people play. It solves the problem at once, and the bishop on g7 can see again later. But the e6 square is left behind without any pawn to guard it, and a white knight or rook will find it.",
+     "arrows": [
+      "f7f6",
+      "f6g5"
+     ],
+     "goal": "The bishop has gone, and you cover e6 with pieces.",
+     "choose_when": "You're short of time and want the threat to go away.",
+     "fails_when": "White's knight reaches e6. Then your pieces are busy with it for the rest of the game."
+    }
+   ],
+   "mistakes": [
+    {
+     "move": "h6",
+     "tempting": "In most positions a kick at the g5 bishop gains time, and it's nearly a habit.",
+     "why": "A kick only gains time if the bishop has to move back. Here it has something to take. Before you play ...h6, ask what's behind the piece you're kicking. The same goes for the queen moves ...Qb6 and ...Qc7, and for ...cxd4: the queen was the only guard of e7.",
+     "line": [
+      {
+       "m": "h6",
+       "t": "You ask the bishop where it wants to go."
+      },
+      {
+       "m": "Bxe7",
+       "t": "It answers: here. The queen and the f8 rook are both attacked."
+      },
+      {
+       "m": "Qb6",
+       "t": "The queen saves herself ..."
+      },
+      "Bxf8",
+      {
+       "m": "Nxf8",
+       "t": "... and the rook is gone, with a knight already gone before it."
+      }
+     ],
+     "arrows": [
+      "g5e7 red",
+      "e1e7 red"
+     ]
+    }
+   ],
+   "ideas": [
+    {
+     "text": "White threatens Bxe7, because only the queen guards the knight",
+     "match": [
+      "bxe7",
+      "e7",
+      "threat",
+      "pin",
+      "queen",
+      "hit twice",
+      "twice"
+     ]
+    },
+    {
+     "text": "Guard it with the rook and take the open file",
+     "match": [
+      "re8",
+      "e8",
+      "rook",
+      "file"
+     ]
+    },
+    {
+     "text": "...h6 now loses material",
+     "match": [
+      "h6",
+      "kick",
+      "loses",
+      "blunder"
+     ]
+    }
+   ]
+  }
+ ],
+ "takeaway": {
+  "rule": "Before you block or guard with a piece, ask which job it already has. Use the one that has none.",
+  "signs": [
+   "A check that you can block in more than one way",
+   "A pawn on c5 or a knight on e7 with just one guard",
+   "A move you play from habit: ...h6 against a bishop on g5, or ...Nc6 against a check on b5"
+  ],
+  "not_when": [
+   "The c-pawns are gone: then nothing hangs on c5, and the knight can block on c6",
+   "The idle piece can't get there, or it would be lost there. Then the busy one has to do it, and you count what that costs"
+  ]
+ },
+ "practice": [
+  {
+   "id": "p1",
+   "pattern": "one-job-each",
+   "side": "black",
+   "start": {
+    "fen": "r1bqr1k1/pp3ppp/2nb1n2/1B1p2B1/3N4/2N4P/PPP2PP1/R2QR1K1 b - - 0 12"
+   },
+   "prompt": "White's bishops are pinning both of your knights. What do you play?",
+   "answers": [
+    "Rxe1+"
+   ],
+   "line": [
+    {
+     "m": "Rxe1+",
+     "t": "White's queen has two jobs: she guards the rook on e1 and the knight on d4."
+    },
+    {
+     "m": "Qxe1",
+     "t": "She can only keep one of them."
+    },
+    {
+     "m": "Nxd4",
+     "t": "A whole knight."
+    }
+   ],
+   "why": "This time it's White's piece that's overworked. The question is the same one you ask about your own pieces: what else is it doing?",
+   "arrows": [
+    "e8e1",
+    "d1d4 red",
+    "d1e1 red"
+   ],
+   "from": "Lichess puzzle ZZBD8",
+   "url": "https://lichess.org/training/ZZBD8"
+  },
+  {
+   "id": "p2",
+   "pattern": "one-job-each",
+   "side": "black",
+   "start": {
+    "moves": "1.e4 c5 2.Nf3 g6 3.Bc4 Bg7 4.c3 e6 5.d4 d5 6.exd5 exd5 7.Qe2+"
+   },
+   "prompt": "White checks from the front this time. Your d-pawn and White's bishop are looking at each other. What do you play?",
+   "answers": [
+    "Ne7"
+   ],
+   "line": [
+    {
+     "m": "Ne7",
+     "t": "This knight had no job yet, and now it blocks, guards d5 and makes room for castling."
+    },
+    "Bb5+",
+    {
+     "m": "Nd7",
+     "t": "c5 stays guarded."
+    },
+    "O-O",
+    {
+     "m": "O-O",
+     "t": "You're developed, and White's queen isn't on a good file any more."
+    }
+   ],
+   "why": "The bishop on c8 isn't the idle piece now, because of what comes next: after 7...Be6 8.Bb5+ Nc6 9.dxc5 you're in the pin again. And 7...Qe7 takes the queen away from d5, so White's bishop takes there.",
+   "arrows": [
+    "g8e7",
+    "e7d5 blue"
+   ],
+   "from": "From this chapter's analysis"
+  },
+  {
+   "id": "p3",
+   "pattern": "one-job-each",
+   "side": "black",
+   "start": {
+    "moves": "1.e4 c5 2.Nf3 g6 3.Bc4 Bg7 4.c3 e6 5.O-O Ne7 6.d4 cxd4 7.cxd4 d5 8.exd5 exd5 9.Bb5+"
+   },
+   "prompt": "A check again. Which piece do you put in the way?",
+   "answers": [
+    "Nbc6",
+    "Bd7"
+   ],
+   "line": [
+    {
+     "m": "Nbc6",
+     "t": "The c-pawns have been traded, so there's nothing on c5 to look after. The knight goes to its best square and hits d4."
+    },
+    "h3",
+    "O-O",
+    "Nc3",
+    {
+     "m": "Be6",
+     "t": "Everything is developed, and if White takes on c6, your b-pawn takes back and guards d5."
+    }
+   ],
+   "why": "The rule asks what the knight is needed for. Here the answer is: nothing. So the knight that had to stay flexible before can block now. Blocking with the bishop is just as good.",
+   "arrows": [
+    "b8c6",
+    "c6d4 blue"
+   ],
+   "from": "From this chapter's analysis"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Bernadskiy - Cahaya, 2025",
+   "url": "https://explorer.lichess.ovh/masters/pgn/IGQyHKEp",
+   "used_for": "A game with this line up to move 35"
+  },
+  {
+   "title": "N. Pedersen - A. Smith, 2026",
+   "url": "https://lichess.org/broadcast/danish-team-championship-20252026/round-6/LBRAOwIT/pExPeEQ9",
+   "used_for": "...Re8 against the bishop on g5"
+  },
+  {
+   "title": "Safarli - Iturrizaga, 2014",
+   "url": "https://explorer.lichess.ovh/masters/pgn/djXy5i8B",
+   "used_for": "The order with 5...cxd4"
+  }
+ ]
+}

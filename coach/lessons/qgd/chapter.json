@@ -1,0 +1,299 @@
+{
+  "id": "qgd",
+  "title": "Queen's Gambit with Nc3: Carlsbad, isolated pawns and open centres",
+  "group": "openings",
+  "order": 9,
+  "lines": [
+    "1.d4 d5 2.c4 e6 3.Nc3 Nf6 4.cxd5 exd5",
+    "1.d4 d5 2.c4 e6 3.Nc3 Nf6 4.Nf3 c5",
+    "1.d4 d5 2.c4 e6 3.Nc3 Nf6 4.Bg5 dxc4"
+  ],
+  "blurb": "White plays the classical Queen's Gambit with a knight on c3. You'll learn to read which pawn structure you've got, and what to do in it for the next ten moves.",
+  "maps": [
+    {
+      "title": "Carlsbad: pawns on c6 and d5 against d4 and e3",
+      "start": {
+        "moves": "1.d4 d5 2.c4 e6 3.Nc3 Nf6 4.cxd5 exd5 5.Bg5 Be7 6.e3 h6 7.Bh4 O-O 8.Bd3 c6 9.Nge2 Nbd7 10.O-O"
+      },
+      "arrows": [
+        "f6e4",
+        "b2b4 red",
+        "f2f3 red"
+      ],
+      "squares": [
+        "e4",
+        "c4"
+      ],
+      "you": [
+        "Jump to e4, or go to h5, and swap the dark-squared bishops",
+        "White plays f3: get the c8 bishop to a6 with ...b5 and ...a5, or hit d4 with ...c5",
+        "White plays b4: a knight to c4 or d6, and let the a-pawns come off",
+        "White takes on e4: take back with the d-pawn, guard it, and play on the kingside",
+        "Be careful with ...f5: it gives White the square e5 for good"
+      ],
+      "them": [
+        "b4 and b5, to leave you with a weak pawn on c6",
+        "f3 and e4, for a big centre",
+        "A knight to e5"
+      ],
+      "trades": [
+        "Dark-squared bishops: good for you, because you have less space",
+        "Your c8 bishop for the one on d3: very good for you, because then c4 and e4 are easier to use"
+      ],
+      "endgame": "If your pawn on c6 is weak, bring the king to d7 and keep a rook active. That can be held. If c6 isn't weak yet, the ending holds no fears for you."
+    },
+    {
+      "title": "Your lonely pawn on d5",
+      "start": {
+        "moves": "1.d4 d5 2.c4 e6 3.Nc3 Nf6 4.Nf3 c5 5.cxd5 cxd4 6.Qxd4 exd5 7.Bg5 Be7 8.e3 Nc6"
+      },
+      "arrows": [
+        "d5d4",
+        "c6d4 blue",
+        "g5f6 red"
+      ],
+      "squares": [
+        "d4",
+        "e4"
+      ],
+      "you": [
+        "Get ...d4 in: it swaps your weak pawn and opens lines for your bishops",
+        "Pieces to busy squares: ...Be6, a rook to c8, the queen to b6 or a5",
+        "A knight to e4: the pawn on d5 gives you that square",
+        "If White swaps on c6, your b-pawn takes back. Bring the c-pawn up next to the d-pawn then, and wait for the moment to push ...d4"
+      ],
+      "them": [
+        "A piece on d4, so that your pawn can't move",
+        "Swaps, until only the pawn is left",
+        "Taking your knight on f6, the best guard of d5"
+      ],
+      "trades": [
+        "Every swap of knights and bishops helps White a little",
+        "Queens: don't offer them unless ...d4 comes with it"
+      ],
+      "endgame": "The ending is what White wants: a piece on d4 and a pawn on d5 that can't move. One weakness can be held, but use your pieces before they're gone."
+    },
+    {
+      "title": "White's lonely pawn on d4",
+      "start": {
+        "moves": "1.d4 d5 2.c4 e6 3.Nc3 Nf6 4.Bg5 dxc4 5.e3 c5 6.Bxc4 cxd4 7.exd4 Be7 8.Nf3 O-O 9.O-O Nc6"
+      },
+      "arrows": [
+        "f6d5",
+        "d4d5 red",
+        "b7b6 blue"
+      ],
+      "squares": [
+        "d5"
+      ],
+      "you": [
+        "Hold d5: no white pawn can ever hit a piece there",
+        "...b6, ...Bb7 and ...Rc8, or ...h6 and ...Nh5 to swap bishops",
+        "When the pawn is stopped and pieces are gone, double rooks on the d-file and hit it with ...e5"
+      ],
+      "them": [
+        "d5 at the right moment, with queen, rook and bishop behind it",
+        "A knight on e5, and queen and bishop against h7"
+      ],
+      "trades": [
+        "Every swap of bishops and knights is good for you",
+        "Don't take on c3 if the b-pawn takes back: that gives the pawn a neighbour",
+        "After ...h6 and ...Nh5, take back on e7 with the knight"
+      ],
+      "endgame": "This is the ending you want. The pawn needs guarding for ever, and White's pieces have to do it."
+    }
+  ],
+  "patterns": [
+    {
+      "id": "test-the-pin",
+      "name": "Test the pin",
+      "rule": "Before you believe a pin to the queen, move the pinned piece in your head and look for your next check.",
+      "signs": [
+        "Your king's bishop can give check on the next move"
+      ],
+      "not_when": [
+        "White can block the check with a piece you can't take"
+      ]
+    },
+    {
+      "id": "gain-time",
+      "name": "Pawn moves that hit a piece",
+      "rule": "Push the pawn that attacks something: White has to spend the next move too.",
+      "signs": [
+        "A white knight stands where your pawn can hit it"
+      ],
+      "not_when": [
+        "The pawn leaves something behind that White can take"
+      ]
+    },
+    {
+      "id": "pick-your-structure",
+      "name": "Pick your structure",
+      "rule": "When you can take back in more than one way, you're choosing the pawns you'll live with for the next thirty moves. Take the way whose plan you know.",
+      "signs": [
+        "Two or three captures on the same square are all sound",
+        "Each of them leaves different pawns in the middle"
+      ],
+      "not_when": [
+        "One of the captures loses something: count first",
+        "You're behind in development: then take back the quickest way"
+      ]
+    },
+    {
+      "id": "push-d4",
+      "name": "The lonely d-pawn wants to run",
+      "rule": "A pawn without neighbours isn't only something to guard: look for the moment when ...d4 hits something or the blocker can be chased away.",
+      "signs": [
+        "A white piece stands on the diagonal behind your d-pawn, so the push opens an attack on it",
+        "White blocks d4 with the queen, not with a knight",
+        "Your rook is on d8, behind the pawn"
+      ],
+      "not_when": [
+        "White has more pieces on d4 than you",
+        "A knight sits on d4 and you can't swap it"
+      ]
+    },
+    {
+      "id": "who-gains-from-the-swap",
+      "name": "Who gains from the swap?",
+      "rule": "Before you swap, look at what's left on the board for each side. With a lonely pawn you want pieces on; against one you want them off.",
+      "signs": [
+        "You're about to give your best piece for one that does nothing",
+        "One side has a weak pawn and needs activity to make up for it"
+      ],
+      "not_when": [
+        "The swap removes the piece that blocks your pawn",
+        "You win something by force: then swap"
+      ]
+    },
+    {
+      "id": "hanging-pawns",
+      "name": "Two pawns side by side",
+      "rule": "A pair of pawns without neighbours is strong as long as it can move. Ask every move whether ...d4 works.",
+      "signs": [
+        "Your pawns stand on c5 and d5, with open lines on both sides of them",
+        "A white knight on c3 that ...d4 would hit",
+        "Your bishop stands on b7, behind the d-pawn"
+      ],
+      "not_when": [
+        "A white knight sits firmly on d4 in front of them",
+        "Most of the pieces are gone: then they're only two things to guard"
+      ]
+    },
+    {
+      "id": "hit-the-big-centre",
+      "name": "Hit the big centre before it's ready",
+      "rule": "Two white pawns in the middle are strongest when the pieces behind them have arrived, so get out of any pin and hit them with ...c5 before that.",
+      "signs": [
+        "White has pawns on d4 and e4, but the g1 knight or the f1 bishop is still at home",
+        "The pawn on d4 has only the queen to guard it"
+      ],
+      "not_when": [
+        "White has castled and every piece backs the centre: then trade pieces first",
+        "Hitting it opens lines to your own king"
+      ]
+    },
+    {
+      "id": "look-one-capture-further",
+      "name": "One capture further",
+      "rule": "When something hangs and it looks too easy, play the captures out one move further than you want to.",
+      "signs": [
+        "Queens face each other on an open file, and your king would have to take back",
+        "An enemy bishop looks at a square next to your king with a rook behind it"
+      ],
+      "not_when": [
+        "You can take the trick away first and the prize is still there next move"
+      ]
+    },
+    {
+      "id": "block-then-trade",
+      "name": "Stop it, swap, win it last",
+      "rule": "Against a lonely pawn: put a piece in front of it, swap the pieces that help it, and win it last.",
+      "signs": [
+        "White has a pawn on d4 and no pawns on the c- and e-files",
+        "A knight of yours can settle on d5",
+        "White's attack needs bishops and knights"
+      ],
+      "not_when": [
+        "The pawn can still move: first make sure of the square in front of it",
+        "A tactic wins it at once"
+      ]
+    },
+    {
+      "id": "read-white-first",
+      "name": "Read White first",
+      "rule": "In this structure no plan is best by itself. Look at White's f-pawn, b-pawn and king's knight, and take the plan that fits.",
+      "signs": [
+        "Pawns on c6 and d5 against d4 and e3",
+        "Nothing is attacked, and several plans look possible"
+      ],
+      "not_when": [
+        "Something hangs: deal with that first"
+      ]
+    },
+    {
+      "id": "the-e4-wedge",
+      "name": "The pawn on e4",
+      "rule": "A pawn of yours on e4 takes squares away from White's king. Guard it with pieces, and play on that side.",
+      "signs": [
+        "White took your knight on e4 and you took back with the d-pawn",
+        "White's knight can't go to f3 any more",
+        "A rook of yours can come to e6 or d6 and then to g6"
+      ],
+      "not_when": [
+        "White attacks the pawn more often than you can guard it",
+        "Queens and rooks are gone: then it's only a pawn far from home"
+      ]
+    },
+    {
+      "id": "spoil-e4",
+      "name": "Don't let e4 come for free",
+      "rule": "When White prepares e4 with f3, use the time for your worst piece, and when the pawn comes, take it or hit something.",
+      "signs": [
+        "White's knight is on e2 and the f-pawn on f3",
+        "Only pieces guard the pawn on e3",
+        "The bishop on h4 has no guard"
+      ],
+      "not_when": [
+        "White's bishop has gone back to f2: then the trick on e4 is gone",
+        "The pawn is already on e5"
+      ]
+    },
+    {
+      "id": "knight-to-c4",
+      "name": "The hole on c4",
+      "rule": "When White's b-pawn has gone past b3, no pawn can chase a knight from c4, and there it closes the file White needs.",
+      "signs": [
+        "A white pawn on b4 or b5",
+        "White's light-squared bishop has been swapped",
+        "Your knight is two jumps away, on d7 or b6"
+      ],
+      "not_when": [
+        "White guards c4 more often than you do",
+        "White's pawn can go to a5 and take b6 away from your knight"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Sam Copeland: Karpov Teaches Isolated Pawn Strategy",
+      "url": "https://www.chess.com/blog/SamCopeland/karpov-teaches-isolated-pawn-strategy-best-of-the-1980s-korchnoi-vs-karpov-1981",
+      "used_for": "playing against an isolated pawn"
+    },
+    {
+      "title": "Franklin Chen: what not to do if you have the isolated pawn",
+      "url": "https://franklinchen.com/blog/2014/08/28/the-chess-improver-what-not-to-do-if-you-have-the-isolated-pawn/",
+      "used_for": "swaps with an isolated pawn"
+    },
+    {
+      "title": "UMBC chess lectures, lesson 3",
+      "url": "https://userpages.cs.umbc.edu/sherman/Chess/masterprep/lectures/fall95/lesson3.html",
+      "used_for": "isolated and hanging pawns"
+    },
+    {
+      "title": "Exeter Chess Club: isolated queen's pawn",
+      "url": "https://www.exeterchessclub.org.uk/content/queens-gambit-acceptedisolated-queens-pawn",
+      "used_for": "plans for both sides"
+    }
+  ]
+}

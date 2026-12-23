@@ -1,0 +1,11 @@
+`coach/ask notes` works: what people have written about a position, found by position, by pawn structure, by chapter or by words (see "What people
+have written" in TOOLS.md).
+
+    coach/ask notes "<position>" [--like] [--limit 10] [--full] [--json]
+    coach/ask notes --chapter converting            the best of the studies filed under a chapter
+    coach/ask notes --words "bad bishop trade"      comments with all these words in them (add --chapter to narrow it)
+
+2026-12-23: 156 public Lichess studies and 201 Wikibooks pages, 6,846 real explanations. Copies of paid books and courses are left out. Thin:
+defend-the-king (none), endgames-from-your-openings, tactics-you-play, attack-the-king.
+
+coach/research/human-ideas.md has ideas, pictures and confusions with links for 17 chapters. What's left to do: coach/data/studies/ideas/TODO.txt

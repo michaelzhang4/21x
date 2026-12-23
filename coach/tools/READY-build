@@ -1,0 +1,3 @@
+`coach/ask check` and `coach/ask build` work: see "Checking and building lessons" in TOOLS.md.
+Use `ask check --quick <file>` while writing (a second or two), the full check when a lesson is done (a minute or so the first
+time; run it in the background), and `ask build <chapter>` when the chapter is done.

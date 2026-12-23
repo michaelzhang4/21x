@@ -1,0 +1,120 @@
+{
+ "id": "finding-plans",
+ "title": "Finding a plan when nothing is hanging",
+ "group": "thinking",
+ "order": 16,
+ "blurb": "It's your move, nothing is hanging, and you don't know what to do. This chapter is about that moment. You'll learn a handful of questions, one per lesson, and try each of them on quiet positions from your own openings. Say your own idea first, always. Often it's a good one, and then the only thing left is to choose.",
+ "maps": [
+  {
+   "title": "The questions, in the order you ask them",
+   "start": { "moves": "1.e4 c5 2.Nf3 g6 3.c3 Bg7 4.h3 Nf6 5.d3 O-O 6.Be2 Nc6 7.O-O e5 8.Re1 d5 9.Nbd2 Qc7 10.Qc2" },
+   "arrows": ["b2b4 red", "a7a5", "c8e6 blue"],
+   "squares": ["b4"],
+   "you": [
+    "What did the last move change? What does it want, and what did it let go of? (Here: the queen came to c2, opposite yours.)",
+    "Do any alarms ring? Checks, loose pieces, two pieces on one line, contact. If two ring together, calculate.",
+    "Pass in your head. What would White play? Stop it, let it come, or make it cost something. (Here: b4, and ...a5 stops it.)",
+    "Which of your pieces does the least? Give it a square, a line or a trade.",
+    "Where would your pieces stand if White passed five times? What has to come first?",
+    "Several good moves? Take the one that fits two plans."
+   ],
+   "them": [
+    "b4, which hurts because the queens face each other on the c-file",
+    "Taking on d5, which doesn't hurt: it gives you more room",
+    "Waiting. Then you make small moves that will be useful when the centre opens"
+   ],
+   "trades": [
+    "Trade when you have less room, or when a white piece holds his whole position together",
+    "Don't trade just to end the tension. Ask first whose pieces wake up",
+    "After any big trade, start the questions again from the top"
+   ],
+   "endgame": "When the queens come off, everything has a new price: the king goes to the middle, the rooks go to open files, and you look at where rooks can get in before you count pawns."
+  },
+  {
+   "title": "The right plan in the right order",
+   "start": { "moves": "1.e4 c5 2.Nf3 d6 3.c3 Nf6 4.Be2 g6 5.O-O Bg7 6.d3 O-O 7.Nbd2 Nc6 8.a3 a5 9.a4 e5 10.Re1 h6 11.Bf1 Be6 12.Nc4 Qc7 13.h3 d5 14.exd5 Nxd5 15.Bd2 Kh7 16.Qc2 Rfe8 17.g3 Rad8 18.Rad1" },
+   "arrows": ["d5b6", "b6c4", "c7d7 blue", "d8d3 blue"],
+   "squares": ["c4", "d3"],
+   "you": [
+    "The target is d3, on your open file",
+    "The knight on c4 keeps your queen tied to e5, so it goes first: ...Nb6",
+    "Then ...Qd7, with h3 and d3 in view, while the knight looks at a4",
+    "After each white move, listen for the alarms again: a loose pawn comes before the plan"
+   ],
+   "them": [
+    "Be3 against c5, and a knight back to c4",
+    "b3, to hold the knight on c4 with a pawn"
+   ],
+   "trades": [
+    "One pair of knights, after ...Nb6: good for you, White loses his best piece",
+    "Your bishop on e6 for a knight on c4: only if the pawn that takes back doesn't open a file for him"
+   ],
+   "endgame": "A pawn on an open file stays weak when the queens are gone. In the game this comes from, Black won d3, traded queens on that square, and went on to win the ending."
+  }
+ ],
+ "patterns": [
+  {
+   "id": "read-the-last-move",
+   "name": "Read the last move",
+   "rule": "Before the next move of your plan, ask what White's last move wants, what it let go of, and whether that changes your plan.",
+   "signs": ["A pawn has moved: the squares beside it have lost a guard for good", "A pawn is about to run past yours", "A piece offers a trade: who gains if you wait?"],
+   "not_when": ["There's a check or a capture to look at first", "The honest answer is \"nothing\": then carry on"]
+  },
+  {
+   "id": "is-it-worth-stopping",
+   "name": "Is it worth stopping?",
+   "rule": "Pass in your head and find White's best move. Stop it if it hurts and one useful move is enough. Let it come if it doesn't. If you can't stop it, make it cost something.",
+   "signs": ["The stopping move is one you'd be glad to have anyway", "White's pieces aren't there yet: it's a wish, not a threat", "The pawn that advances leaves another one without a guard"],
+   "not_when": ["You have a stronger threat of your own", "The 'stop' is a pawn move in front of your king that gives White a target"]
+  },
+  {
+   "id": "useful-wait",
+   "name": "The useful waiting move",
+   "rule": "If nothing hurts you and opening the position would help White more, keep it closed and make the small move that will be most useful later.",
+   "signs": ["Two pawns face each other, and whoever takes wakes up the other side", "White is shuffling", "You can say in one sentence what your small move does"],
+   "not_when": ["White has a real break coming", "The piece you'd move is guarding something", "The tension is gone: look for open files"]
+  },
+  {
+   "id": "piece-without-a-job",
+   "name": "The piece without a job",
+   "rule": "Find the piece that does the least and give it another square, another line, or a trade. First take it off the board in your mind: if White can suddenly do something, it was working.",
+   "signs": ["A bishop stands behind its own pawns", "You can't say what a piece attacks or guards", "One white piece holds his position together"],
+   "not_when": ["The quiet piece holds back a pawn push", "White has a real threat", "The new square blocks another piece of yours"]
+  },
+  {
+   "id": "choose-between-plans",
+   "name": "Choose between good plans",
+   "rule": "When several moves are good, ask what each one costs, prefer the move that fits more than one plan, and pick the plan where White has the harder job.",
+   "signs": ["You can give a good reason for three different moves", "Two of your plans need the same small move", "One plan can be undone and the other can't"],
+   "not_when": ["White's last move threatens something or spoils a plan", "There's a check, a capture or a fork to look at"]
+  },
+  {
+   "id": "plan-or-calculate",
+   "name": "Plan or calculate?",
+   "rule": "Listen for four alarms: checks, loose pieces, two pieces on one line, contact. If two ring together, calculate. If they're silent, plan.",
+   "signs": ["A piece has one guard and there's a check nearby", "You're about to take back or retreat without looking further", "A big-looking threat needs two more moves"],
+   "not_when": ["You've checked and nothing works: stop searching", "You're in the middle of a forced line: finish it first"]
+  },
+  {
+   "id": "after-the-queens",
+   "name": "When the queens come off",
+   "rule": "Start again: the king goes to the middle, the rooks go to open files, and you look at where rooks can get in before you count pawns.",
+   "signs": ["Your king is in the centre and nothing can attack him", "A file is open and nobody is on it", "An advanced pawn has lost the queen behind it"],
+   "not_when": ["A white knight has a check or a hole next to your king", "The pawn is really free: take it"]
+  },
+  {
+   "id": "from-the-picture",
+   "name": "Start from the picture",
+   "rule": "Imagine your pieces on their best squares, ask what's in the way, and deal with that first. Check that the picture belongs to this board.",
+   "signs": ["You have time and no idea where to begin", "One white piece stands in the way of everything", "The move you want fails to one tactic: right plan, wrong order"],
+   "not_when": ["Something is loose right now", "The picture comes from a position with one knight more or less"]
+  }
+ ],
+ "sources": [
+  { "title": "Three questions that will help you play better (Chess Chatter)", "url": "https://chesschatter.substack.com/p/these-3-questions-will-help-you-play", "used_for": "The three questions that go back to Jacob Aagaard" },
+  { "title": "Finding the plan (Chess.com forum)", "url": "https://www.chess.com/forum/view/general/finding-the-plan", "used_for": "What players find hard about it" },
+  { "title": "How do you find a good move in calm positions? (Chess.com forum)", "url": "https://www.chess.com/forum/view/game-analysis/how-do-you-find-a-good-move-in-calm-positions-where-there-are-no-obvious-moves-to-play", "used_for": "The player's question, asked by others, and what helped them" },
+  { "title": "The Art of Doing Nothing, Part Four (Bryan Smith, Chess.com)", "url": "https://www.chess.com/article/view/the-art-of-doing-nothing-part-four", "used_for": "When to wait" },
+  { "title": "Understanding before moving 65: Prophylaxis (ChessBase)", "url": "https://en.chessbase.com/post/understanding-before-moving-65-prophylaxis", "used_for": "Asking what the other side wants" }
+ ]
+}

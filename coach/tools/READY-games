@@ -1,0 +1,6 @@
+The database commands work: ask games, similar, model, positions, puzzles (see "Databases" in TOOLS.md).
+
+Full version since 2026-12-22: 1.82 million games (820,000 club, both players 1800-2500; 737,000 strong online; 263,000 masters),
+endgames for practice, engine evaluations for 348,000 of the games, and 4.7 million puzzles.
+New: `ask similar "<position>"` without --plan lists what people do there, by band. Start with it.
+Numbers may differ a little from what the first version gave; nothing you write should depend on them.

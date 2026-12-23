@@ -1,0 +1,669 @@
+{
+  "id": "queen-d4-05-one-question-first",
+  "title": "One question before you develop",
+  "kind": "plan",
+  "level": 1,
+  "side": "black",
+  "patterns": [
+    "before-e5-comes"
+  ],
+  "goal": "See White's e4-e5 coming before it's on the board, and choose your developing moves so that it doesn't hurt.",
+  "start": {
+    "moves": "1.e4 c5 2.Nf3 g6 3.d4 cxd4 4.Qxd4 Nf6 5.Nc3 Nc6"
+  },
+  "steps": [
+    {
+      "type": "read",
+      "title": "A small difference",
+      "text": "White doesn't have to push the e-pawn on move 5. Good players often bring out the knight first, with 5.Nc3. You hit the queen in the same way, with 5...Nc6, and at first sight you've got the same game as before.\n\nYou haven't quite. When the pawn came to e5 in the other lines, your f6 knight went to d5, or to e4. A white knight on c3 covers both. Nothing has happened yet, but keep it in mind while you choose your next moves.",
+      "arrows": [
+        "c3d5 red",
+        "c3e4 blue"
+      ],
+      "squares": [
+        "d5"
+      ]
+    },
+    {
+      "type": "ask",
+      "at": "Qa4",
+      "prompt": "The queen goes to a4. Nothing of yours is attacked. What do you play?",
+      "hints": [
+        "What would White like to do next? Imagine that you've already made your move and it's White's turn.",
+        "Go through the squares your f6 knight could go to. Who covers d5, e4, g4 and h5?"
+      ],
+      "opponent": {
+        "text": "White wants to push the e-pawn now. That push was never a problem when your knight could go to the middle. This time the knight on c3 covers d5 and e4. The queen on a4 looks along the fourth rank, so once the e-pawn has gone forward, she covers g4 as well. And on h5 the g-pawn chases you.\n\nSo the threat is a pawn move that leaves your knight without a single good square.",
+        "arrows": [
+          "e4e5 red",
+          "c3d5 red"
+        ],
+        "squares": [
+          "e5 red"
+        ],
+        "line": [
+          {
+            "m": "a6",
+            "t": "An ordinary developing move, as if nothing was going on."
+          },
+          {
+            "m": "e5",
+            "t": "Now where?",
+            "arrows": [
+              "e5f6 red",
+              "c3d5 red",
+              "a4g4 red"
+            ]
+          },
+          {
+            "m": "Ng8",
+            "t": "Home, because everything else is covered or chased."
+          },
+          {
+            "m": "Bf4",
+            "t": "White has a strong pawn on e5 and three pieces out. You have one."
+          }
+        ]
+      },
+      "plans": [
+        {
+          "name": "Take the sting out of e5 first",
+          "tag": "main",
+          "style": "solid",
+          "line": [
+            {
+              "m": "d6",
+              "t": "If the pawn comes to e5 now, you take it, and your knight can stay where it is.",
+              "arrows": [
+                "d6e5"
+              ],
+              "squares": [
+                "e5"
+              ]
+            },
+            {
+              "m": "Bb5",
+              "t": "Club players often don't push at all any more. White pins the knight instead."
+            },
+            {
+              "m": "Bd7",
+              "t": "You break the pin and bring out a piece. Look at the bishop's line, too: behind your own knight stands White's queen.",
+              "arrows": [
+                "d7a4"
+              ]
+            },
+            "O-O",
+            {
+              "m": "Bg7",
+              "t": "Now the bishop can go where it wanted to go all along."
+            },
+            "Re1",
+            {
+              "m": "O-O",
+              "t": "You have a healthy position, and White's queen will have to move again when your c6 knight does.",
+              "arrows": [
+                "c6e5 blue",
+                "d7a4"
+              ]
+            }
+          ],
+          "idea": "You wanted to put the bishop on g7 and castle, and you still will. It just can't be the next move. The d-pawn guards e5 for you, so the push isn't a threat any more: if White plays it, the pawns come off and your knight never has to run. This is the move your opening trainer teaches, and one small move is all it costs.",
+          "arrows": [
+            "d7d6",
+            "d6e5 blue"
+          ],
+          "squares": [
+            "e5"
+          ],
+          "goal": "Your pawn stands on d6, the knight is happy on f6, and your bishop and king go to their usual places.",
+          "fails_when": "you think everything is solved. White can still push and win a pawn on c6 after the swaps. That's a pawn you're happy to give, and the next lesson shows why."
+        }
+      ],
+      "mistakes": [
+        {
+          "move": "Bg7",
+          "tempting": "It's what you always play here, and castling comes next.",
+          "why": "In most Sicilians this is the right move, and you could play it without thinking. That's why most club players do it here. But after the push only one square is any good for your knight, and it's the one it came from. A third of club players try 7...Ng4 there, and the queen takes it along the rank. The bishop would have been just as good one move later. (5...Bg7 a move earlier has the same problem.)",
+          "line": [
+            "Bg7",
+            {
+              "m": "e5",
+              "arrows": [
+                "e5f6 red",
+                "c3d5 red",
+                "a4g4 red"
+              ]
+            },
+            {
+              "m": "Ng8",
+              "t": "The only move that doesn't lose a piece."
+            },
+            {
+              "m": "Bf4",
+              "t": "The wedge has a guard, and White is ready to castle long."
+            },
+            {
+              "m": "f6",
+              "t": "You have to break it from the side."
+            },
+            "exf6",
+            {
+              "m": "Nxf6",
+              "t": "The knight comes back."
+            },
+            "O-O-O",
+            "O-O",
+            {
+              "m": "Bc4+",
+              "t": "You're alive, but White has everything out and your king has lost its best pawn.",
+              "arrows": [
+                "c4g8 red"
+              ]
+            }
+          ],
+          "arrows": [
+            "f8g7",
+            "e4e5 red",
+            "e5f6 red"
+          ],
+          "squares": [
+            "d5 red",
+            "g4 red"
+          ]
+        }
+      ],
+      "also_fine": [
+        {
+          "move": "Qc7",
+          "why": "It also looks at e5. Your queen is a target there for a knight on d5 or b5, though, so the pawn does the job better."
+        }
+      ],
+      "ideas": [
+        {
+          "text": "White threatens to push the pawn to e5",
+          "match": [
+            "e5",
+            "push",
+            "e-pawn",
+            "threat",
+            "white wants"
+          ]
+        },
+        {
+          "text": "The knight on f6 would have no good square",
+          "match": [
+            "no square",
+            "nowhere",
+            "no good square",
+            "d5",
+            "g4",
+            "where does the knight"
+          ]
+        },
+        {
+          "text": "...d6 stops it, because I can take on e5",
+          "match": [
+            "d6",
+            "stop",
+            "prevent",
+            "take on e5",
+            "control"
+          ]
+        },
+        {
+          "text": "The bishop goes to g7 later",
+          "match": [
+            "g7",
+            "bg7",
+            "bishop",
+            "later",
+            "first"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "read",
+      "start": {
+        "moves": "1.e4 c5 2.Nf3 g6 3.d4 cxd4 4.Qxd4 Nf6 5.Nc3 Nc6 6.Qd1"
+      },
+      "title": "The same question, another answer",
+      "text": "Half the club players don't put the queen on a4 at all. She goes home to d1. Ask the same question again before you touch the f8 bishop: if the pawn comes to e5, where does your knight go?\n\nThe knight on c3 covers d5 and e4, as before. But what about g4? She could only guard it from d1 along the diagonal, and White's own knight on f3 is in the way. So the knight has a square, it goes there with an attack on the e5 pawn, and this time 6...Bg7 is a perfectly good move. Step through it.\n\nIf White just develops, which is what mostly happens, you have a normal Dragon and a small present: White has spent two moves on the queen. Castle, play ...d6, and use the queenside with ...a6 and ...b5.",
+      "arrows": [
+        "c3d5 red",
+        "f8g7"
+      ],
+      "squares": [
+        "g4"
+      ],
+      "line": [
+        "Bg7",
+        {
+          "m": "e5",
+          "t": "White pushes anyway."
+        },
+        {
+          "m": "Ng4",
+          "t": "Now three of your pieces look at that pawn.",
+          "arrows": [
+            "g4e5",
+            "c6e5",
+            "g7e5"
+          ],
+          "squares": [
+            "e5"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ask",
+      "start": {
+        "moves": "1.e4 c5 2.Nf3 g6 3.d4 cxd4 4.Qxd4 Nf6 5.Nc3 Nc6 6.Qa4 d6 7.Bg5 Bg7 8.O-O-O"
+      },
+      "prompt": "Back to the queen on a4. White has developed the bishop to g5 and castled long. What do you play?",
+      "alone": "White has castled long and the queen stands on a4. What do you play?",
+      "hints": [
+        "You've played ...d6, so e4-e5 is no threat any more. Is that still true? Look down the d-file.",
+        "Which developing move would make the push cost White something?"
+      ],
+      "opponent": {
+        "text": "White's king has gone to c1, and the rook has landed on d1, opposite your queen. That brings the old threat back. If the pawn comes to e5 and your d-pawn takes it, the rook takes your queen.\n\nSo your d6 pawn can't do the job you gave it. The bishop on g5 helps, because it can take the knight on f6 when White likes.",
+        "arrows": [
+          "e4e5 red",
+          "d1d8 red"
+        ],
+        "squares": [
+          "e5 red"
+        ],
+        "line": [
+          {
+            "m": "a6",
+            "t": "A normal move that doesn't look at the d-file."
+          },
+          {
+            "m": "e5",
+            "arrows": [
+              "e5f6 red",
+              "e5d6 red"
+            ]
+          },
+          {
+            "m": "Ng4",
+            "t": "The pawn on d6 can't take, because the rook would take your queen.",
+            "arrows": [
+              "d1d8 red"
+            ]
+          },
+          {
+            "m": "exd6",
+            "t": "So White takes. You're a pawn down, and your king is still in the middle with the lines open.",
+            "arrows": [
+              "d6e7 red"
+            ]
+          }
+        ]
+      },
+      "plans": [
+        {
+          "name": "Put something behind the knight",
+          "tag": "main",
+          "style": "active",
+          "line": [
+            {
+              "m": "Bd7",
+              "t": "Your bishop looks at White's queen through your own knight.",
+              "arrows": [
+                "d7a4"
+              ]
+            },
+            {
+              "m": "Bb5",
+              "t": "White usually pins."
+            },
+            {
+              "m": "a6",
+              "t": "And you ask at once.",
+              "arrows": [
+                "a6b5"
+              ]
+            },
+            "Bxc6",
+            {
+              "m": "Bxc6",
+              "t": "The queen is hit, and you have two bishops against a bishop and a knight.",
+              "arrows": [
+                "c6a4"
+              ]
+            },
+            "Qa3",
+            {
+              "m": "Qc7",
+              "t": "Your queen leaves the d-file, so ...d6 is a real guard again."
+            },
+            "Rhe1",
+            {
+              "m": "O-O",
+              "t": "You castle when it's safe. White's queen stands on the edge and your bishops look at both sides of the board."
+            }
+          ],
+          "idea": "The push only works because your d-pawn can't take. So let another piece take it. With the bishop on d7, 9.e5 is answered by 9...Nxe5, and the moment that knight moves your bishop is attacking the queen. White has no time to profit from the d-file. You've developed a piece and answered the threat with the same move.",
+          "arrows": [
+            "c8d7",
+            "d7a4",
+            "c6e5 blue"
+          ],
+          "squares": [
+            "e5"
+          ],
+          "goal": "The push has been stopped a second time, your pieces are out, and you castle a move later than you wanted to.",
+          "fails_when": "White swaps on f6 at a moment when you have to take back with the e-pawn. While your bishop is on g7 you can take with the bishop, so bring it there early, as you've done."
+        }
+      ],
+      "mistakes": [
+        {
+          "move": "O-O",
+          "tempting": "The king gets out of the middle, and that's usually the most important thing.",
+          "why": "About half the players at your level castle, and it isn't a blunder. But the push comes with gain of time. Your d-pawn is pinned to your queen, so you can't just take, and the knight has to go back to e8, where it's in the way of your rook. White has all the fun for the next ten moves.",
+          "line": [
+            "O-O",
+            {
+              "m": "e5",
+              "arrows": [
+                "e5f6 red",
+                "d1d8 red"
+              ]
+            },
+            {
+              "m": "Ne8",
+              "t": "The best square there is. Taking the pawn with the d-pawn would lose your queen."
+            },
+            {
+              "m": "Bb5",
+              "t": "Every white piece is out."
+            },
+            "Nxe5",
+            "Nxe5",
+            "Bxe5",
+            {
+              "m": "Nd5",
+              "t": "You have your pawn, but look at e7. White attacks it twice.",
+              "arrows": [
+                "d5e7 red",
+                "g5e7 red"
+              ],
+              "squares": [
+                "e7 red"
+              ]
+            }
+          ],
+          "arrows": [
+            "e8g8",
+            "e4e5 red",
+            "d1d8 red"
+          ]
+        },
+        {
+          "move": "Qa5",
+          "tempting": "Queens off, and the attack is over before it starts.",
+          "why": "White is delighted to swap. Your knight ends up on the edge, and the push comes anyway, because it doesn't need the queen. White gives a check on b5, brings the other rook to e1, and your king can't get out of the middle. Swapping queens helps the side under attack only if things calm down afterwards. Here they don't.",
+          "line": [
+            "Qa5",
+            "Qxa5",
+            "Nxa5",
+            {
+              "m": "e5",
+              "t": "The push again, and it doesn't need the queen at all."
+            },
+            "Ng4",
+            "Bb5+",
+            "Bd7",
+            {
+              "m": "Rhe1",
+              "t": "Every white piece is working.",
+              "arrows": [
+                "e5d6 red"
+              ]
+            },
+            "Nxf2",
+            "Rd2",
+            "Ng4",
+            {
+              "m": "h3",
+              "t": "The knight is chased again, your king is still in the middle, and every white piece is in play.",
+              "arrows": [
+                "h3g4 red"
+              ]
+            }
+          ],
+          "arrows": [
+            "d8a5",
+            "a4a5 red",
+            "e4e5 red"
+          ]
+        }
+      ],
+      "also_fine": [
+        {
+          "move": "Ng4",
+          "why": "The knight leaves before it's chased and looks at f2. It works, but White's knight comes to d5 and you have to know what you're doing."
+        },
+        {
+          "move": "Nd7",
+          "why": "It leaves f6 before the push and opens your g7 bishop's diagonal. A little passive, because it blocks your c8 bishop."
+        }
+      ],
+      "ideas": [
+        {
+          "text": "With the rook on d1 my d-pawn can't take on e5",
+          "match": [
+            "pinned",
+            "pin",
+            "d-file",
+            "d1",
+            "rook",
+            "queen on d8",
+            "can't take"
+          ]
+        },
+        {
+          "text": "Put the bishop on d7, so that ...Nxe5 uncovers an attack on the queen",
+          "match": [
+            "d7",
+            "bd7",
+            "discovered",
+            "uncover",
+            "attack on the queen",
+            "a4"
+          ]
+        },
+        {
+          "text": "e4-e5 is still what White wants",
+          "match": [
+            "e5",
+            "push",
+            "threat",
+            "white wants"
+          ]
+        }
+      ]
+    }
+  ],
+  "takeaway": {
+    "rule": "Before you develop, ask: if the pawn comes to e5 now, where does my knight go? If the answer is nowhere, deal with that first.",
+    "signs": [
+      "Your knight is on f6, White's pawn is on e4 and nothing of yours looks at e5",
+      "A white knight on c3 covers d5 and e4, and the queen sees g4",
+      "A white rook stands opposite your queen, so your d-pawn can't take"
+    ],
+    "not_when": [
+      "Your knight would have a square with a threat, like g4 against a queen on e3: then develop as you like",
+      "You have more important business, such as a piece that hangs"
+    ]
+  },
+  "practice": [
+    {
+      "id": "p1",
+      "pattern": "before-e5-comes",
+      "side": "black",
+      "start": {
+        "fen": "rnbqkb1r/pppppp1p/5np1/8/3PP3/2N5/PPP2PPP/R1BQKBNR b KQkq - 0 3"
+      },
+      "prompt": "White has a pawn on d4, a pawn on e4 and the knight on c3. Black to play.",
+      "answers": [
+        "d6",
+        "c6",
+        "c5",
+        "d5"
+      ],
+      "line": [
+        {
+          "m": "d6",
+          "t": "The push doesn't hurt you any more.",
+          "arrows": [
+            "d6e5"
+          ],
+          "squares": [
+            "e5"
+          ]
+        },
+        "Nf3",
+        {
+          "m": "Bg7",
+          "t": "Now this is fine."
+        },
+        "h3",
+        "O-O"
+      ],
+      "why": "Another opening, the same question. After ...Bg7 at once, which a lot of people play, White pushes to e5 and your knight goes home: the c3 knight covers d5 and e4, the queen covers g4, and h5 isn't a home. So first deal with the push. ...d6 stops it, and ...d5 is all right too, because it gives the knight the square e4.",
+      "arrows": [
+        "d7d6",
+        "e4e5 red",
+        "c3d5 red"
+      ],
+      "squares": [
+        "e5"
+      ],
+      "from": "BrokyLoveKFC - doughnut42, Lichess 2025 (went ...Bg7, e5 Ng8)",
+      "url": "https://lichess.org/game/umW91EpW"
+    },
+    {
+      "id": "p2",
+      "pattern": "before-e5-comes",
+      "side": "black",
+      "start": {
+        "moves": "1.e4 c5 2.Nf3 g6 3.d4 cxd4 4.Qxd4 Nf6 5.Nc3 Nc6 6.Qe3",
+        "checked": "Deliberately close to the lesson: the queen stands on e3 instead of a4, and now the natural move is right."
+      },
+      "prompt": "The queen has gone to e3 this time. Black to play. What's your move, and what do you say if White pushes the e-pawn next?",
+      "answers": [
+        "Bg7",
+        "d6",
+        "d5",
+        "Ng4"
+      ],
+      "line": [
+        {
+          "m": "Bg7",
+          "t": "Yes, this time you can."
+        },
+        {
+          "m": "e5",
+          "t": "The push you were asked about. This time it's a mistake."
+        },
+        {
+          "m": "Ng4",
+          "t": "Here's the square. The knight hits the queen and the e5 pawn at once.",
+          "arrows": [
+            "g4e3",
+            "g4e5"
+          ]
+        },
+        "Qe4",
+        {
+          "m": "Ngxe5",
+          "t": "The pawn has run into three attackers."
+        }
+      ],
+      "why": "From e3 she doesn't see g4. So if White pushes, your knight jumps there with an attack on her. The rule isn't 'always ...d6 first'. The rule is to ask where the knight goes, and to play the move you wanted if there's an answer.",
+      "arrows": [
+        "f8g7",
+        "f6g4 blue",
+        "g4e3 blue"
+      ],
+      "squares": [
+        "g4"
+      ],
+      "from": "shahruh94 - Ignathor, Lichess 2025",
+      "url": "https://lichess.org/game/NXBBD5bG"
+    },
+    {
+      "id": "p3",
+      "pattern": "before-e5-comes",
+      "side": "black",
+      "start": {
+        "fen": "r1bqk2r/p2pppbp/2p2np1/4P3/8/2N1B3/PPP2PPP/R2QKB1R b KQkq - 0 8"
+      },
+      "prompt": "White has traded on c6 and pushed the e-pawn. Where does your knight go?",
+      "answers": [
+        "Ng8"
+      ],
+      "line": [
+        {
+          "m": "Ng8",
+          "t": "Back home, without losing anything.",
+          "arrows": [
+            "c3d5 red",
+            "d1g4 red"
+          ]
+        },
+        {
+          "m": "f4",
+          "t": "White has to hold the pawn."
+        },
+        {
+          "m": "Nh6",
+          "t": "The knight comes out again on the other side, towards f5.",
+          "arrows": [
+            "h6f5"
+          ]
+        },
+        "Qf3",
+        "O-O",
+        "O-O-O",
+        {
+          "m": "d5",
+          "t": "And here's your break. White's centre is stretched."
+        }
+      ],
+      "why": "Go through the squares. The c3 knight covers d5 and e4, the queen covers g4, and h5 runs into the g-pawn. ...Nd5 is a known pawn offer (9.Nxd5 cxd5 10.Qxd5), but it doesn't quite pay. A knight that goes back for one move and comes out via h6 has lost less than you'd think, because the pawn on e5 needs looking after.",
+      "arrows": [
+        "f6g8",
+        "c3d5 red",
+        "d1g4 red"
+      ],
+      "squares": [
+        "g8"
+      ],
+      "from": "Carlsen - Nakamura, Clutch Chess 2025, among many others",
+      "url": "https://lichess.org/broadcast/2025-clutch-chess-champions-showdown/round-6--game-2/k5jPqc0j/lHc50jiU"
+    }
+  ],
+  "sources": [
+    {
+      "title": "ChessPub forum, 2.Nc3 g6 3.d4",
+      "url": "http://www.chesspub.com/cgi-bin/chess/YaBB.pl?num=1204547904",
+      "used_for": "Why the knight on c3 changes the answer to e5"
+    },
+    {
+      "title": "IllCom's Lichess study",
+      "url": "https://lichess.org/study/JYNtexbe/5lVJ65aP",
+      "used_for": "...d6 against the queen on a4"
+    },
+    {
+      "title": "Chess.com forum, Hyper-Accelerated Dragon against early 4.Qxd4",
+      "url": "https://www.chess.com/forum/view/chess-openings/hyper-accelerated-dragon-against-early-4qxd4",
+      "used_for": "5.Nc3 as White's best try"
+    }
+  ]
+}

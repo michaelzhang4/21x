@@ -1,0 +1,262 @@
+{
+ "id": "maroczy",
+ "title": "The Maroczy Bind",
+ "group": "openings",
+ "order": 3,
+ "lines": [
+  "1.e4 c5 2.Nf3 g6 3.d4 cxd4 4.Nxd4 Bg7 5.c4",
+  "1.e4 c5 2.Nf3 g6 3.c4 Bg7 4.d4 cxd4 5.Nxd4",
+  "1.Nf3 c5 2.c4 g6 3.d4 cxd4 4.Nxd4 Nc6 5.e4"
+ ],
+ "blurb": "White puts pawns on c4 and e4 and takes your space. Learn which pieces to trade, where the others belong, when ...b5 works, and what to do when White tries something of their own.",
+ "maps": [
+  {
+   "title": "The main road: what both sides want",
+   "start": {
+    "moves": "1.e4 c5 2.Nf3 g6 3.d4 cxd4 4.Nxd4 Bg7 5.c4 Nc6 6.Be3 d6 7.Nc3 Nxd4 8.Bxd4 Bxd4 9.Qxd4 Nf6 10.Be2 Be6 11.O-O Qa5"
+   },
+   "arrows": [
+    "e6c4",
+    "a7a6 blue",
+    "b7b5",
+    "f2f4 red",
+    "e4e5 red"
+   ],
+   "squares": [
+    "b5",
+    "c5"
+   ],
+   "you": [
+    "Queen to a5 first: she guards a7 and c7 and leaves the d-file",
+    "Castle, a rook to c8 (the f-rook if you can choose), ...a6, then ...b5",
+    "After White's b3 the bishop may go to c6 by way of d7 and look at e4",
+    "When White plays a4: queen or knight to the holes on b4 and c5",
+    "When White plays f4: hit c4, then offer the queens with ...Qc5 once a rook can take back"
+   ],
+   "them": [
+    "f4-f5 against your bishop and your king",
+    "Nd5, to break up your set-up or open the e-file against e7",
+    "e5, at a moment when your pieces don't cover it",
+    "a4, to stop ...b5",
+    "Castling long, with e5 as a threat along the d-file"
+   ],
+   "trades": [
+    "The first pair of knights and the dark-squared bishops: yes, they gave you room",
+    "Your light-squared bishop for a knight on d5: yes, keep your own knight",
+    "Queens: good when you get a file or a square for it, not as a way to feel safe",
+    "Your last knight for White's bishop: no"
+   ],
+   "endgame": "Good: your knight against the bishop that lives behind its own pawns. Bad: only queens and rooks left, because then White's extra room and the push e5 decide."
+  },
+  {
+   "title": "What you're playing for: the knight and the bad bishop",
+   "start": {
+    "fen": "5r2/1pr2pkp/3p2p1/p1nP4/2P5/1P2KP2/P2RB1PP/2R5 b - - 4 26"
+   },
+   "arrows": [
+    "c5d7 blue",
+    "e2f3 red"
+   ],
+   "squares": [
+    "c5",
+    "e5"
+   ],
+   "you": [
+    "The knight stands on c5, and nothing White has can chase it away: the bishop is on the wrong colour, and b4 costs White a pawn",
+    "The rooks take the e-file",
+    "The king walks to the dark squares, f6 and e5",
+    "Black is a pawn down here and won all the same"
+   ],
+   "them": [
+    "Hold on, trade rooks, and hope to push the extra pawn",
+    "a3 and b4 to move the knight"
+   ],
+   "trades": [
+    "Rooks may come off as long as the knight stays",
+    "Never swap the knight for that bishop"
+   ],
+   "endgame": "This is the good one. White's pawns on c4 and d5 stand on the colour of White's own bishop, so the king and the bishop have to guard them for ever."
+  },
+  {
+   "checked": "These lines name moves from later positions; each was checked with the tools.",
+   "title": "When White takes another road",
+   "start": {
+    "moves": "1.e4 c5 2.Nf3 g6 3.d4 cxd4 4.Nxd4 Bg7 5.c4 Nc6"
+   },
+   "arrows": [
+    "d4c2 red",
+    "d4c6 red",
+    "c1e3 red"
+   ],
+   "squares": [
+    "d4"
+   ],
+   "you": [
+    "Against 6.Be3 always 6...d6, in every move order. (Your trainer plays 6...Qb6 when White starts with 3.c4 or 1.Nf3. Both are sound.)",
+    "6.Be3 d6 7.Be2: trade on d4 twice and play ...Nf6. After Nc3 you're back on the main road",
+    "6.Nc2: play 6...d6. If 7.Nc3, take it: 7...Bxc3+ wrecks the c-pawns. Otherwise ...Nf6, castle, ...Nd7 and ...Nc5",
+    "6.Nxc6: 6...dxc6 is fine, and the king on d8 is in no danger after the queens come off",
+    "6.Nc3 loses a knight: take on d4",
+    "12.Nd5 Bxd5 13.cxd5: castle, then a rook to c8. The c-file is yours, and the e-pawn stays at home",
+    "12.a3: 12...Qe5 stops f4 and e5. Not 12...a6, because b4 comes at once"
+   ],
+   "them": [
+    "Keep all the pieces on with 6.Nc2",
+    "Take the queens off with 6.Nxc6",
+    "Wait with the knight on b1, to see what you do"
+   ],
+   "trades": [
+    "If White steps back to avoid a trade, look at what the piece has stopped guarding",
+    "With queens off, count which bishop has squares: yours does, White's doesn't"
+   ],
+   "endgame": "The side roads are quieter than the main one. White gives up some of the pressure, and you can take your time."
+  }
+ ],
+ "patterns": [
+  {
+   "id": "trade-when-cramped",
+   "name": "Trade pieces when you have less room",
+   "rule": "With less room, swap pieces, but decide first which one you want to keep.",
+   "signs": [
+    "White's pawns stand on c4 and e4 and all the pieces are still on",
+    "White's knight on d4 faces yours on c6"
+   ],
+   "not_when": [
+    "The trade would open a file for White or gain White a move",
+    "Only queens and rooks would be left"
+   ]
+  },
+  {
+   "id": "keep-the-knight",
+   "name": "Give the bishop, keep the knight",
+   "rule": "Your knight can use the dark squares and White's bishop can't, so take on d5 with the bishop.",
+   "signs": [
+    "A white knight lands on d5",
+    "White's light-squared bishop stands behind its own pawns"
+   ],
+   "not_when": [
+    "You have no light-squared bishop left to give: guard e7 and leave the knight alone"
+   ]
+  },
+  {
+   "id": "queen-first",
+   "name": "Queen to a5 before the rook moves",
+   "rule": "The queen on a5 guards a7 and c7 and leaves the d-file, so the other pieces are free to move.",
+   "signs": [
+    "White's queen stands on d4",
+    "Your a8 rook wants to go to c8"
+   ],
+   "not_when": [
+    "She has to leave a5 to take something: ask what she was guarding"
+   ]
+  },
+  {
+   "id": "prepared-b5",
+   "name": "Prepare ...b5, then push it",
+   "rule": "Queen on a5, rook on c8, pawn on a6: then ...b5 breaks the bind, because every capture on b5 leaves something hanging.",
+   "signs": [
+    "White's a-pawn is still on a2",
+    "The knight on c3 is guarding a2 and is attacked along the c-file"
+   ],
+   "not_when": [
+    "White has played a4",
+    "White can answer with g5 or Nd5 and hit something first"
+   ]
+  },
+  {
+   "id": "c5-before-the-knight",
+   "name": "Make c5 safe before the knight sets off",
+   "rule": "Before ...Nd7-c5, stop b4 with ...a5, and check that your light-squared bishop doesn't need d7.",
+   "signs": [
+    "Your knight wants to go to c5",
+    "Your bishop stands on e6 or c6"
+   ],
+   "not_when": [
+    "White's b-pawn can't move, or you can take on b4"
+   ]
+  },
+  {
+   "id": "wreck-the-c-pawns",
+   "name": "Give the Dragon bishop for the c-pawns",
+   "rule": "When only the b-pawn can take back on c3, ...Bxc3+ leaves White with two pawns that no pawn can guard.",
+   "signs": [
+    "A white knight on c3 with no piece behind it",
+    "White already has a pawn on c4"
+   ],
+   "not_when": [
+    "A piece can take back on c3",
+    "White gets c5 in and swaps the front pawn off"
+   ]
+  },
+  {
+   "id": "guard-e7-after-exd5",
+   "name": "After exd5, look after e7",
+   "rule": "White's recapture with the e-pawn opens the e-file: guard e7, chase the queen from d4, and only then push the e-pawn.",
+   "signs": [
+    "A white pawn on d5 and an empty e-file",
+    "White's queen on d4 and your knight on f6"
+   ],
+   "not_when": [
+    "White has taken back with the c-pawn: then e7 isn't weak and should stay at home"
+   ]
+  },
+  {
+   "id": "leave-the-loaded-file",
+   "name": "Leave the loaded file, then castle",
+   "rule": "When White's queen and rook face your queen on the d-file, move her first and castle second.",
+   "signs": [
+    "White has castled long or played Rd1",
+    "Your bishop is still on c8, so your rooks don't see each other"
+   ],
+   "not_when": [
+    "Your bishop has left c8: d8 has two guards and you can castle at once"
+   ]
+  },
+  {
+   "id": "prepared-queen-offer",
+   "name": "Offer the queens when a rook can take back",
+   "rule": "Once a rook stands on c8, ...Qc5 forces White's queen to trade or step back, and your pawns stay together.",
+   "signs": [
+    "White's f-pawn has left f2, so the queen on d4 is pinned to her king",
+    "One of your rooks stands on c8"
+   ],
+   "not_when": [
+    "Only the d-pawn could take back and White is ready for e5"
+   ]
+  },
+  {
+   "id": "hole-needs-a-tenant",
+   "name": "A hole needs a tenant",
+   "rule": "A square like d5 is weak only if a white piece can live there; White's bishop can't, a knight can.",
+   "signs": [
+    "White's last knight has been traded",
+    "The bishop that's left can't reach the square"
+   ],
+   "not_when": [
+    "White still has a knight on c3"
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "title": "Mikhalchishin and Mohr, Understanding Maroczy Structures (publisher's sample)",
+   "url": "https://www.newinchess.com/media/wysiwyg/product_pdf/7965.pdf",
+   "used_for": "Good and bad endgames, and which squares the bind leaves open"
+  },
+  {
+   "title": "Nielsen and Hansen, The Sicilian Accelerated Dragon (publisher's sample)",
+   "url": "https://www.newinchess.com/media/wysiwyg/product_pdf/7961.pdf",
+   "used_for": "Plans for Black, the queen offers, and the older model games"
+  },
+  {
+   "title": "Kratos_Spartan - cutemouse83, Lichess rated blitz, 2025",
+   "url": "https://lichess.org/CEweGKoT",
+   "used_for": "The second board: knight against bishop"
+  },
+  {
+   "title": "Need help beating the Maroczy Bind (Chess.com forum)",
+   "url": "https://www.chess.com/forum/view/chess-openings/need-help-beating-the-maroczy-bind",
+   "used_for": "What players find hard about it, and the set-up they recommend"
+  }
+ ]
+}

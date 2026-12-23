@@ -1,0 +1,122 @@
+{
+"id": "pawn-breaks",
+"title": "Pawn breaks: now, next, or not?",
+"group": "structures",
+"order": 12,
+"blurb": "Almost every plan you have ends in a pawn break. Here you learn when: four short questions that work for every break, in every one of your openings, and what to do when the answer is no.",
+"maps": [
+{
+"title": "Your Sicilians: ...d5 is the big one",
+"start": {"moves": "1.e4 c5 2.Nf3 g6 3.d4 cxd4 4.Nxd4 Bg7 5.c4 Nc6 6.Be3 Nf6 7.Nc3 O-O 8.Be2 d6 9.O-O Bd7"},
+"arrows": ["d6d5", "b7b5", "f7f5 blue", "c4c5 red", "e4e5 red"],
+"squares": ["d5"],
+"you": [
+"...d5 whenever the count allows it: it frees everything at once",
+"...b5, with ...a6 and a rook behind it, when White has c4 and e4 under guard",
+"...a5-a4 to loosen b3, and ...f5 only when your king can live without the pawn"
+],
+"them": [
+"Keep three hits on d5, so that your break is always one guard short",
+"Get in first: e5 against your f6 knight, or b4 and c5 on the queenside",
+"Put a knight on d5 or b5 before you're ready"
+],
+"trades": [
+"Trade the pieces that hit your break square: a knight on c3 or d5, a bishop on c4",
+"Don't trade your own guards of that square just before you break"
+],
+"endgame": "When ...d5 or ...b5 has gone through, the endgames are fine for you: White's big centre is gone and your g7 bishop is awake. Without a break you're left with less room and nothing to do."
+},
+{
+"title": "The wedge on e5: hit it with ...f6",
+"start": {"moves": "1.e4 c5 2.Nf3 g6 3.c3 Bg7 4.d4 cxd4 5.cxd4 d5 6.e5 a6 7.Nc3 Nc6 8.Be2 Bg4 9.O-O e6 10.h3 Bxf3 11.Bxf3 Nge7"},
+"arrows": ["f7f6", "e7f5 blue", "f1e1 red", "e1e6 red"],
+"squares": ["e5", "e6"],
+"you": [
+"Close the e-file with ...e6 and castle, then hit the wedge with ...f6",
+"If White hasn't castled, ...f6 can come at once",
+"A knight on f5 against d4, the pawn that holds the wedge"
+],
+"them": [
+"Keep the pawn on e5 and gather behind it",
+"After the trade on f6, a rook to e1 and pressure on e6",
+"Push past to e6 if you've left that square alone"
+],
+"trades": [
+"The f3 knight for your light bishop: e5 and d4 lose a guard",
+"Queens, once the f-pawn has gone: then a weak e6 hardly matters"
+],
+"endgame": "With the wedge still on the board, your play is against d4. With the wedge traded, look after e6: a king on d7 or f7 does it well."
+},
+{
+"title": "Queen's pawn openings: ...e5 or ...c5",
+"start": {"moves": "1.d4 d5 2.c4 e6 3.Nc3 Nf6 4.Bg5 c6 5.Nf3 Be7 6.e3 O-O 7.Bd3 h6 8.Bxf6 Bxf6 9.O-O Nd7"},
+"arrows": ["e6e5", "c6c5", "d5c4 blue", "e3e4 red", "c4d5 red"],
+"squares": ["d4"],
+"you": [
+"...e5 frees the c8 bishop: check first what's hanging on d5 and c5",
+"...c5 hits d4 from the side and suits a bishop on b7",
+"In the Carlsbad, with c6 and d5 against d4 and e3, move your pieces and leave the pawns alone"
+],
+"them": [
+"e4 before you're ready",
+"Take on d5 or c5 at the moment you break",
+"In the Carlsbad, b4-b5 against c6"
+],
+"trades": [
+"...dxc4 or ...cxd4 first, if your own pawn would hang after the break",
+"The dark bishops, when you have less room"
+],
+"endgame": "A lone pawn on d5 is easy to live with while pieces are on, and harder to guard with every trade. If your break leaves you with one, keep some pieces."
+}
+],
+"patterns": [
+{
+"id": "break-check",
+"name": "Now, next, or not? The break check",
+"rule": "Before you break: count the square, try the three replies, ask whose lines open and what the pawn leaves behind.",
+"signs": ["You can hit a white pawn with one of yours", "You have at least as many guards on the square as White has hits", "White's three replies (take, push past, leave it alone) are all fine for you"],
+"not_when": ["You're one guard short: find the one move that puts it right first", "The line that opens belongs to White's pieces"]
+},
+{
+"id": "go-first",
+"name": "Go first",
+"rule": "If White's next move stops your break or comes before it, your break has to go now.",
+"signs": ["White plays a quiet move that prepares a big centre", "A white knight is about to land on a square that kills your break", "The count is right today and wrong after White's next move"],
+"not_when": ["You're a guard short: stop White's push first", "White's push isn't dangerous, because you already hold the square"]
+},
+{
+"id": "trade-first",
+"name": "Which comes first, the trade or the break?",
+"rule": "If two pawns already touch, decide what happens to them before you break somewhere else.",
+"signs": ["White could take one of your pawns first and win the other", "The trade makes a white piece move twice", "The trade takes away the pawn that would hit back"],
+"not_when": ["The trade opens a line for a white piece that's waiting there", "Nothing of yours hangs: then break at once"]
+},
+{
+"id": "what-it-leaves",
+"name": "Look at what the pawn leaves behind",
+"rule": "A pawn that breaks leaves a square and a line behind it. Break when you can use them, or when White can't.",
+"signs": ["White's king is still in the middle, or no white rook can reach the open file soon", "A piece of yours guards the square your pawn has left", "Your king has left the line that's about to open"],
+"not_when": ["A white rook gets to the open file in one move and your king stands on it", "White can push past onto the square you've left"]
+},
+{
+"id": "three-replies",
+"name": "White breaks: take, push past, or leave it alone",
+"rule": "When a white pawn hits yours, look at all three replies before you choose one.",
+"signs": ["Pushing past takes a good square from White's pieces", "White's pieces are worse while the pawns face each other: leave it alone", "Your pawn has no guard, or taking leaves White with a target: take"],
+"not_when": ["The pawn attacks a piece too: then the piece comes first", "One of the replies wins or loses something at once"]
+},
+{
+"id": "leave-it-there",
+"name": "Leave the pawn where it is",
+"rule": "If your pawn blocks a white piece, guards your king or holds up its neighbour, improve a piece instead of breaking.",
+"signs": ["Your pawn is the only thing between a white bishop and your king", "White attacks on the side where you'd push a pawn", "After the trade one of your pawns would stand alone under fire"],
+"not_when": ["White gets stronger with every move you wait", "All your pieces already stand well"]
+}
+],
+"sources": [
+{"title": "The Winning Academy 24: The most suitable moment for a pawn break (Jan Markos, ChessBase)", "url": "https://en.chessbase.com/post/the-winning-academy-24-the-most-suitable-moment-for-a-pawn-break", "used_for": "When to break at once and when to improve first"},
+{"title": "A Sour Central Break (Max Illingworth, Chess.com)", "url": "https://www.chess.com/blog/Illingworth/a-sour-central-break", "used_for": "What goes wrong when a break comes a move too early"},
+{"title": "Q&A with Coach Heisman, 23 November 2012 (Chess.com)", "url": "https://www.chess.com/article/view/qampa-with-coach-heisman-nov-23-2012", "used_for": "Trade, push past, or keep the tension"},
+{"title": "Pawn pushing and breaks (Chess.com forum)", "url": "https://www.chess.com/forum/view/general/pawn-pushing-and-breaks", "used_for": "The questions players ask about breaks"}
+]
+}

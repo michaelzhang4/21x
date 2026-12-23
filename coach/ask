@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# The chess tools (see TOOLS.md). Works from any folder.
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -W)"
+# The venv's python.exe only starts the real one and waits for it. Going straight there halves the number of processes.
+export PYTHONUTF8=1
+while read -r key _ value; do [ "$key" = home ] && home="${value%$'\r'}"; done < "$here/.venv/pyvenv.cfg"
+if [ -x "$home/python.exe" ]; then
+  __PYVENV_LAUNCHER__="$here/.venv/Scripts/python.exe" exec "$home/python.exe" "$here/tools/ask.py" "$@"
+fi
+exec "$here/.venv/Scripts/python.exe" "$here/tools/ask.py" "$@"

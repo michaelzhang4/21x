@@ -1,0 +1,397 @@
+{
+  "id": "london-and-catalan",
+  "title": "London, Colle and Catalan: when nothing is hanging",
+  "group": "openings",
+  "order": 10,
+  "lines": [
+    "1.d4 d5 2.Bf4",
+    "1.d4 d5 2.Nf3 Nf6 3.Bf4",
+    "1.d4 d5 2.Nf3 Nf6 3.e3",
+    "1.d4 d5 2.c4 e6 3.Nf3 Nf6 4.g3 Nc6 5.Bg2 dxc4"
+  ],
+  "blurb": "White plays the same set-up against anything, and most of the time nothing is hanging. You'll learn to ask one question, what does this system leave behind, and to turn the answer into a plan that lasts past move fifteen.",
+  "maps": [
+    {
+      "title": "The London: what the f4 bishop leaves behind",
+      "start": {
+        "moves": "1.d4 d5 2.Bf4 c5 3.e3 Nc6 4.c3 Nf6 5.Nd2 Bf5 6.Ngf3 e6"
+      },
+      "arrows": [
+        "d8b6",
+        "f6h5",
+        "c5d4 blue",
+        "f3e5 red",
+        "f1d3 red"
+      ],
+      "squares": [
+        "b2",
+        "e5 red"
+      ],
+      "you": [
+        "The queen goes to b6 and looks at b2, the pawn White's bishop has left alone",
+        "The c8 bishop comes out before ...e6",
+        "When the queens face each other on the b-file, push ...c4 and let White be the one who takes",
+        "The knight goes to h5 and asks the bishop on f4 where it's going",
+        "If White castles while your king is still in the middle, your g- and h-pawns are attackers"
+      ],
+      "them": [
+        "A knight on e5 with a pawn behind it, the bishop on d3, and then the queen towards your king",
+        "The queen goes to b3, hits b7 and offers a trade",
+        "The push to e4 once everything stands behind it"
+      ],
+      "trades": [
+        "Your knight for the bishop on f4: good for you if your pawns can use the time",
+        "The light-squared bishops: good for you, because nobody looks at h7 any more",
+        "A trade of queens on the b-file: good for the side that didn't take, because it gets the open a-file"
+      ],
+      "endgame": "With the queens gone and the a-file open, your rook is in the game without having moved. If your pieces are still at home while White's pawn sits on e5, White is the one who enjoys it."
+    },
+    {
+      "title": "The quiet London: the pawns tell you where to play",
+      "start": {
+        "moves": "1.d4 d5 2.Bf4 c5 3.e3 Nc6 4.Nf3 cxd4 5.exd4 Bg4 6.c3 e6 7.Nbd2 Bd6 8.Bxd6 Qxd6 9.Bd3 Nf6 10.O-O O-O"
+      },
+      "arrows": [
+        "b7b5",
+        "f8e8",
+        "g4h5",
+        "f3e5 red",
+        "d3h7 red"
+      ],
+      "squares": [
+        "b4",
+        "c3"
+      ],
+      "you": [
+        "The b-pawn walks to b4 and leaves White with a weak pawn on c3 or d4",
+        "A rook to e8 first, and only then ...e5",
+        "The bishop goes from g4 by way of h5 to g6 and trades the one that looks at h7"
+      ],
+      "them": [
+        "A knight on e5, a rook by way of e3 to the kingside, queen and bishop aiming at h7",
+        "On the queenside White only wants to hold, with a3 or a4"
+      ],
+      "trades": [
+        "The light-squared bishops: good for you, White's attack goes with them",
+        "A pair of knights: only when the pawn that takes back on e5 doesn't hit your queen and your knight",
+        "Everything: careful, then White's three pawns against two on the queenside begin to count"
+      ],
+      "endgame": "Good for you: rooks on the board and a weak white pawn on c3 with your rook in front of it. Bad for you: all the pieces gone before ...b4 has happened, and White makes a passed pawn on the queenside."
+    },
+    {
+      "title": "The Catalan: what your pawn on c4 is for",
+      "start": {
+        "moves": "1.d4 d5 2.c4 e6 3.Nf3 Nf6 4.g3 Nc6 5.Bg2 dxc4 6.O-O Rb8"
+      },
+      "arrows": [
+        "b7b5",
+        "f8e7",
+        "a2a4 red",
+        "f3e5 red",
+        "g2b7 red"
+      ],
+      "squares": [
+        "c4"
+      ],
+      "you": [
+        "The rook has left the long diagonal, so ...b5 can guard the pawn",
+        "If White stops that with a4: ...b6, and the bishop goes to a6 or b7",
+        "Give the pawn back when it buys you something: ...e5, an open file, or a good bishop"
+      ],
+      "them": [
+        "Win the pawn back, with a4 and Na3 or with the queen",
+        "Move the knight from f3, so that the bishop on g2 sees the whole diagonal",
+        "Push e4 and d5 when the pieces are ready"
+      ],
+      "trades": [
+        "The light-squared bishops: good for you, the long diagonal is quiet after that",
+        "Your bishop for a knight on a3: fine if it keeps your pawn on c4 alive"
+      ],
+      "endgame": "With the pawn still on c4 and pieces behind it, you're the one who plays for a win. If White has won it back and your c-pawn never got to c5, White presses and you defend."
+    }
+  ],
+  "patterns": [
+    {
+      "id": "look-behind-the-bishop",
+      "name": "Look at what the bishop left behind",
+      "rule": "When White's dark-squared bishop has gone to f4 or g5, look at b2 and d4: a queen on b6 and a pawn on c5 press the squares it used to help guard.",
+      "signs": [
+        "White's bishop is on f4 or g5 and e3 has been played, so it can't go home",
+        "b2 is guarded by nobody, or only by the queen"
+      ],
+      "not_when": [
+        "White can take on c5 with a gain of time on your queen",
+        "Taking on b2 costs you more moves than the pawn is worth: look for Rb1 and Bb5 first"
+      ]
+    },
+    {
+      "id": "bishop-out-first",
+      "name": "Bishop out before ...e6",
+      "rule": "In these systems nothing stops your c8 bishop from coming to f5 or g4, so bring it out before you play ...e6.",
+      "signs": [
+        "Your e-pawn is still on e7 and the diagonal from c8 is open",
+        "White hasn't got a quick queen move to b3 that wins b7"
+      ],
+      "not_when": [
+        "Qb3 hits b7 and you have no comfortable way to guard it",
+        "You need ...e6 at once to win back a pawn on c5"
+      ]
+    },
+    {
+      "id": "let-white-take",
+      "name": "Queens face to face: let White take",
+      "rule": "When the queens face each other on the b-file, the side that takes opens the a-file for the other side, so push past the queen and make White do it.",
+      "signs": [
+        "Queens on b6 and b3, both guarded by an a-pawn",
+        "It's your move, and a pawn move gains time on White's queen"
+      ],
+      "not_when": [
+        "It's White's move and dxc5 comes first",
+        "The a-pawns have already gone, so nobody gains a file"
+      ]
+    },
+    {
+      "id": "where-does-she-go-next",
+      "name": "Before you offer it, look where the queen goes next",
+      "rule": "Before you offer a piece so that your queen can take on b2, follow White's queen one move further: what does she take, and with what threat?",
+      "signs": [
+        "Your bishop can attack the queen on c2 while your own queen looks at b2",
+        "A pawn on d5 or b7 would be loose on a line she lands on"
+      ],
+      "not_when": [
+        "Everything on that line is guarded: then offer it"
+      ]
+    },
+    {
+      "id": "wake-the-piece",
+      "name": "Don't move the sleeping piece, move what's in front of it",
+      "rule": "When one of your pieces looks at a wall of pawns, find the pawn of yours that can hit the wall, and push it when your king can stand the open lines.",
+      "signs": [
+        "Your bishop on g7 looks at a pawn on e5 that has another pawn behind it",
+        "Your f-pawn or c-pawn can attack the front of that chain"
+      ],
+      "not_when": [
+        "The lines you open lead to your own king and White's pieces are ready to use them"
+      ]
+    },
+    {
+      "id": "pawns-at-the-castled-king",
+      "name": "White has castled, you haven't",
+      "rule": "When White has castled short and the centre is closed, your g- and h-pawns are attackers, not shelter: leave your king in the middle and push them.",
+      "signs": [
+        "White has played h3 or g3, so your pawn has something to hit",
+        "The centre pawns are locked, so your king is safe where it is"
+      ],
+      "not_when": [
+        "White can open the centre with e4 or c4 before your pawns arrive"
+      ]
+    },
+    {
+      "id": "king-steps-aside",
+      "name": "Let the king make room",
+      "rule": "When your attack needs the last rook and your own king stands in its way, move the king one step, as long as nobody can open the middle.",
+      "signs": [
+        "Lines are open at White's king, and one of your rooks can't reach them",
+        "The centre is closed, and a check on your king would be the only thing White has"
+      ],
+      "not_when": [
+        "White can open the centre with one capture and has pieces ready behind it"
+      ]
+    },
+    {
+      "id": "ask-the-bishop",
+      "name": "Ask the bishop a question",
+      "rule": "A bishop that comes out alone to f4 or g5 is a target: hit it, as long as each hit also does something useful for you.",
+      "signs": [
+        "The bishop can't go home because e3 has been played",
+        "Your knight, or a pawn next to it, can hit the bishop with gain of time"
+      ],
+      "not_when": [
+        "Your knight on h5 is guarded by nobody and White's queen is looking at it through the f3 knight",
+        "You'd trade it and then spend your next moves tidying up"
+      ]
+    },
+    {
+      "id": "rook-behind-the-break",
+      "name": "First the rook, then the pawn",
+      "rule": "In a quiet position decide which pawn you want to push, put the rook behind it, and only then push.",
+      "signs": [
+        "Everyone is developed and nothing is attacked",
+        "The push you want would lose a pawn, or a piece, right now"
+      ],
+      "not_when": [
+        "The push already works: then don't give White a move to stop it"
+      ]
+    },
+    {
+      "id": "minority-attack",
+      "name": "Two pawns against three",
+      "rule": "With a half-open c-file and White pawns on b2 and c3, your b-pawn is the one that has to run: ...b5-b4 leaves White with a weak pawn on c3 or d4.",
+      "signs": [
+        "White has pawns on b2, c3 and d4; you have a- and b-pawns and an open or half-open c-file",
+        "The queens and a rook or two are still on"
+      ],
+      "not_when": [
+        "White has played a4-a5 and your b-pawn is stuck",
+        "Most pieces have gone: then White's extra queenside pawn is the asset"
+      ]
+    },
+    {
+      "id": "keep-looking-at-d4",
+      "name": "Keep the pawn on c5",
+      "rule": "As long as your pawn on c5 looks at d4, White's e4 leaves a weak d-pawn behind; push on to c4 and e4 comes for free.",
+      "signs": [
+        "White has pawns on c3, d4 and e3 and every piece points at e4"
+      ],
+      "not_when": [
+        "The push to c4 gains time on a queen or a bishop and White can't get e4 in"
+      ]
+    },
+    {
+      "id": "sit-on-their-break",
+      "name": "Sit on the square they want to push to",
+      "rule": "When White's whole set-up waits for one pawn move, put a piece on the square that pawn wants, as long as something of yours stands behind it.",
+      "signs": [
+        "White's bishop can't get out until the pawn in front of it moves",
+        "Your knight can reach that square, and a bishop or a pawn backs it up"
+      ],
+      "not_when": [
+        "Your own knight stands in front of the bishop that should back it up",
+        "White can chase your piece with a pawn and gain a move"
+      ]
+    },
+    {
+      "id": "stop-the-jump",
+      "name": "Take the square away before the jump",
+      "rule": "When a white piece is about to jump to b5, with a check or with an eye on c7, one small pawn move takes the square away. Play it before anything else.",
+      "signs": [
+        "A white bishop or knight reaches b5 on the next move",
+        "You couldn't block the check, or guard c7, without losing something"
+      ],
+      "not_when": [
+        "A useful move answers the jump as well: then don't spend one just to prevent it"
+      ]
+    },
+    {
+      "id": "step-off-the-diagonal",
+      "name": "Step off the long diagonal first",
+      "rule": "Before you guard a pawn on c4 with ...b5, take your pieces off the line White's g2 bishop is looking down.",
+      "signs": [
+        "White's bishop is on g2 and only the f3 knight stands in its way",
+        "Your rook is still on a8 and your knight on c6"
+      ],
+      "not_when": [
+        "Something else blocks the diagonal, such as a knight on d5",
+        "White has already played a4, so ...b5 isn't the way to hold the pawn"
+      ]
+    },
+    {
+      "id": "pawn-is-time",
+      "name": "An extra pawn is time",
+      "rule": "White spends moves on winning the c4 pawn back; give it up at the moment it buys you a good bishop, an open file or a pawn on e5.",
+      "signs": [
+        "White's queen or knight has gone out of its way for the pawn",
+        "You can finish developing with gain of time while White collects it"
+      ],
+      "not_when": [
+        "You can hold the pawn without falling behind",
+        "You'd open the position while you're the one with fewer pieces out"
+      ]
+    },
+    {
+      "id": "knight-under-the-pawn",
+      "name": "The square your far pawn guards",
+      "rule": "A black pawn on c4 guards d3 and b3: that's where your knight belongs when White pushes it away from c6.",
+      "signs": [
+        "Your pawn has reached c4 and White has no pawn left that can hit d3",
+        "Your knight can come by way of b4, a5 or e5"
+      ],
+      "not_when": [
+        "White can take the c4 pawn, or break it with b3, and the knight on d3 is left without support"
+      ]
+    },
+    {
+      "id": "take-the-centre",
+      "name": "No pawn on c4? Take the centre",
+      "rule": "A bishop on g2 needs a c-pawn to help it against d5; while that pawn is at home, put two pawns in the centre and make White's knight move twice.",
+      "signs": [
+        "White has played g3 and Bg2 and the c-pawn is still on c2",
+        "White's knight has recaptured on d4 where a pawn can hit it"
+      ],
+      "not_when": [
+        "The white pawn is already on c4: then the same centre can be hit at once"
+      ]
+    },
+    {
+      "id": "count-the-guards",
+      "name": "The push is right, but one guard is missing",
+      "rule": "When a pawn push would win a piece, play the captures through to the end first and see which square is one guard short. Add that guard, then push.",
+      "signs": [
+        "A white knight stands in front of its queen and can take your pawn",
+        "After the captures the queen lands on h5, and h7 or your king is on her line"
+      ],
+      "not_when": [
+        "No white knight can take the pawn: then just push"
+      ]
+    },
+    {
+      "id": "lock-the-middle",
+      "name": "King's pawns gone forward? Lock the middle",
+      "rule": "When the pawns in front of your king have gone forward, keep the middle closed: stop White's break with a pawn before you attack anything.",
+      "signs": [
+        "Your g-pawn has gone up the board, and White still has a pawn move to e4",
+        "Your rooks and your c8 bishop are still at home"
+      ],
+      "not_when": [
+        "Your pieces are the ones that are ready: then you may open the middle yourself"
+      ]
+    },
+    {
+      "id": "leave-the-tension",
+      "name": "Take, push or wait?",
+      "rule": "When your pawn and White's could take each other and nobody has to, make useful moves until you can see what White is preparing. Then take, push or hold, whichever spoils it.",
+      "signs": [
+        "A pawn on c5 facing one on d4, or two bishops facing each other, and no capture that wins anything",
+        "You still have moves that help in every version of the game"
+      ],
+      "not_when": [
+        "The push or the capture wins something right now",
+        "White has finished preparing: one more waiting move is one too many"
+      ]
+    },
+    {
+      "id": "what-did-that-move-leave",
+      "name": "What did that move leave behind?",
+      "rule": "After every white move, ask what the piece or pawn was guarding where it stood. In quiet positions that's where the winning moves come from.",
+      "signs": [
+        "A pawn has gone forward to guard something: f4 to hold e5, h3 to push a bishop back",
+        "A piece has left the only pawn or square it was looking after"
+      ],
+      "not_when": [
+        "What it left behind is guarded a second time"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Kotronias and Ivanov, The London System (publisher's sample)",
+      "url": "https://www.russell-enterprises.com/s/london_excerpt.pdf",
+      "used_for": "The idea of ...c5 with ...Qb6 against the bishop that has left the queenside"
+    },
+    {
+      "title": "Kuzmin, Active vs the London System (ChessBase Magazine 200)",
+      "url": "https://en.chessbase.com/portals/all/2021/03/CBM%20200%20Opening%20articles/199%20Active%20vs%20London%20System.pdf",
+      "used_for": "The active set-ups for Black, with ...Nh5 and with an early trade on d4"
+    },
+    {
+      "title": "Vogel, A fresh wind with ...Bf5 (ChessBase)",
+      "url": "https://en.chessbase.com/post/a-fresh-wind-with-bf5-2",
+      "used_for": "The bishop on f5 in the quiet positions"
+    },
+    {
+      "title": "Schandorff, Active vs the Catalan (ChessBase)",
+      "url": "https://en.chessbase.com/post/active-vs-the-catalan",
+      "used_for": "The plan with ...dxc4, ...Rb8 and ...b5 against the Catalan"
+    }
+  ]
+}

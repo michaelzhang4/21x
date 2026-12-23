@@ -1,0 +1,278 @@
+{
+  "id": "gambits-and-odd",
+  "title": "Gambits and odd openings",
+  "group": "openings",
+  "order": 8,
+  "lines": [
+    "1.e4 c5 2.d4 cxd4 3.c3 dxc3 4.Nxc3 Nc6 5.Nf3 g6 6.Bc4 Bg7 7.O-O d6",
+    "1.e4 c5 2.Nf3 g6 3.d4 cxd4 4.c3 dxc3 5.Nxc3 Bg7 6.Bc4 Nc6",
+    "1.e4 c5 2.b4 cxb4 3.a3",
+    "1.b3 e5 2.Bb2 Nc6 3.e3 Nf6 4.Bb5",
+    "1.d4 d5 2.e4 dxe4 3.Nc3 Nf6 4.f3 exf3"
+  ],
+  "blurb": "Openings that offer you a pawn or a surprise: the Morra above all, then the Wing Gambit, 1.b3 and the Blackmar-Diemer. You'll learn what White gets for the pawn, which piece makes the attack work, and what to do with the extra pawn once things calm down.",
+  "maps": [
+    {
+      "title": "The Morra once you've castled: your pawn against White's open files",
+      "start": {
+        "moves": "1.e4 c5 2.Nf3 g6 3.d4 cxd4 4.c3 dxc3 5.Nxc3 Bg7 6.Bc4 Nc6 7.O-O d6 8.Qe2 Nf6 9.Rd1 Bg4 10.h3 Bxf3 11.Qxf3 O-O 12.Qe2"
+      },
+      "arrows": [
+        "a8c8",
+        "d8a5",
+        "f6d7 blue",
+        "f2f4 red"
+      ],
+      "squares": [
+        "d6",
+        "c4"
+      ],
+      "you": [
+        "Rook to c8 before White's other rook takes that file, and the queen off the d-file to a5",
+        "...a6 and ...b5: the bishop on c4 has to move, and c4 becomes a square for your knight",
+        "Knights move when they hit something: ...Ne5 against a queen on f3 and a bishop on c4, ...Na5 against a bishop on b3",
+        "Keep the pawns on d6 and e7 at home until everything else is in place"
+      ],
+      "them": [
+        "Rooks to c1 and d1, looking through c6 and d6 at your queen",
+        "f4 and e5, the plan people forget once the knight on f3 has gone",
+        "Nd5, to make you take and open a file towards e7"
+      ],
+      "trades": [
+        "Good: your light-squared bishop for the knight on f3, because that knight makes e5 work",
+        "Good: queens, and one pair of rooks on the c-file. Each trade makes the extra pawn count more",
+        "Careful: the c6 knight blocks the c-file. Don't trade it before one of your rooks has come to that file"
+      ],
+      "endgame": "A pawn up with queens off is what you're aiming for: your d- and e-pawns together against White's lone e-pawn, and one active rook on the c-file. It goes wrong if White's rook gets to your seventh rank first."
+    },
+    {
+      "title": "The Morra: White's other tries, and one answer each",
+      "start": {
+        "moves": "1.e4 c5 2.d4 cxd4 3.c3 dxc3 4.Nxc3 Nc6 5.Nf3 g6 6.Bc4 Bg7 7.O-O d6"
+      },
+      "arrows": [
+        "d1b3 red",
+        "e4e5 red",
+        "f3g5 red",
+        "c1f4 red"
+      ],
+      "squares": [
+        "f7",
+        "e5"
+      ],
+      "you": [
+        "Queen to b3: ...Na5 hits the queen and the bishop. Not ...e6",
+        "Knight to g5: ...Nh6 and castle. White's own knight blocks the bishop that would like to take on h6",
+        "If White pushes to e5, now or a move earlier: ...Nh6 and castle first, because that pawn is bait",
+        "Bishop to f4: ...Nf6, and when e5 comes, ...Nh5 at the bishop. Against h3, simply finish developing",
+        "Without a knight on f3, against 4.Bc4, you can take the second pawn on b2 and shut the bishop's diagonal with ...e6"
+      ],
+      "them": [
+        "The bishop on c4 looks at f7 for the whole opening, and most tricks end there",
+        "e5 whenever it wins time against a knight on f6 or opens the d-file onto your queen",
+        "Quick, natural moves: White hopes you'll run out of useful ones first"
+      ],
+      "trades": [
+        "Good: anything that removes the bishop on c4",
+        "Bad: letting White swap the bishop on g7, because your dark squares have no pawn left to guard them",
+        "Fine: giving the pawn back for a trade of queens or for castling in peace"
+      ],
+      "endgame": "If White's early attack comes to nothing you're in the ending White was afraid of when giving the pawn. If you've had to give the pawn back, the two bishops usually keep you level or better."
+    },
+    {
+      "title": "The other surprises, and what to remember about each",
+      "checked": "The board shows the Blackmar-Diemer; the other lines of the map name moves from other openings, each with its opening in front.",
+      "start": {
+        "moves": "1.d4 d5 2.e4 dxe4 3.Nc3 Nf6 4.f3 exf3 5.Nxf3 g6"
+      },
+      "arrows": [
+        "f8g7",
+        "g7d4",
+        "c8g4 blue",
+        "d1h5 red"
+      ],
+      "squares": [
+        "d4",
+        "h6"
+      ],
+      "you": [
+        "Blackmar-Diemer: ...g6 and ...Bg7, trade the knight on f3, then hit d4. If White takes back on f3 with the queen, you can take on d4, or simply play ...g6 again",
+        "Wing Gambit: answer the b-pawn in the centre with ...d5, and keep b4 guarded",
+        "1.b3: guard e5 with ...Bd6 or step past with ...e4. Don't castle while e5 is still loose",
+        "2.b3 against the Sicilian: play ...Nf6 before ...Bg7, because the bishop on b2 already looks at your corner",
+        "1.f4: play ...d5 and ...c5, and push ...d4 when it hits a knight on c3 or shuts out a bishop on b2"
+      ],
+      "them": [
+        "An attack with few pieces and one plan: queen to h4, bishop to h6, knight to g5",
+        "A long diagonal, or a centre you give up without noticing",
+        "Your clock: most of these openings live on the first ten minutes of thinking"
+      ],
+      "trades": [
+        "Good against gambits: queens first, then the piece that attacks and defends at once",
+        "Good against 1.b3: White's light-squared bishop for your knight on c6, as long as e5 doesn't fall with it",
+        "Careful: a trade that only opens a file for White's rook isn't a trade in your favour"
+      ],
+      "endgame": "In all of these White has given a pawn or some space for early activity. With queens off, that activity is gone and the pawn or the space is still there."
+    }
+  ],
+  "patterns": [
+    {
+      "id": "every-move-has-a-job",
+      "name": "Every developing move has a job",
+      "rule": "Before you develop a piece, say which square it guards or which push it answers; if two moves are possible, play the one White's next move would punish you for leaving out.",
+      "signs": [
+        "You have three natural developing moves and no idea which comes first",
+        "White has one push that would win time against a knight on f6"
+      ],
+      "not_when": [
+        "Something is attacked right now",
+        "The bishop is still on f8 and guards d6 itself: then the order matters less, and ...e6 is allowed"
+      ]
+    },
+    {
+      "id": "pawn-as-bait",
+      "name": "The free pawn that isn't",
+      "rule": "When a centre pawn is offered for nothing, look at the line it was blocking before you take it.",
+      "signs": [
+        "The pawn stands between an enemy bishop or rook and your king",
+        "Taking it brings your bishop to the middle, where it can be hit",
+        "The king is still on e8"
+      ],
+      "not_when": [
+        "Your king has castled and nothing stands behind the pawn",
+        "The piece that should take back is pinned"
+      ]
+    },
+    {
+      "id": "buy-freedom-with-the-pawn",
+      "name": "Give the pawn back when it buys something",
+      "rule": "An extra pawn is money: spend it when it gets your pieces out, castles your king or trades queens, and never because you're frightened.",
+      "signs": [
+        "One pawn move would free two of your pieces",
+        "You can castle at the cost of the pawn, and White needs moves to win it back"
+      ],
+      "not_when": [
+        "White gets the pawn back and keeps the attack as well",
+        "You could develop the same piece without paying"
+      ]
+    },
+    {
+      "id": "hit-one-of-the-two",
+      "name": "Two attackers on one square: hit one of them",
+      "rule": "When a queen and a bishop, or a knight and a bishop, attack the same square, attack one of the two pieces before you think of blocking.",
+      "signs": [
+        "White's queen on b3 behind the bishop on c4, and your knight on c6 ready for a5",
+        "A block with a pawn would leave a hole behind it"
+      ],
+      "not_when": [
+        "One of the two attackers has already gone: then the simple block is best",
+        "White answers with a check on an open file"
+      ]
+    },
+    {
+      "id": "take-out-the-piece-behind-the-break",
+      "name": "Take out the piece behind the break",
+      "rule": "When their break is coming, find the one piece that makes it work, and pin it, trade it or chase it before the break arrives.",
+      "signs": [
+        "Their rook looks at your queen through a single pawn",
+        "The same piece backs up the push and is ready to jump in behind it"
+      ],
+      "not_when": [
+        "Your pinning piece can be won back with a check",
+        "The break doesn't win time anyway"
+      ]
+    },
+    {
+      "id": "meet-the-rooks",
+      "name": "Rook onto their file, queen off it",
+      "rule": "When their rooks take the open files, put a rook of your own on the file you can share and take your queen off the one you can't.",
+      "signs": [
+        "Their rook has come to c1 or d1 and only one piece stands between it and your queen",
+        "You're a pawn up, and a trade of rooks would suit you"
+      ],
+      "not_when": [
+        "There's a check or a hit on your queen right now",
+        "Your rook on the file would only be traded for the one that guards your back rank"
+      ]
+    },
+    {
+      "id": "move-the-knight-with-a-hit",
+      "name": "Move the knight when it hits something",
+      "rule": "A well-placed knight leaves its square only when it attacks something from the next one, or when you can name the square after that.",
+      "signs": [
+        "You're about to play a knight move because nothing else comes to mind",
+        "The bishop it attacks can step back to a square where it's just as happy"
+      ],
+      "not_when": [
+        "The knight is attacked",
+        "It uncovers a bishop or a rook that hits something at once"
+      ]
+    },
+    {
+      "id": "wing-pawn-meets-centre-pawn",
+      "name": "Meet a wing pawn with a centre pawn",
+      "rule": "When White plays on the wing before the centre is settled, strike in the centre first and look after the wing pawn afterwards.",
+      "signs": [
+        "White has spent moves on the a- and b-files and the centre is empty",
+        "The pawn on e4 has no guard yet"
+      ],
+      "not_when": [
+        "A white knight already covers the square you want to push to: trade it first",
+        "The wing pawns are hitting your pieces right now"
+      ]
+    },
+    {
+      "id": "attacked-from-afar",
+      "name": "A pawn attacked from far away",
+      "rule": "A pawn in the sights of a distant bishop should step past the diagonal with a hit, or be guarded by a piece that doesn't mind standing there.",
+      "signs": [
+        "A bishop on b2 or b7 looks at a centre pawn whose guard can be traded",
+        "The push that saves the pawn also hits a knight"
+      ],
+      "not_when": [
+        "The push hits nothing: then guard it and build a centre",
+        "The guard would stand where the attacker can take it"
+      ]
+    },
+    {
+      "id": "close-the-attackers-road-first",
+      "name": "Close the attacker's road first",
+      "rule": "Against an attack with one plan, take away its squares first, trade the piece that does two jobs, and then hit the weak pawn in the centre.",
+      "signs": [
+        "The attacker needs one diagonal and one square near your king",
+        "A centre pawn of theirs can only be guarded by pieces"
+      ],
+      "not_when": [
+        "The kings are on opposite sides: then it's a race, and opening lines counts more",
+        "Nothing looks at the weak pawn yet"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "ChessPub forum: the best line against the Smith-Morra",
+      "url": "https://www.chesspub.com/cgi-bin/chess/YaBB.pl?num=1266964341/all",
+      "used_for": "The set-up with ...g6, ...d6 and ...Bg4, and White's c-file"
+    },
+    {
+      "title": "GM Bryan Smith: Defending Against Gambits",
+      "url": "https://www.chess.com/article/view/defending-against-gambits",
+      "used_for": "How to take a pawn and defend actively"
+    },
+    {
+      "title": "US Chess: a bust to the Smith-Morra Gambit?",
+      "url": "https://new.uschess.org/theory/bust-smith-morra-gambit",
+      "used_for": "What e5 needs in order to work"
+    },
+    {
+      "title": "Wing Gambit (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Wing_Gambit",
+      "used_for": "...d5 as the answer to the wing pawns"
+    },
+    {
+      "title": "Blackmar-Diemer Gambit (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Blackmar%E2%80%93Diemer_Gambit",
+      "used_for": "White's attacking plan and the defences"
+    }
+  ]
+}

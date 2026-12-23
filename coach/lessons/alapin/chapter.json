@@ -1,0 +1,180 @@
+{
+  "id": "alapin",
+  "title": "The Alapin: 2.c3 and 3.c3",
+  "group": "openings",
+  "order": 5,
+  "lines": [
+    "1.e4 c5 2.Nf3 g6 3.c3 Bg7 4.d4 cxd4 5.cxd4",
+    "1.e4 c5 2.c3 Nf6 3.e5 Nd5 4.d4 cxd4"
+  ],
+  "blurb": "White wants a big pawn centre and gets the c-pawn ready to support it. Most of these games turn on a single white pawn, the one on d4. You'll learn to ask three things about it: which kind of d4-pawn is it (part of a wall, all alone, or next to a pawn on c3), can it move, and who guards it? The answers tell you what to do when nothing is hanging.",
+  "maps": [
+    {
+      "title": "The locked wall: pawns on d4 and e5 against yours on d5 and e6",
+      "start": { "moves": "1.e4 c5 2.Nf3 g6 3.c3 Bg7 4.d4 cxd4 5.cxd4 d5 6.e5 a6 7.Nc3 Nc6 8.Be3 Bg4 9.Be2 e6 10.O-O" },
+      "arrows": ["g4f3", "f7f6 blue", "g8e7", "f3g5 red", "f2f4 red"],
+      "squares": ["d4", "e5"],
+      "you": [
+        "Light bishop out first, then ...e6, then the knight to e7 and f5 against d4",
+        "Trade the bishop for the knight on f3 when that knight is what holds d4 or e5",
+        "...f6 when e5 has only one guard left and nothing white can land on e6",
+        "When none of that works: castle, rook to c8, and offer trades"
+      ],
+      "them": [
+        "h3 and g4, or a knight to g5, to get rid of your light bishop",
+        "f4 to hold e5, and then g4 and f5 against your king",
+        "Room. If you wait, White puts the pieces where they like and attacks"
+      ],
+      "trades": [
+        "Your light bishop for the knight on f3: good, it guards both pawns of the wall",
+        "Queens: good. White has more room and needs pieces to use it",
+        "Your g7 bishop: keep it if you're going to play ...f6, because that's when it wakes up"
+      ],
+      "endgame": "The d4-pawn can't move and no pawn can guard it, so it gets weaker with every trade. Your way in is the c-file. Watch your dark squares, and don't let White's king or knight settle there."
+    },
+    {
+      "title": "The lonely pawn: White has d4 and no neighbours",
+      "start": { "moves": "1.e4 c5 2.Nf3 g6 3.c3 Bg7 4.d4 cxd4 5.cxd4 d5 6.exd5 Nf6 7.Bb5+ Nbd7 8.Nc3 O-O 9.O-O Nb6 10.Re1 Nbxd5" },
+      "arrows": ["c8e6", "a8c8", "d4d5 red", "f3e5 red"],
+      "squares": ["d5 blue", "d4"],
+      "you": [
+        "Keep a piece on d5. When one is traded, the next one steps in",
+        "Light bishop to e6, rook to c8, and then trade on c3 when you're ready to block again",
+        "Only when d5 is safely yours: rook to d8, and queen and bishop against d4"
+      ],
+      "them": [
+        "The pawn runs to d5 as soon as nothing stands there",
+        "A knight to e5, and the queen out to b3 or to f3 behind it, looking at d5, b7 and f7",
+        "Bishops to b3 and g5, to get at your knight on d5 and the knight that guards it"
+      ],
+      "trades": [
+        "Any pair of knights or bishops: good for you, as long as d5 stays blocked",
+        "Queens: good. White's activity goes and the weak pawn stays",
+        "The knights on c3: only if you can stop the pawn from going c3-c4 afterwards"
+      ],
+      "endgame": "With few pieces left, your king walks to d5 himself, and d4 is nothing but a weakness. White's best hope is an active rook, so be glad to trade rooks."
+    },
+    {
+      "title": "The wall that isn't locked: your pawn on d6 against e5",
+      "start": { "moves": "1.e4 c5 2.c3 Nf6 3.e5 Nd5 4.d4 cxd4 5.cxd4 d6 6.Nf3 Nc6 7.Bc4 Nb6" },
+      "arrows": ["d6e5", "c8g4 blue", "e5e6 red", "c4f7 red"],
+      "squares": ["e5", "f7"],
+      "you": [
+        "Take on e5 before White is ready to push the pawn to e6",
+        "Light bishop out before ...e6, but look at f7 before you put it on g4",
+        "Then ...g6 and ...Bg7, or ...e6 and ...Be7, and castle",
+        "If you close the centre with ...d5, know which pawn move you're playing for next"
+      ],
+      "them": [
+        "The pawn to e6, to open the way to f7",
+        "The pawn to d5, to push your c6 knight around",
+        "Bishop takes f7 with check, then a knight check, when your bishop stands unguarded on g4"
+      ],
+      "trades": [
+        "Your d6-pawn for the one on e5: good, White's wall is gone",
+        "The light-squared bishops: good, most of White's threats need that bishop",
+        "If White takes your knight on c6, take back with the b-pawn. It can go to c5 later"
+      ],
+      "endgame": "When the pawns on e5 and d6 have been traded, the ending is level, and a knight on d5 is what you want: no pawn can chase it. A pawn on c6 that can't move is what you don't want, so get ...c5 in before you trade everything."
+    }
+  ],
+  "patterns": [
+    {
+      "id": "hit-centre-early",
+      "name": "Hit a big centre while it's young",
+      "rule": "When White has two pawns side by side in the centre, hit them at once, before the pieces stand behind them.",
+      "signs": ["White's pawns have just landed on d4 and e4", "White's knights and bishops are still at home", "You have a pawn that can attack one of them right now"],
+      "not_when": ["White can push past your pawn with a hit on one of your pieces", "Your king is still in the middle and the file in front of him would open"]
+    },
+    {
+      "id": "pieces-before-pawns",
+      "name": "Pieces out, then the pawn",
+      "rule": "Before you push a pawn, get out the pieces it would lock in. In these positions that means the light bishop before ...e6.",
+      "signs": ["Your next pawn move closes a bishop's only way out", "The bishop has a square now where nothing can chase it for free"],
+      "not_when": ["White threatens something on f7 or e6 that only the pawn move stops", "The bishop leaves b7 behind and White's queen can take it"]
+    },
+    {
+      "id": "trade-the-guard",
+      "name": "Trade the guard",
+      "rule": "If a weak pawn can't move, go for the piece that guards it. A trade that looks level on paper wins the pawn a few moves later.",
+      "signs": ["A white centre pawn is attacked and has just enough guards", "One of the guards can be taken by your bishop or knight", "The piece that takes back guards the pawn less well"],
+      "not_when": ["The trade brings a white piece to a better square", "The piece you give is the one that blocks a passed or lonely pawn"]
+    },
+    {
+      "id": "f6-count-e5-then-e6",
+      "name": "...f6: count e5, then look at e6",
+      "rule": "Before you hit the wall with ...f6, count the guards of e5. Then check that nothing white can land on e6 or g6.",
+      "signs": ["The centre is locked and e5 has one guard or none to spare", "The knight on f3 is gone or pinned", "Your king is castled, and a rook stands on f8"],
+      "not_when": ["Your king is still on e8 and e6 has no other guard", "Your bishop on g4 would be cut off or left hanging", "White can simply take on f6 and gets a file against you"]
+    },
+    {
+      "id": "queens-off-space-goes",
+      "name": "Short of room? Trade",
+      "rule": "The side with less room is glad about trades, and the queens are the best trade of all. Room is worth little without pieces to fill it.",
+      "signs": ["White's pawn on e5 keeps your pieces apart", "White's queen is the piece that makes the threats", "Your queen can offer a trade on a square where you'd like to have a piece anyway"],
+      "not_when": ["Taking back would mend White's pawns", "You're the one with the attack or the better pieces"]
+    },
+    {
+      "id": "side-move-hit-centre",
+      "name": "A move on the side, a hit in the middle",
+      "rule": "When White spends a move on the edge to stop one of your pieces, hit the centre with a pawn while the white king is still at home.",
+      "signs": ["White has just played h3, a3 or something like it", "White's king is still on e1", "You have a pawn move that touches d4 or e5"],
+      "not_when": ["The move on the side also creates a threat. Deal with that first", "White's pieces are already out and only waiting for lines to open"]
+    },
+    {
+      "id": "blockade-first",
+      "name": "Stop the pawn, then trade, then attack",
+      "rule": "Against a pawn without neighbours, put a piece in front of it first. Then trade pieces. Only then go and attack it.",
+      "signs": ["White has a pawn on d4 and none on the c-file or the e-file", "The square in front of it is free, or you hold it with a knight", "There are still many pieces on the board"],
+      "not_when": ["You can simply win the pawn now", "Almost everything has been traded. Then attack it at once"]
+    },
+    {
+      "id": "trade-if-you-can-stop-the-pawn",
+      "name": "Trade if the pawn stays stopped",
+      "rule": "Every trade makes a weak pawn weaker, as long as you can still stop it from moving afterwards.",
+      "signs": ["You have a second piece ready for the blocking square", "After the trade, White's pawns can't get past c4 or d5"],
+      "not_when": ["The trade gives the pawn a neighbour that can step up beside it", "The last piece that could block the pawn would go"]
+    },
+    {
+      "id": "beware-e6",
+      "name": "Beware of the pawn on e5",
+      "rule": "While your pawn is on d6 and White's is on e5, look at the push to e6 on every move. If it opens f7, take on e5 first.",
+      "signs": ["White's bishop looks at f7", "White's knight can jump to g5", "Your king is on e8 and your light bishop is still at home or has just left"],
+      "not_when": ["Your own pawn already stands on e6", "The pawn would just be lost on e6, because nothing white can follow it"]
+    },
+    {
+      "id": "what-does-his-pawn-block",
+      "name": "What is this pawn standing in front of?",
+      "rule": "Before a pawn moves or takes, yours or White's, look at the line behind it. Something may be waiting for it to leave.",
+      "signs": ["A queen, rook or bishop stands on the same line as the pawn", "A free pawn looks too good to be true", "White's pawn push would open a bishop's diagonal"],
+      "not_when": ["Nothing stands on the line behind it. Then count and take", "The piece that would come through can be taken"]
+    },
+    {
+      "id": "bxf7-behind-bg4",
+      "name": "The check on f7 behind your bishop",
+      "rule": "Before your bishop goes to g4, ask what happens after a bishop check on f7 and a knight check on g5 or e5.",
+      "signs": ["White's bishop looks at f7 and only your king guards it", "Your bishop on g4 has no guard", "White's knight on f3 can move with check"],
+      "not_when": ["A pawn on d5 or e6 closes the diagonal", "Your bishop on g4 is guarded, or can take the queen first"]
+    },
+    {
+      "id": "trade-the-key-attacker",
+      "name": "One piece makes all the threats",
+      "rule": "When several threats worry you, look for the piece they all need. Trade that one and most of them are gone.",
+      "signs": ["The threats on f7, e6 and d5 all come from the same bishop", "You can offer the trade with a developing move"],
+      "not_when": ["Taking back brings another attacker into play", "The trade opens a file against your king"]
+    },
+    {
+      "id": "find-the-break",
+      "name": "Find the break, and what stops it",
+      "rule": "In a locked position, find the one pawn move that frees you. Then find the piece that stops it, and get rid of that piece.",
+      "signs": ["Nothing is hanging, and your pieces have no targets", "One pawn move would hit White's centre and open a line for your rooks", "A white piece guards that square, or is on its way there"],
+      "not_when": ["The break opens lines to your own king", "You'd have to give up the piece that supports the break"]
+    }
+  ],
+  "sources": [
+    { "title": "Blohberger's notes on Sindarov-Gukesh, World Championship 2026 (Lichess study)", "url": "https://lichess.org/study/iCORwmvf/4Houen19", "used_for": "Which trades help the break with ...c5" },
+    { "title": "Isolated queen's pawn, Tal Chess Academy", "url": "https://www.academiatal.com/en/blog/isolated-queens-pawn", "used_for": "The map of the lonely pawn" },
+    { "title": "IllCom's Lichess study on the Hyperaccelerated Dragon", "url": "https://lichess.org/study/JYNtexbe/GroDAflp", "used_for": "The set-ups after 3.c3" },
+    { "title": "FunnyAnimatorJimTV's Lichess study on the Anti-Sicilians", "url": "https://lichess.org/study/AsIsKPrX/1u9ueKTT", "used_for": "The ideas after 2.c3 and 5.Nf3" }
+  ]
+}

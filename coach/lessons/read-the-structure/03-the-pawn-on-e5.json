@@ -1,0 +1,265 @@
+{
+  "id": "read-the-structure-03-the-pawn-on-e5",
+  "title": "The pawn on e5: front or back?",
+  "kind": "structure",
+  "level": 1,
+  "side": "black",
+  "patterns": ["hit-the-head-or-the-base", "six-questions"],
+  "goal": "Look at a white pawn on e5 and decide which end of the chain to hit first, and with what.",
+  "start": { "moves": "1.e4 c5 2.Nf3 g6 3.c3 Bg7 4.d4 cxd4 5.cxd4 d5 6.e5 a6 7.Nc3 Nc6 8.Be2 Bg4 9.O-O e6 10.Be3 Nge7 11.Rc1 O-O 12.b3" },
+  "steps": [
+    {
+      "type": "read",
+      "start": { "fen": "6k1/1p3p1p/p3p1p1/3pP3/3P4/1P6/P4PPP/6K1 b - - 0 12" },
+      "title": "A chain has two ends",
+      "checked": "The break is named on purpose; the questions are about which end to hit and when.",
+      "text": "After the Dragon this is what you meet most: a white pawn that has gone to e5. It shuts your g7-bishop in and points at your king. Behind it stands the pawn that holds it up, on d4. The six questions.\n\n**Where is my break?** ...f6. It hits the front pawn.\n**Where is theirs?** f4-f5, later. White needs time for that.\n**Which squares can no pawn ever guard again?** White can never guard d4 with a pawn: both neighbours are gone. You can never guard d6 and f6 again, so a white piece on one of those would hurt.\n**Which wing is mine?** The queenside, with the open c-file. The kingside is his: that's where the chain points.\n**Which trades help me?** His knight on f3 is the one to go for. It guards d4 and e5 at the same time. Queens too: no queens, no attack.\n**Who likes the ending?** You do. The pawn on d4 will still need a guard, and the attack on your king will be gone.\n\nSo there are two targets. You hit the front pawn with a pawn, and the back pawn with pieces. The question is which comes first. (Sometimes there's no pawn on d4 at all, for example when White takes back on d4 with a piece and pushes e5 later. Then there's only a front, and you can hit it from either side: ...f6, or ...d6 if your d-pawn is still at home.)",
+      "arrows": ["f7f6", "f2f4 red", "f4f5 red"],
+      "squares": ["d4", "e5"]
+    },
+    {
+      "type": "ask",
+      "start": { "moves": "1.e4 c5 2.Nf3 g6 3.c3 Bg7 4.d4 cxd4 5.cxd4 d5 6.e5 a6 7.Nc3 Nc6 8.Be2 Bg4 9.O-O e6 10.Be3 Nge7 11.Rc1 O-O 12.b3" },
+      "prompt": "White has finished his development. Nothing is attacked twice yet. Front or back? Choose your target and play the first move.",
+      "hints": [
+        "Which white piece guards both ends of the chain? And how long will it stay where it is?",
+        "White's worst piece is the bishop on e2. If the knight moves now, that bishop gets traded, and the knight comes back later."
+      ],
+      "opponent": {
+        "text": "White would like to move his knight for one moment, to e1 or h4. Then his bishop on e2, which has nothing to look at, is swapped for your good one on g4. The knight goes back to f3 and both ends of the chain are guarded again. After that comes f4.",
+        "arrows": ["f3h4 red", "e2g4 red", "f2f4 red"],
+        "squares": ["d4", "e5"],
+        "line": [
+          { "m": "Rc8", "t": "The move most people play. The rook does belong here, but it gives White the moment he needs." },
+          { "m": "Nh4", "t": "Out of your bishop's reach." },
+          "Bxe2",
+          { "m": "Nxe2", "t": "His worst piece has gone, and this knight now guards d4 as well." },
+          "Rc7",
+          { "m": "Nf3", "t": "And the other one is back. Three pieces look after d4, and you have nothing left that can trade a knight.", "arrows": ["f3d4 red", "e2d4 red", "e3d4 red"], "squares": ["d4"] }
+        ]
+      },
+      "plans": [
+        {
+          "name": "The back pawn first: take its guard away",
+          "tag": "main",
+          "style": "positional",
+          "line": [
+            { "m": "Bxf3", "t": "The knight was the only piece that guarded d4 and e5 together. Now is the moment, because next move it could step away." },
+            "Bxf3",
+            { "m": "Nf5", "t": "Two knights look at d4, and this one hits the bishop on e3 too.", "arrows": ["f5d4", "c6d4", "f5e3"], "squares": ["d4"] },
+            { "m": "Na4", "t": "White looks for his own squares, c5 and b6." },
+            { "m": "Nxe3", "t": "The bishop that guarded d4 goes as well." },
+            { "m": "fxe3", "t": "The chain has changed. White has a pawn behind d4 again, but now e3 is the last one in the line, and no pawn can guard that.", "squares": ["e3"] },
+            { "m": "Bh6", "t": "Your g7-bishop had nothing to look at. Now it hits e3, and White has to tie pieces to his own pawns.", "arrows": ["h6e3"], "squares": ["e3"] }
+          ],
+          "idea": "You give a bishop for a knight, and it's a good deal, because this knight held the whole chain together. Its partner on c3 can't do that job, and the bishop White takes back with stares at your pawn on d5. Then your knights go for d4, one after the other. The front pawn doesn't run away: ...f6 is still there when the back is weak.",
+          "arrows": ["g4f3", "e7f5", "f5d4", "c6d4"],
+          "squares": ["d4", "f3"],
+          "goal": "White's pieces stand around d4 and e3 as guards, and your bishop has found a line outside the chain.",
+          "choose_when": "one piece guards both ends and you can trade it right now.",
+          "fails_when": "White can take back on f3 with a second knight, or your own light-squared bishop is the only thing that guards e6 and d5.",
+          "query": "trade:N@f3"
+        },
+        {
+          "name": "The front pawn at once",
+          "tag": "playable",
+          "style": "active",
+          "line": [
+            { "m": "f6", "t": "This is how the real game went." },
+            "exf6",
+            { "m": "Bxf6", "t": "Your bishop is free and looks at d4. The price is e6: that pawn has no pawn beside it any more.", "arrows": ["f6d4"], "squares": ["d4", "e6"] },
+            { "m": "h3", "t": "The testing move was Ng5 instead, looking at e6 straight away." },
+            "Bxf3",
+            "Bxf3",
+            { "m": "Nf5", "t": "The same pieces on the same squares as in the first plan. All of them hit d4." },
+            { "m": "Na4", "t": "This drops the pawn." },
+            { "m": "Ncxd4", "t": "The back pawn falls. Black won the game." }
+          ],
+          "idea": "You free the bishop first and go for d4 afterwards. It worked in the game because White let you do it all in peace. But the knight on f3 is still there when the centre opens, and it can jump to g5 and look at e6.",
+          "arrows": ["f7f6", "f6e5", "g7d4 blue"],
+          "squares": ["e5", "e6"],
+          "goal": "The e-pawn is gone, your bishop has the long diagonal, and d4 is under fire.",
+          "choose_when": "White has no knight that can reach g5, or your bishop on d7 or c8 looks after e6.",
+          "fails_when": "e6 can be hit before your pieces have reached d4.",
+          "query": "push:f6"
+        }
+      ],
+      "mistakes": [
+        {
+          "move": "b5",
+          "tempting": "The queenside is your wing, so why not push there?",
+          "why": "It hits nothing. White's b-pawn stands on b3, his c-pawn is gone, and the knight on c3 only moves if it's attacked. Meanwhile his other knight gets away from your bishop with a threat, and your chance has gone.",
+          "line": [
+            "b5",
+            { "m": "Ng5", "t": "The knight steps out, and now White takes your bishop off as well." },
+            "Bxe2",
+            { "m": "Nxe2", "t": "White's bad bishop has gone and d4 has a new guard. The knight on g5 can go back to f3, or stay and help the attack." },
+            "Rc8",
+            { "m": "g4", "t": "He keeps your knight out of f5 as well. Both your targets are safe, and you're the one who has to worry about the king.", "arrows": ["g4f5 red"], "squares": ["f5"] }
+          ],
+          "arrows": ["b7b5", "f3g5 red"]
+        }
+      ],
+      "also_fine": [
+        { "move": "Nf5", "why": "The right square, one move early. White answers Ne1, swaps his bad bishop and brings the knight back." },
+        { "move": "Rc8", "why": "The c-file is yours and the rook will want it. But White uses the time for Nh4, and you'll never trade that knight again." }
+      ],
+      "ideas": [
+        { "text": "The knight on f3 guards both d4 and e5, so I trade it", "match": ["f3", "knight", "trade", "guard", "bxf3"] },
+        { "text": "The back pawn on d4 is the target: no pawn can guard it", "match": ["d4", "back", "base", "target"] },
+        { "text": "A knight goes to f5", "match": ["f5", "nf5"] },
+        { "text": "White wants to swap his bad bishop on e2", "match": ["e2", "bad bishop", "swap", "ne1", "nh4"] }
+      ]
+    },
+    {
+      "type": "ask",
+      "start": { "moves": "1.e4 e6 2.Qe2 c5 3.Nf3 Nc6 4.g3 Nge7 5.Bg2 g6 6.O-O Bg7 7.c3 O-O 8.d4 cxd4 9.cxd4 d5 10.e5 Nf5 11.Rd1 Qb6 12.Qd3 Bd7 13.g4 Nfe7 14.Nc3" },
+      "title": "The same chain, other pieces",
+      "prompt": "A different opening and the same pawns. This time White has chased your knight from f5 with his g-pawn, and he's about to play Bg5. Front or back? What do you play?",
+      "alone": "White has pawns on d4 and e5 against yours on d5 and e6, he has chased your knight from f5 with his g-pawn, and he is about to play Bg5. Do you hit the front pawn or the back pawn, and how?",
+      "hints": [
+        "Count who guards d4 and who guards e5. One end has three guards, the other has far fewer.",
+        "Before you open the centre, check your own weak spot. Who looks after e6 here, and does any white bishop look at your king?"
+      ],
+      "opponent": {
+        "text": "White's next move is Bg5. It hits the knight on e7, and from there the bishop goes to f6, right in front of your king, where no black pawn can chase it. Then your g7-bishop is buried or traded, and the holes on the dark squares are there for good.",
+        "arrows": ["c1g5 red", "g5f6 red"],
+        "squares": ["f6"],
+        "line": [
+          { "m": "Rfc8", "t": "The rook goes to the open file. It looks natural, and it's too slow." },
+          { "m": "Bg5", "t": "This hits the knight, and it looks at f6." },
+          "h6",
+          { "m": "Bf6", "t": "The bishop has arrived. If you take it, a white pawn stands on f6 next to your king." },
+          "Kh7",
+          { "m": "Qd2", "t": "And the queen looks at h6. The front pawn has done exactly what White put it there for.", "arrows": ["d2h6 red"], "squares": ["f6", "h6"] }
+        ]
+      },
+      "plans": [
+        {
+          "name": "Hit the front pawn now",
+          "tag": "main",
+          "style": "active",
+          "line": [
+            { "m": "f6", "t": "The front pawn has only two guards, the knight and the d-pawn. And the square f6 won't be White's." },
+            "exf6",
+            { "m": "Rxf6", "t": "The rook takes, so the bishop keeps looking at d4 and the f-file is yours.", "arrows": ["f6f3", "g7d4"], "squares": ["d4", "f3"] },
+            { "m": "Bg5", "t": "It comes anyway, but now it only hits a rook." },
+            { "m": "Rf7", "t": "There's room for the second rook behind it." },
+            { "m": "Na4", "t": "White looks for play on the queenside." },
+            "Qc7",
+            "Rac1",
+            { "m": "Raf8", "t": "Both rooks look at the knight on f3. If it moves, d4 falls. And look how the pawns have changed: White's d-pawn is alone, and your e-pawn has to be guarded. The bishop on d7 does that. Keep an eye on e5, where White would love a knight.", "arrows": ["f7f3", "g7d4"], "squares": ["f3", "e5"] }
+          ],
+          "idea": "Go through the same list as before. The knight on f3 can't be traded this time, because your bishop stands on d7. The back pawn has the queen, the rook and the knight to guard it. The front pawn has much less. Your bishop on d7 guards e6, there's no white bishop on the a2-g8 line, and White's own g-pawn has left his king. So this time the front comes first. It's also a matter of time: after Bg5 the break costs you twice as much.",
+          "arrows": ["f7f6", "f6e5", "f8f3 blue", "d7e6 blue"],
+          "squares": ["e5", "e6"],
+          "goal": "The front pawn is traded, both your rooks stand on the f-file, and d4 is alone.",
+          "choose_when": "e6 has a guard, e5 has few, and White's pieces are about to settle on f6.",
+          "fails_when": "e6 has nobody to guard it, or White gets a knight to e5 that you can't trade.",
+          "query": "push:f6"
+        }
+      ],
+      "mistakes": [
+        {
+          "move": "Rfc8",
+          "tempting": "The c-file is the only open file, and rooks belong on open files.",
+          "why": "It takes the rook away from the file that's about to open, and it lets White's bishop settle on f6. If a rook goes to c8, it should be the other one.",
+          "line": [
+            "Rfc8",
+            { "m": "Bg5", "t": "White takes his chance." },
+            "h6",
+            { "m": "Bf6", "t": "From here the bishop guards the front pawn and looks at your king. Your break is gone." }
+          ],
+          "arrows": ["f8c8", "c1g5 red", "g5f6 red"]
+        }
+      ],
+      "also_fine": [
+        { "move": "Rac8", "why": "The right rook. After Bg5 you can still break, but White's bishop comes out with gain of time." },
+        { "move": "Nb4", "why": "The knight hits the queen on d3 and wants to trade the bishop on g2 or c2 for something. It goes round the chain instead of at it." }
+      ],
+      "ideas": [
+        { "text": "Break with ...f6: the front pawn has few guards", "match": ["f6", "break", "front", "e5"] },
+        { "text": "White wants Bg5 and a bishop on f6", "match": ["bg5", "bishop", "g5", "dark"] },
+        { "text": "e6 is guarded by my bishop on d7, so it's safe", "match": ["e6", "d7", "safe", "guard"] },
+        { "text": "The f-file opens for my rook", "match": ["f-file", "rook", "f file"] }
+      ]
+    }
+  ],
+  "takeaway": {
+    "rule": "A chain has a front and a back. Hit the back with pieces when you can trade its guard. Hit the front with ...f6 when e6 is safe and e5 is short of guards.",
+    "signs": [
+      "White's knight on f3 guards both d4 and e5, and your bishop can take it: do it before it steps away",
+      "White's bishop is on its way to g5 and f6: break before it gets there",
+      "The queens are off: d4 is still weak and there's no attack to fear"
+    ],
+    "not_when": [
+      "...f6 leaves a pawn on e6 that nothing guards. Then stay with the back pawn",
+      "White has no pawn on d4. Then there's only a front, and ...d6 may hit it as well as ...f6"
+    ]
+  },
+  "practice": [
+    {
+      "id": "p1",
+      "pattern": "hit-the-head-or-the-base",
+      "side": "black",
+      "start": { "fen": "r1bq1rk1/p2pppbp/2p3pn/4P3/5P2/2N1B3/PPPQ2PP/2KR1B1R b - - 4 11" },
+      "prompt": "White has traded a pair of knights and then pushed e5. Black to move. What do you play?",
+      "answers": ["d6"],
+      "line": [
+        { "m": "d6", "t": "There's no pawn on d4 this time, so there's only a front. The d-pawn hits it and opens the bishop on c8." },
+        "Bc4",
+        { "m": "Nf5", "t": "And now the knight comes out with a threat to the bishop on e3." },
+        "Bf2",
+        { "m": "h5", "t": "It keeps the knight on f5. The pawn on e5 is under pressure and White has no second pawn to hold it for long.", "arrows": ["d6e5", "g7e5"], "squares": ["e5"] }
+      ],
+      "why": "Most people play the knight to f5 first. But White was about to put his bishop on c5, where it stops the d-pawn and looks at e7. With your d-pawn still at home you have a second way to hit e5, and it needs no preparation.",
+      "arrows": ["d7d6", "d6e5", "e3c5 red"],
+      "squares": ["e5", "c5"],
+      "from": "Xie - Zhang, Chinese Championship 2025",
+      "url": "https://lichess.org/broadcast/chinese-individual-championship-2025--men/round-5/YGAWpCvW/kkviGyGM#21"
+    },
+    {
+      "id": "p2",
+      "pattern": "hit-the-head-or-the-base",
+      "side": "black",
+      "start": { "fen": "r2qkb1r/p2b1pp1/1p2p3/3pPnBp/3P1Q2/1N6/PP3PPP/RN3RK1 b kq - 0 14" },
+      "prompt": "A French Defence. White's bishop has gone in front of his chain. Black to move.",
+      "answers": ["f6"],
+      "line": [
+        { "m": "f6", "t": "It hits the front pawn and the bishop with one move." },
+        { "m": "Bxf6", "t": "The bishop has nowhere to go, so it takes what it can get." },
+        { "m": "gxf6", "t": "You're a piece ahead for a pawn or two." }
+      ],
+      "why": "The front pawn is there to take squares from you. But a piece that stands beside it on g5 can be hit by the same pawn move. Your knight on f5 closes the file to the king, and the bishop on d7 looks after e6.",
+      "arrows": ["f7f6", "f6e5", "f6g5"],
+      "squares": ["e5", "g5"],
+      "from": "Lichess puzzle vdQNo",
+      "url": "https://lichess.org/training/vdQNo"
+    },
+    {
+      "id": "p3",
+      "pattern": "hit-the-head-or-the-base",
+      "side": "black",
+      "start": { "fen": "2rq1r1k/p2nbpp1/1p2p1bp/3pP3/3P3P/2N3P1/PP1B1P2/R2QRBK1 b - - 7 22" },
+      "prompt": "The same pawns, from a Caro-Kann against Caruana. White wants Nb5 and d6. Front or back? Black to move.",
+      "answers": ["Nb8"],
+      "line": [
+        { "m": "Nb8", "t": "Backwards, on the way to c6, where it hits the back pawn." },
+        "Rc1",
+        { "m": "a6", "t": "First it keeps White's knight out of b5." },
+        "Re3",
+        { "m": "Nc6", "t": "And here it is. White has to look after d4 for the rest of the game.", "arrows": ["c6d4"], "squares": ["d4"] }
+      ],
+      "why": "In the game Black hit the front with the f-pawn, and it's a mistake here: once the pawns are traded nothing guards e6, and White's rook on e1 just takes it. That's what to check before that break. Your knight on d7 has no future, so give it one: from c6 it looks at d4.",
+      "arrows": ["d7b8", "b8c6", "c6d4", "e1e6 red"],
+      "squares": ["d4", "e6"],
+      "from": "Caruana - Moussard, 2022",
+      "url": "https://lichess.org/broadcast/chesscom-rapid-chess-championship-2022--week-22/knockout-stage/h9paL56G/gO59ziGX#43"
+    }
+  ],
+  "sources": [
+    { "title": "Adyr1980 - schadoup, Lichess, 2026", "url": "https://lichess.org/game/Sy3LeMgX", "used_for": "The first question; the second plan follows the game" },
+    { "title": "Mochalov - Sivakumar, World Youth Blitz 2025", "url": "https://lichess.org/broadcast/fide-world-cadet--youth-rapid--blitz-championships-2025--blitz-open-u18/round-11/AOegI0fe/X2mXP6mh#27", "used_for": "The second question" },
+    { "title": "Pawn formations (Exeter Chess Club, after Euwe and Kramer)", "url": "https://exeterchessclub.org.uk/content/pawn-formations", "used_for": "Hitting a chain at the front or at the back" }
+  ]
+}

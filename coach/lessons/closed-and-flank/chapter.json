@@ -1,0 +1,285 @@
+{
+  "id": "closed-and-flank",
+  "title": "Closed Sicilian, English and King's Indian Attack",
+  "group": "openings",
+  "order": 7,
+  "lines": [
+    "1.c4 c5 2.Nc3 g6 3.g3 Bg7 4.Bg2 Nc6 5.Nf3",
+    "1.c4 c5 2.Nc3 g6 3.Nf3 Bg7 4.e3",
+    "1.e4 c5 2.Nc3 g6 3.g3 Bg7 4.Bg2 Nc6 5.d3 d6 6.Be3",
+    "1.e4 c5 2.Nf3 g6 3.g3 Bg7 4.Bg2 Nc6 5.O-O"
+  ],
+  "blurb": "White plays slowly: a pawn on g3, a bishop on g2 and no early fight. You'll learn what each of these quiet set-ups is waiting for, which of your pawns has something to hit, and what to do when the position is closed and nothing hangs.",
+  "maps": [
+    {
+      "title": "The English: both sides build behind g3 or g6",
+      "start": {
+        "moves": "1.c4 c5 2.Nc3 g6 3.g3 Bg7 4.Bg2 Nc6 5.Nf3 d6 6.O-O"
+      },
+      "arrows": [
+        "c8h3",
+        "a8b8",
+        "b7b5",
+        "d2d4 red",
+        "b2b4 red"
+      ],
+      "squares": [
+        "h3",
+        "d4"
+      ],
+      "you": [
+        "Bishop out, queen behind it, then ...Bh3: trade the bishop that guards White's king, and bring the h-pawn",
+        "...Rb8, ...a6 and ...b5: hit the pawn on c4 and open a file for your rook",
+        "...e5 when White has played e3 slowly: it keeps the d-pawn from d4, and it costs you the square d5"
+      ],
+      "them": [
+        "d4, and then d5 with a hit on your c6 knight",
+        "a3, Rb1 and b4, to open the queenside for the rook",
+        "A knight to d5, once you've put pawns on c5 and e5"
+      ],
+      "trades": [
+        "White's g2 bishop for your light-squared one: yes. It guards the king and looks at your b7 pawn",
+        "Your g7 bishop: keep it as long as the long diagonal is open",
+        "A knight, when White can take back with the queen: look at h8 and a7 first, because d4 may be a very good square for her"
+      ],
+      "endgame": "With the light-squared bishops gone and a file open on the queenside, you're fine without queens. The ending to avoid is the one where White's bishop on g2 looks at a pawn on b7 that you can't move."
+    },
+    {
+      "title": "The Closed Sicilian: your queenside against White's kingside",
+      "start": {
+        "moves": "1.e4 c5 2.Nc3 g6 3.g3 Bg7 4.Bg2 Nc6 5.d3 d6 6.Be3 Rb8 7.Qd2 b5"
+      },
+      "arrows": [
+        "b5b4",
+        "c6d4",
+        "e3h6 red",
+        "f2f4 red"
+      ],
+      "squares": [
+        "d4",
+        "b4"
+      ],
+      "you": [
+        "...b4 chases the knight from c3, and then d4 is easier to use",
+        "When the b-pawn can't go on: make contact with ...b3 or ...a5-a4, so that a file opens",
+        "When the queenside is locked: take your worst piece and walk it to its best square, even if that takes three moves"
+      ],
+      "them": [
+        "Bh6, to trade the bishop in front of your king",
+        "f4 and f5, or the h-pawn, straight at your king",
+        "e5 or a knight on d5, when your pieces are all on the queenside"
+      ],
+      "trades": [
+        "Dark-squared bishops, once White has played Bh6: often fine for you, because White's queen leaves c2 and d4 behind when she takes there",
+        "A knight on d4: good when a second piece of yours can take back, less good when only the c-pawn can",
+        "Queens: White's attack needs them, your queenside pawns don't"
+      ],
+      "endgame": "Your pawns are further along on the queenside, so most endings suit you. White's pawns on f4 and g4 look strong with queens on, and without them they leave holes behind."
+    },
+    {
+      "title": "The King's Indian Attack: White waits for one push",
+      "start": {
+        "moves": "1.e4 c5 2.Nf3 g6 3.g3 Bg7 4.Bg2 Nc6 5.O-O e5 6.c3 Nge7 7.d3 O-O 8.Be3 d6"
+      },
+      "arrows": [
+        "f7f5",
+        "d6d5",
+        "b7b6",
+        "d3d4 red",
+        "b2b4 red"
+      ],
+      "squares": [
+        "e4",
+        "d5"
+      ],
+      "you": [
+        "...h6 and ...Be6, so that no white piece can bother you from g5",
+        "...f5 when e4 is short of guards, for example right after White's knight goes from d2 to c4",
+        "...b6 and then ...d5: the other break. c5 needs a guard before the d-pawn leaves"
+      ],
+      "them": [
+        "d4, with the pawn on c3 behind it, to open the middle",
+        "b4, against c5 and later against your c6 knight",
+        "f4 and f5, when the f3 knight has stepped aside"
+      ],
+      "trades": [
+        "A bishop that you've put on e6 for a knight that has come to c4: no. White takes back with the d-pawn, and that pawn guards d5",
+        "If White's f-pawn comes to f4: take it before it goes on to f5, and put your own pawn there",
+        "Dark-squared bishops: White is happy to trade them on h6, because your king needs the one on g7"
+      ],
+      "endgame": "Your pawns on c5, d6 and e5 are sound, but d5 is a hole. If you get ...d5 in, the ending is easy to play. If a white knight sits there for good, keep more pieces on."
+    }
+  ],
+  "patterns": [
+    {
+      "id": "one-push-ahead",
+      "name": "Look one pawn push ahead",
+      "rule": "Before a normal developing move, push White's nearest pawn one step in your head. If it hits the piece you were about to put there, use another piece first, or stop the pawn.",
+      "signs": [
+        "White has a pawn on d4, or one that's ready to go there with e3 behind it",
+        "Your knight wants to go to c6, and nothing keeps White's d-pawn from d5",
+        "White's pieces stand on c3 and e3: then your own pawn on d4 would hit both"
+      ],
+      "not_when": [
+        "The push would simply lose the pawn",
+        "Your piece has a good square to go to when it's hit: a5 against a pawn on c4, or e5"
+      ]
+    },
+    {
+      "id": "hold-or-release",
+      "name": "Hold the tension or release it",
+      "rule": "When two pawns can take each other, ask who gains a move if it happens now. If it isn't you, make a useful move and let White decide.",
+      "signs": [
+        "Pawns on c4 and d5, or on c5 and d4, stand face to face",
+        "White's bishop has already moved once and would have to take back: trade now",
+        "After the trade one of White's pawns has lost its only neighbour",
+        "Taking opens a line: look at what stands at both ends of it"
+      ],
+      "not_when": [
+        "One of the pawns can run past and hit a piece: look at that first",
+        "You're one guard short on the square: then count first and think about timing later"
+      ]
+    },
+    {
+      "id": "front-door-bishop",
+      "name": "Go for the front-door bishop",
+      "rule": "Against a king behind g3 and Bg2, trade that bishop: put queen and bishop on one diagonal and play ...Bh3.",
+      "signs": [
+        "White has castled behind g3 and Bg2, and the middle is closed",
+        "h3 is free, and your queen can stand on d7 or c8 behind the bishop",
+        "White's kingside knight isn't near g5 or f4, so nobody attacks your bishop on h3"
+      ],
+      "not_when": [
+        "White has played h3 and Kh2: take the time that cost and use it in the middle",
+        "The middle is about to open: then your own king comes first"
+      ]
+    },
+    {
+      "id": "open-the-file-first",
+      "name": "Open the file first, take later",
+      "rule": "When White takes something of yours, look at what else you can take and which line opens, before you take back.",
+      "signs": [
+        "Your h-pawn has reached h4 and there's a rook behind it",
+        "Your bishop stands on h3, so White's h-pawn can't move and nothing can shut the file",
+        "Both sides can take a piece at the same moment"
+      ],
+      "not_when": [
+        "White's capture came with check or attacks your queen",
+        "Your own king stands on the file you'd open"
+      ]
+    },
+    {
+      "id": "what-was-it-guarding",
+      "name": "What was that piece guarding?",
+      "rule": "Whenever a piece moves or takes, ask what it was guarding a move ago. That goes for White's pieces and for your own.",
+      "signs": [
+        "White's queen leaves d2 for h6: c2 and d4 have lost a guard",
+        "A knight goes from d2 to c4: e4 has lost one",
+        "Your knight on c6 can trade itself on d4, and White has a bishop on g2",
+        "The lines have just opened after a trade"
+      ],
+      "not_when": [
+        "The piece that left gives check or threatens more than you can take",
+        "The square is guarded twice: then one guard less changes nothing"
+      ]
+    },
+    {
+      "id": "break-where-the-pawn-stands",
+      "name": "Break where White's pawn stands",
+      "rule": "Push the pawn that has a white pawn to hit: ...f5 against e4, ...b5 or ...d5 against c4. Count the guards of the square first.",
+      "signs": [
+        "White's pawn stands on e4 and can't go forward any more",
+        "White's pawn stands on c4, and there's none on e4",
+        "You have at least as many guards on the square as White has attackers"
+      ],
+      "not_when": [
+        "There's no white pawn to hit: then the push only leaves squares behind",
+        "You're one guard short: bring another piece first",
+        "The pawn you want to push is guarding something else, like d6 guarding c5"
+      ]
+    },
+    {
+      "id": "the-square-no-pawn-guards",
+      "name": "The square no pawn can guard",
+      "rule": "When White's c- and e-pawn have gone past d4, that square is a hole. Put a piece on it, and have a second one ready to take back.",
+      "signs": [
+        "White has pawns on c4 and e4, and d4 is empty",
+        "The position is closed, so you have time for a long walk",
+        "A knight of yours is doing nothing on its present square"
+      ],
+      "not_when": [
+        "Only a pawn of yours can take back: then you fill your own hole",
+        "White has a pawn break coming: deal with it first"
+      ]
+    },
+    {
+      "id": "first-contact",
+      "name": "First contact",
+      "rule": "A pawn that has run far has to touch something. Name the next contact before you play anything else.",
+      "signs": [
+        "Your pawn stands on b4 or a4 and White's pawns haven't moved yet",
+        "...b3 or ...a3 can be played, and it hits a pawn next to it",
+        "Your rook stands behind the pawn that will open the file"
+      ],
+      "not_when": [
+        "The contact lets White close the wing with a pawn on a3 or c4: then compare what you get with waiting",
+        "White has a real threat against your king: answer that first"
+      ]
+    },
+    {
+      "id": "worst-piece-when-closed",
+      "name": "Closed position: move your worst piece",
+      "rule": "When the pawns are locked and nothing can be opened, find the piece that does the least and walk it to its best square.",
+      "signs": [
+        "One wing is locked, and pieces of yours still stand behind it",
+        "White needs several moves for anything that hurts",
+        "There's a square like d4 that no white pawn can guard"
+      ],
+      "not_when": [
+        "White can push e5 or f5 with a hit: look at that before you go for a walk",
+        "You still have a pawn move that opens a line for you"
+      ]
+    },
+    {
+      "id": "take-the-push-away",
+      "name": "Take the key push away",
+      "rule": "Find the one pawn move White's whole set-up is waiting for, and make it impossible. After that the pawn that couldn't move is your target.",
+      "signs": [
+        "White plays the same first moves against everything",
+        "Rook, bishop and knight all stand behind one pawn",
+        "A white pawn can step forward and hit a piece, and one step later it hits two"
+      ],
+      "not_when": [
+        "The pawn has already got there: then attack it or trade it",
+        "Stopping it gives White a square that a piece can use at once"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Exeter Chess Club, The Fianchetto: a user's guide",
+      "url": "https://exeterchessclub.org.uk/node/728",
+      "used_for": "What a bishop on g2 or g7 does for its king, and what's left when it's gone"
+    },
+    {
+      "title": "Neil McDonald, The King's Indian Attack: Move by Move (publisher's sample)",
+      "url": "https://www.newinchess.com/media/wysiwyg/product_pdf/7277.pdf",
+      "used_for": "White's plan with the push to e5"
+    },
+    {
+      "title": "IllCom, Sicilian - Hyperaccelerated Dragon (Lichess study)",
+      "url": "https://lichess.org/study/JYNtexbe/lN7sz0cR",
+      "used_for": "Black's set-ups against the quiet systems"
+    },
+    {
+      "title": "Dzagnidze - Hou Yifan, 2019",
+      "url": "https://lichess.org/epqhgHRo",
+      "used_for": "The attack on the castled king in the English"
+    },
+    {
+      "title": "Bisguier - Karpov, Olympiad 1972",
+      "url": "https://lichess.org/3fbtHZnp",
+      "used_for": "Playing against a lone pawn on d4"
+    }
+  ]
+}

@@ -1,0 +1,830 @@
+{
+ "id": "tactics-against-you-01-before-you-take",
+ "title": "You're about to take something",
+ "kind": "tactic",
+ "level": 1,
+ "side": "black",
+ "patterns": [
+  "before-you-take"
+ ],
+ "checked": "THEMES.md asks for five or six practice positions in a tactics lesson",
+ "goal": "See what your own capture opens and what it leaves behind, before you make it.",
+ "start": {
+  "moves": "1.e4 c5 2.c3 Nf6 3.e5 Nd5 4.d4 cxd4 5.cxd4 d6 6.Nf3 e6 7.Nc3 Nxc3 8.bxc3 Qc7 9.Qb3 Nd7 10.Bf4 dxe5 11.Nxe5 Bd6 12.Bg3"
+ },
+ "steps": [
+  {
+   "type": "read",
+   "title": "Five seconds before every move",
+   "text": "In real games from your openings, the move that goes wrong is very often one of your own captures. You take a knight or a pawn, it looks free or forced, and one white move later something falls. The tactic is rarely hard. With a sign saying \"Black to play, careful\", you'd have seen it. During a game nobody puts up the sign, so you need a habit that does it for you.\n\nHere it is, and the whole chapter uses it. Before you let go of a piece, ask three short questions.\n\n**What's new?** What did White's last move attack, open or leave?\n**What's loose?** Which of my pieces has no guard, or only one, with another job to do?\n**What's next?** I've played my move. Which checks, captures and hits does White have now?\n\nIf one white move touches two of your weak spots (your king counts as one), there's a puzzle on the board: stop and solve it. If not, play your move and don't worry. A check alone is harmless. A loose piece alone is harmless. One move that uses both is a trick.\n\nTry it here. New: the bishop stepped back to g3, where it still guards e5. Loose: your bishop on d6 has one guard, the queen. Next: say you trade knights on e5. White takes back with the pawn, and it hits that bishop. One hit, no second target. So play it, and look again.",
+   "arrows": [
+    "d7e5",
+    "g3e5 red",
+    "c7d6 blue"
+   ],
+   "squares": [
+    "d6"
+   ]
+  },
+  {
+   "type": "ask",
+   "at": "Nxe5 dxe5",
+   "prompt": "White has taken back, and the pawn on e5 attacks your bishop. Run the check on the move you'd like to play: what does White have after it? Then choose.",
+   "alone": "White has just taken back on e5, and the pawn attacks your bishop. Run the check on the move you'd like to play: what does White have after it? Then choose.",
+   "hints": [
+    "Your bishop and your queen both look at e5, and only one white piece guards it. Before you count any further, look at your king. Which white moves would give check?",
+    "White's queen is one step away from b5. From there she looks at e8. What else would be on her line if a piece of yours stood on e5?"
+   ],
+   "opponent": {
+    "text": "The pawn attacks the bishop on d6, and if you do nothing it takes a piece.\n\nBut White has a second wish, and it's the more interesting one: that you take on e5. Your king is still on e8, and since your knight left d7 the diagonal from b5 to e8 is open. White's queen needs one move to get there. From b5 she'd look at your king along the diagonal, and along the fifth rank at anything of yours on e5.",
+    "arrows": [
+     "e5d6 red",
+     "b3b5 red",
+     "b5e8 red",
+     "b5e5 red"
+    ],
+    "line": [
+     {
+      "m": "a6",
+      "t": "Suppose you make some other useful move."
+     },
+     {
+      "m": "exd6",
+      "t": "A pawn takes your bishop and attacks your queen as well."
+     },
+     "Qxd6",
+     {
+      "m": "Bxd6",
+      "t": "And she can't take back, because the bishop on g3 was waiting behind the pawn."
+     }
+    ]
+   },
+   "plans": [
+    {
+     "name": "The bishop steps forward to c5",
+     "tag": "main",
+     "style": "active",
+     "line": [
+      {
+       "m": "Bc5",
+       "t": "Out of the pawn's reach, and still guarded by your queen. From here it looks at f2.",
+       "arrows": [
+        "c5f2",
+        "c7c5 blue"
+       ]
+      },
+      {
+       "m": "Bb5+",
+       "t": "The check comes anyway. Look at what else it hits: nothing. So it's only a check."
+      },
+      "Bd7",
+      "O-O",
+      {
+       "m": "O-O",
+       "t": "Your king is safe, and both of your bishops are out. The pawn on e5 is still there, and now White has to look after it with pieces.",
+       "arrows": [
+        "c7e5",
+        "c5f2"
+       ]
+      }
+     ],
+     "idea": "The pawn isn't the question. The check on b5 is. As long as nothing of yours stands loose when it comes, it costs you nothing: you block, castle and carry on. On c5 the bishop is guarded, so the queen can come to b5 and hit it as well, and you just block with ...Bd7.",
+     "arrows": [
+      "d6c5",
+      "c7c5 blue",
+      "e8g8"
+     ],
+     "goal": "You're castled, the light-squared bishop has a square on d7 or c6, and White's pawns on c3 and e5 have no neighbours to help them.",
+     "choose_when": "The active square is also a guarded one. That's the whole test here: on c5 your queen covers the bishop, on e5 she'd have to cover it and mind the check at the same time.",
+     "fails_when": "The guard is busy or missing. If your queen weren't on c7, the check on b5 would win the bishop on c5 too, and then e7 is the square."
+    },
+    {
+     "name": "Back to e7",
+     "tag": "good",
+     "style": "solid",
+     "line": [
+      {
+       "m": "Be7",
+       "t": "The quiet version. Here the bishop stands next to the king, and nothing can hit it together with a check."
+      },
+      "Bb5+",
+      "Bd7",
+      {
+       "m": "Bxd7+",
+       "t": "A trade, and it's fine for you: your worst piece goes."
+      },
+      "Qxd7",
+      "O-O",
+      {
+       "m": "O-O",
+       "t": "Level, and easy to play. Your rooks go to c8 and d8 and look at c3 and the open file.",
+       "arrows": [
+        "a8c8",
+        "c8c3"
+       ]
+      }
+     ],
+     "idea": "You take the bishop out of the pawn's way and out of every double attack at once. The king is covered along the e-file, castling comes next, and none of your pieces needs a guard. White's c3 pawn can't be protected by another pawn, so you'll always have something to aim at.",
+     "arrows": [
+      "d6e7",
+      "e8g8"
+     ],
+     "goal": "King castled, rooks on c8 and d8, and White tied to the pawn on c3.",
+     "choose_when": "You'd rather have no loose ends at all. It's the move to choose when you've seen the danger and don't want to calculate it.",
+     "fails_when": "White gets time to turn the e5 pawn into an attack with Bd3 and Qc2, looking at h7. Castle, but keep an eye on that diagonal."
+    }
+   ],
+   "mistakes": [
+    {
+     "move": "Bxe5",
+     "tempting": "You counted, and the count is right: your bishop and queen both hit e5, and only the g3 bishop guards it. Two against one, and a pawn for free. Most players at your level take.",
+     "why": "Counting works when White has to take back at once. White doesn't. The queen checks on b5 first, and now the same queen hits your king and your bishop. The bishop does have a guard, your own queen, but White has two attackers on it and you've just lost a move to the check. It ends with a bishop gone for a pawn.",
+     "line": [
+      {
+       "m": "Bxe5",
+       "t": "Now two things stand on lines that meet in b5: the king on e8 and the bishop on e5."
+      },
+      {
+       "m": "Qb5+",
+       "t": "One move, two targets.",
+       "arrows": [
+        "b5e8 red",
+        "b5e5 red",
+        "g3e5 red"
+       ]
+      },
+      {
+       "m": "Bd7",
+       "t": "You have to do something about the check."
+      },
+      {
+       "m": "Qxe5",
+       "t": "And White takes the bishop. Your queen can trade herself, but the piece is gone."
+      },
+      "Qxe5+",
+      {
+       "m": "Bxe5",
+       "t": "White is a bishop up for a pawn."
+      }
+     ],
+     "arrows": [
+      "d6e5",
+      "b3b5 red",
+      "b5e8 red",
+      "b5e5 red"
+     ]
+    }
+   ],
+   "ideas": [
+    {
+     "text": "After ...Bxe5 White has Qb5+, which hits the king and the bishop at once",
+     "match": [
+      "Qb5",
+      "b5",
+      "check",
+      "fork",
+      "double",
+      "both",
+      "king"
+     ]
+    },
+    {
+     "text": "Move the bishop to a safe square and castle",
+     "match": [
+      "c5",
+      "e7",
+      "castle",
+      "castling",
+      "safe",
+      "retreat",
+      "step",
+      "move the bishop",
+      "away"
+     ]
+    },
+    {
+     "text": "Counting attackers isn't enough if White can check first",
+     "match": [
+      "count",
+      "attackers",
+      "first",
+      "in between",
+      "before",
+      "not free",
+      "isn't free",
+      "trap",
+      "bait"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "ask",
+   "start": {
+    "moves": "1.e4 c5 2.Nf3 g6 3.d4 cxd4 4.Nxd4 Nc6 5.c4 Bg7 6.Be3 d6 7.Nc3 Nf6 8.Be2 O-O 9.O-O Bd7 10.Rc1 a6 11.a3 Qc7 12.Nd5"
+   },
+   "prompt": "The Maroczy Bind, from a real game. White's knight has just landed on d5 and attacks your queen, and your own knight could take it. What do you play, and what did the check tell you?",
+   "hints": [
+    "Play ...Nxd5 in your head and let the c-pawn take back. Which line on the board was closed before and is open now?",
+    "White has a rook on c1. Follow the c-file all the way up and see who's standing on it."
+   ],
+   "opponent": {
+    "text": "The knight attacks your queen, and it also looks at b6, from where it would hit your rook on a8. So the queen has to choose her square with care.\n\nWhat White really hopes for is a trade on d5. The pawn on c4 takes back, and that pawn was the only thing standing between the rook on c1 and your half of the c-file.",
+    "arrows": [
+     "d5c7 red",
+     "d5b6 red",
+     "c4d5 red",
+     "c1c7 red"
+    ]
+   },
+   "plans": [
+    {
+     "name": "The queen goes home",
+     "tag": "main",
+     "style": "solid",
+     "line": [
+      {
+       "m": "Qd8",
+       "t": "Off the c-file, with an eye on b6 and a second guard for e7.",
+       "arrows": [
+        "d8b6 blue",
+        "d8e7 blue"
+       ]
+      },
+      {
+       "m": "Nxc6",
+       "t": "If White starts trading, it's no worry any more."
+      },
+      {
+       "m": "Bxc6",
+       "t": "The bishop takes back and hits d5 and e4.",
+       "arrows": [
+        "c6d5",
+        "c6e4"
+       ]
+      },
+      {
+       "m": "Bb6",
+       "t": "White looks for a target and hits the queen again."
+      },
+      {
+       "m": "Qd7",
+       "t": "She stays next to e7, and nothing is hanging."
+      },
+      "Bd4",
+      {
+       "m": "Rab8",
+       "t": "White's pieces are active, but there's no threat left. You're in an ordinary Maroczy with a little less space."
+      }
+     ],
+     "idea": "You can take on d5 later, if you still want to. First the queen leaves the line that's about to open. On d8 she guards e7, so the knight on d5 has nothing to take there, and she covers b6, so it has nothing to jump to. It looks like a lost move. It costs you far less than the capture.",
+     "arrows": [
+      "c7d8",
+      "d8b6 blue",
+      "d8e7 blue"
+     ],
+     "goal": "White's knight on d5 stands there alone, with nothing to hit. Then you choose the moment to trade it.",
+     "choose_when": "A white knight arrives on d5 and your queen is on a square where she can be hit twice: by the knight now, and along the file after a trade.",
+     "fails_when": "White already threatens something bigger than your queen's comfort. Here nothing else is attacked, so there's time to go home."
+    }
+   ],
+   "mistakes": [
+    {
+     "move": "Nxd5",
+     "tempting": "The knight attacks your queen, and taking it is the reflex: one move, and the attacker is gone. About half of the players around 1800 do it.",
+     "why": "Look at what the capture opens. The c-pawn takes back and the rook on c1 suddenly sees your half of the file. The new pawn attacks your knight on c6, and the knight can't leave, because your queen is behind it and nobody guards her. One pawn move, two problems, and you can only solve one.",
+     "line": [
+      {
+       "m": "Nxd5",
+       "t": "The attacker is gone."
+      },
+      {
+       "m": "cxd5",
+       "t": "And the file is open. The pawn hits your knight, and the rook looks through that knight at your queen.",
+       "arrows": [
+        "d5c6 red",
+        "c1c7 red"
+       ]
+      },
+      {
+       "m": "Nxd4",
+       "t": "If the knight takes something on its way out..."
+      },
+      {
+       "m": "Rxc7",
+       "t": "...the queen falls. (If she steps aside instead, dxc6 wins a piece.)"
+      },
+      "Nxe2+",
+      {
+       "m": "Qxe2",
+       "t": "You've had two pieces for a queen and a knight."
+      }
+     ],
+     "arrows": [
+      "f6d5",
+      "c4d5 red",
+      "c1c7 red"
+     ]
+    },
+    {
+     "move": "Qc8",
+     "tempting": "It leaves the knight's attack and keeps the bishop on d7 guarded.",
+     "why": "She's still on the c-file, and now nobody covers b6. The knight jumps there and hits your queen and the rook on a8 together. That's the same knight and the same question: which squares can it reach next?",
+     "line": [
+      "Qc8",
+      {
+       "m": "Nb6",
+       "t": "Queen and rook, one knight.",
+       "arrows": [
+        "b6c8 red",
+        "b6a8 red"
+       ]
+      },
+      "Qc7",
+      {
+       "m": "Nxa8",
+       "t": "White wins a rook for a knight."
+      },
+      "Rxa8"
+     ],
+     "arrows": [
+      "c7c8",
+      "d5b6 red",
+      "b6a8 red"
+     ]
+    }
+   ],
+   "ideas": [
+    {
+     "text": "Taking on d5 opens the c-file for White's rook, against my queen",
+     "match": [
+      "c-file",
+      "c file",
+      "file",
+      "c1",
+      "rook",
+      "opens",
+      "open"
+     ]
+    },
+    {
+     "text": "The queen goes back to d8, where she guards b6 and e7",
+     "match": [
+      "Qd8",
+      "d8",
+      "home",
+      "back",
+      "retreat",
+      "b6",
+      "e7"
+     ]
+    },
+    {
+     "text": "After cxd5 my knight on c6 is attacked and can't move",
+     "match": [
+      "c6",
+      "cxd5",
+      "pinned",
+      "pin",
+      "knight can't move",
+      "attacked"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "ask",
+   "start": {
+    "moves": "1.e4 c5 2.Nf3 g6 3.d4 cxd4 4.Nxd4 Nc6 5.c4 Bg7 6.Be3 d6 7.Nc3 Nf6 8.Be2 O-O 9.O-O Bd7 10.Rc1 a6 11.Nd5"
+   },
+   "prompt": "One small change: this time your queen is still on d8 when the knight lands on d5. Run the check again. Is there a trick to worry about, or can you do something with the moment?",
+   "alone": "White's knight has just jumped from c3 to d5. Run the check. Is there a trick to worry about, or can you do something with the moment?",
+   "hints": [
+    "What's new works both ways. The knight went to d5. What was it guarding on c3?",
+    "Look at White's pawns in the centre, one at a time, and count their guards."
+   ],
+   "opponent": {
+    "text": "White wants the same things as before: a trade on d5 that opens the c-file, or a jump to b6. But your queen isn't on that file, and she covers b6. The knight attacks e7 as well, and that pawn has two guards. So this time the jump threatens nothing at once. It only looks as if it does.",
+    "arrows": [
+     "d5e7 red",
+     "d5f6 red",
+     "c1c6 red"
+    ]
+   },
+   "plans": [
+    {
+     "name": "Take what the knight left behind",
+     "tag": "main",
+     "style": "active",
+     "line": [
+      {
+       "m": "Nxe4",
+       "t": "The knight on c3 was the only guard of e4. Now it's on d5, and the pawn is free. Your g7 bishop also gets a clear view of d4.",
+       "arrows": [
+        "g7d4",
+        "c6d4"
+       ]
+      },
+      {
+       "m": "Bf3",
+       "t": "White hits your knight and hopes to win the pawn back."
+      },
+      {
+       "m": "Bxd4",
+       "t": "Trade first. Look at what's next: the bishop on f3 can take the knight, or the one on e3 can take back, but not both."
+      },
+      "Bxe4",
+      {
+       "m": "Bxe3",
+       "t": "Every white capture is answered by one of yours."
+      },
+      "Nxe3",
+      {
+       "m": "Rc8",
+       "t": "The dust has settled, and you're a pawn up."
+      }
+     ],
+     "idea": "You did the check, and it came out clean. After ...Nxe4 White has no check, and no capture that hits a second thing. So the pawn really is free. This is the same question that saved you a moment ago, and here it wins you a pawn: a piece that arrives somewhere has left somewhere.",
+     "arrows": [
+      "f6e4",
+      "g7d4 blue",
+      "c6d4 blue"
+     ],
+     "squares": [
+      "e4"
+     ],
+     "goal": "A pawn up, with the pieces on d4 and e3 traded and White's c4 pawn next in line.",
+     "choose_when": "A white knight jumps to d5 and nobody has taken over the guard of e4. If White had played f3 first, this wouldn't work.",
+     "fails_when": "Your queen is loose or stands on a line with a white rook. That was the last position: with the queen on c7, ...Nxe4 simply loses her."
+    }
+   ],
+   "mistakes": [
+    {
+     "move": "e6",
+     "tempting": "It asks the knight what it's doing on d5, and that's a sensible question in many positions.",
+     "why": "White trades on c6, and then the knight jumps to b6 with a hit on your rook. That costs you the move you needed for e4. White guards the pawn with f3, and your own pawn on d6 has lost its neighbour. When something is free, the slow question can wait.",
+     "line": [
+      "e6",
+      {
+       "m": "Nxc6",
+       "t": "White trades the attacked knight."
+      },
+      {
+       "m": "Bxc6",
+       "t": "You take back and hit e4 again."
+      },
+      {
+       "m": "Nb6",
+       "t": "But the other knight leaves with a hit on your rook.",
+       "arrows": [
+        "b6a8 red"
+       ]
+      },
+      "Rb8",
+      {
+       "m": "f3",
+       "t": "Now e4 has a guard, and the chance is gone."
+      }
+     ],
+     "arrows": [
+      "e7e6",
+      "d5b6 red",
+      "b6a8 red"
+     ]
+    }
+   ],
+   "also_fine": [
+    {
+     "move": "Nxd5",
+     "why": "Safe this time, because your queen isn't on the c-file. The captures on d5 and d4 end about level. But it lets White off, when a pawn was there to be taken."
+    },
+    {
+     "move": "Rc8",
+     "why": "A useful move and no accident. It just doesn't use the chance: next move White guards e4 with f3."
+    },
+    {
+     "move": "Nxd4",
+     "why": "A normal trade in the Maroczy, and a sound one. White takes back with the bishop and e4 stays on the board."
+    }
+   ],
+   "ideas": [
+    {
+     "text": "The knight left c3, so nobody guards e4",
+     "match": [
+      "e4",
+      "left",
+      "guard",
+      "undefended",
+      "free",
+      "hanging",
+      "loose"
+     ]
+    },
+    {
+     "text": "My queen on d8 isn't on the c-file, so the trick is off",
+     "match": [
+      "d8",
+      "c-file",
+      "c file",
+      "queen",
+      "not on",
+      "safe",
+      "no trick",
+      "false alarm"
+     ]
+    },
+    {
+     "text": "After ...Nxe4 White has no check and no double hit",
+     "match": [
+      "no check",
+      "nothing",
+      "check",
+      "next",
+      "double",
+      "Nxe4",
+      "take"
+     ]
+    }
+   ]
+  }
+ ],
+ "takeaway": {
+  "rule": "Before you take, ask what your piece leaves and what the capture opens: if White's next move can touch two things at once, don't.",
+  "signs": [
+   "Your king is still in the middle, and a line to it is open",
+   "The piece you're about to take with was guarding something",
+   "A white pawn will take back, and there's a rook behind that pawn",
+   "The pawn looks completely free"
+  ],
+  "not_when": [
+   "White has no check and no double hit after your capture. Then take it: an undefended pawn is worth having.",
+   "White's last move left something behind. The check is there to win you things as well."
+  ]
+ },
+ "practice": [
+  {
+   "id": "p1",
+   "pattern": "before-you-take",
+   "side": "black",
+   "start": {
+    "fen": "r3k2r/pp2qpbp/4b1p1/3p4/3P4/8/PP1NBPPP/R2Q1RK1 b kq - 0 13"
+   },
+   "prompt": "White has just taken back on d4. Your move.",
+   "answers": [
+    "O-O",
+    "Qb4"
+   ],
+   "line": [
+    "O-O",
+    {
+     "m": "Nf3",
+     "t": "Now the pawn has a guard."
+    },
+    {
+     "m": "Qb4",
+     "t": "And your queen takes the square White's queen was dreaming of. She looks at b2 and d4.",
+     "arrows": [
+      "b4b2",
+      "b4d4"
+     ]
+    }
+   ],
+   "why": "The pawn on d4 has no guard, and that's what makes it bait. After ...Bxd4 the queen checks on a4, and along the fourth rank she looks at your bishop, which has no guard either: Qa4+, then Qxd4. Castle first. Then there's no check, and d4 is still a pawn that needs looking after. ...Qb4 is just as good, because it takes the a4 square and the fourth rank away.",
+   "arrows": [
+    "g7d4",
+    "d1a4 red",
+    "a4e8 red",
+    "a4d4 red"
+   ],
+   "squares": [
+    "d4"
+   ],
+   "from": "Kyle_Broflovskii - Sir_davvos, Lichess blitz, 2026",
+   "url": "https://lichess.org/game/jVfc8Wu4#25"
+  },
+  {
+   "id": "p2",
+   "pattern": "before-you-take",
+   "side": "black",
+   "start": {
+    "fen": "rn1qk1nr/pp1b2bp/4p3/1BppN3/8/8/PPPP2PP/RNBQ1RK1 b kq - 1 10"
+   },
+   "prompt": "White has left a bishop and a knight where you could take them. What do you play?",
+   "answers": [
+    "Nf6",
+    "Qh4"
+   ],
+   "line": [
+    {
+     "m": "Nf6",
+     "t": "The square h5 is covered, and both white pieces are still attacked.",
+     "arrows": [
+      "f6h5"
+     ]
+    },
+    "Bxd7+",
+    "Nbxd7",
+    "Nxd7",
+    {
+     "m": "Qxd7",
+     "t": "Level. White's initiative is gone, and you have the pawns in the centre."
+    }
+   ],
+   "why": "Both pieces are bait for the same reason: White has a check on h5. After ...Bxe5 it hits the king and the bishop. After ...Bxb5 the queen goes on to f7 and takes the bishop on g7. One quiet developing move covers h5, and suddenly White is the one with two pieces hanging.",
+   "arrows": [
+    "g8f6",
+    "f6h5",
+    "d1h5 red",
+    "h5e8 red"
+   ],
+   "squares": [
+    "h5"
+   ],
+   "from": "ThirdAct - luwildhit1959, Lichess blitz, 2026",
+   "url": "https://lichess.org/game/ZxnWat1a#19"
+  },
+  {
+   "id": "p3",
+   "pattern": "before-you-take",
+   "side": "black",
+   "start": {
+    "fen": "r2q1r2/pp3pkp/4b1p1/3N3n/8/5P2/PPPQ2P1/2KR1B1R b - - 0 15"
+   },
+   "prompt": "White's knight has just taken a pawn on d5. Your move.",
+   "answers": [
+    "Bxd5"
+   ],
+   "line": [
+    {
+     "m": "Bxd5",
+     "t": "The cheaper piece goes to the square where White's rook is looking."
+    },
+    "Qxd5",
+    {
+     "m": "Qxd5",
+     "t": "The queens come off, and the danger with them."
+    },
+    "Rxd5",
+    {
+     "m": "Nf6",
+     "t": "The rook has to move, and your knight is out of the pawns' reach."
+    }
+   ],
+   "why": "Two of your pieces can take back. If the queen does, she stands on the d-file with White's queen and rook in front of her, and White's queen can step off that file with check: Qc3+, and the rook takes your queen. The bishop has no such problem.",
+   "arrows": [
+    "e6d5",
+    "d1d5 red",
+    "d2c3 red",
+    "c3g7 red"
+   ],
+   "from": "Sparsh_mastero - Rasta200, Lichess blitz, 2026",
+   "url": "https://lichess.org/game/PhZMzRyU#29"
+  },
+  {
+   "id": "p4",
+   "pattern": "before-you-take",
+   "side": "black",
+   "start": {
+    "fen": "rnbq1rk1/pp2bpp1/5n1p/2Pp4/7B/2NBP3/PPQ2PPP/R3K1NR b KQ - 0 10"
+   },
+   "prompt": "A Queen's Gambit. White has just taken on c5 and is a pawn up for the moment. What do you play?",
+   "answers": [
+    "Nbd7",
+    "Nc6",
+    "Be6",
+    "d4",
+    "Qa5"
+   ],
+   "line": [
+    {
+     "m": "Nbd7",
+     "t": "The knight that isn't doing anything goes for the pawn.",
+     "arrows": [
+      "d7c5"
+     ]
+    },
+    "Nge2",
+    {
+     "m": "Nxc5",
+     "t": "The pawn is back, the bishop is still on e7, and your knight looks at d3.",
+     "arrows": [
+      "c5d3",
+      "e7f6 blue"
+     ]
+    },
+    "O-O",
+    "Be6"
+   ],
+   "why": "You'll get the pawn back, so there's no hurry. The natural ...Bxc5 leaves f6 with only the queen behind it: White takes there, your queen takes back, and now nobody guards d5. Nxd5 comes with a hit on her. Use a piece that has no other job. (...Nc6, ...Be6, ...d4 and ...Qa5 all keep the bishop at home too.)",
+   "arrows": [
+    "b8d7",
+    "h4f6 red",
+    "c3d5 red",
+    "e7f6 blue"
+   ],
+   "squares": [
+    "d5"
+   ],
+   "from": "Caruana - Sarana, Chess.com Rapid Chess Championship, 2022",
+   "url": "https://lichess.org/broadcast/chesscom-rapid-chess-championship-2022--finals/quarterfinals/8xSPu6AE/qA7mpXJi#19"
+  },
+  {
+   "id": "p5",
+   "pattern": "before-you-take",
+   "side": "white",
+   "start": {
+    "fen": "r1bqk2r/pp2ppbp/3p2p1/2pP4/4n3/2P2N2/PP2BPPP/R1BQ1RK1 w kq - 0 11"
+   },
+   "prompt": "Sit on the other side for a moment. Black's knight has just won a pawn and sits on e4. What do you play?",
+   "answers": [
+    "Qa4+"
+   ],
+   "line": [
+    {
+     "m": "Qa4+",
+     "t": "Check along one line, the knight along the other.",
+     "arrows": [
+      "a4e8",
+      "a4e4"
+     ]
+    },
+    "Bd7",
+    {
+     "m": "Qxe4",
+     "t": "A piece for a pawn."
+    }
+   ],
+   "why": "This is what White sees when you grab on e4 with your king on e8. The knight has no guard, the diagonal from a4 is open, and the queen uses both at once. Next time you're about to take that pawn, look at a4 first.",
+   "arrows": [
+    "d1a4",
+    "a4e8",
+    "a4e4"
+   ],
+   "from": "Lichess puzzle ER6Uh",
+   "url": "https://lichess.org/training/ER6Uh"
+  },
+  {
+   "id": "p6",
+   "pattern": "before-you-take",
+   "side": "black",
+   "start": {
+    "fen": "r2q1rk1/pp2ppbp/2npbnp1/3N4/4P3/1N2B3/PPP1BPPP/R2Q1RK1 b - - 3 10"
+   },
+   "prompt": "White's knight has just gone to d5. Your move.",
+   "answers": [
+    "Nxe4"
+   ],
+   "line": [
+    {
+     "m": "Nxe4",
+     "t": "Nobody guards it any more.",
+     "arrows": [
+      "e4c5 blue"
+     ]
+    },
+    "c3",
+    {
+     "m": "f5",
+     "t": "And the knight has a pawn behind it."
+    },
+    "f3",
+    {
+     "m": "Nf6",
+     "t": "A pawn up. White has some activity for it, but no trick."
+    }
+   ],
+   "why": "The check comes out clean, so take. The knight left c3, and e4 lost its only guard. Your queen stands at home, e7 has two guards, and after ...Nxe4 White has no check and no double hit. Not every free pawn is bait. Swapping on d5 first would close the question in White's favour: the e-pawn takes back, attacks your knight and is no longer loose.",
+   "arrows": [
+    "f6e4",
+    "g7b2 blue"
+   ],
+   "squares": [
+    "e4"
+   ],
+   "from": "aprendizagem2 - guz2015ai, Lichess rapid, 2026",
+   "url": "https://lichess.org/game/FHy9fRba#19"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Dan Heisman, Passive vs Basic Hope Chess",
+   "url": "https://www.chess.com/article/view/passive-vs-basic-hope-chess",
+   "used_for": "Looking at the opponent's checks, captures and threats after your intended move, on every move"
+  },
+  {
+   "title": "Ward Farnsworth, The Loose Piece (Chess Tactics)",
+   "url": "https://chesstactics.org/introductory-matters/the-elements-of-tactics_a-primer/the-loose-piece/1_3_2_1.html",
+   "used_for": "What counts as a loose piece, and why loose pieces invite forks"
+  },
+  {
+   "title": "Oleg1511 - melksham, Lichess blitz, 2026",
+   "url": "https://lichess.org/game/qnZGbxjk#25",
+   "used_for": "The first question"
+  },
+  {
+   "title": "Gwaeldir - omer273458, Lichess blitz, 2026",
+   "url": "https://lichess.org/game/Zunm2ZAS#23",
+   "used_for": "The second question"
+  }
+ ]
+}

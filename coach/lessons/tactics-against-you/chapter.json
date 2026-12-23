@@ -1,0 +1,168 @@
+{
+ "id": "tactics-against-you",
+ "title": "White's tricks, seen before they happen",
+ "group": "tactics",
+ "order": 19,
+ "blurb": "The tricks White gets against your openings, each one by the sign that gives it away. You'll learn a short check that tells you when there's a puzzle on the board, and when you can just play your move.",
+ "maps": [
+  {
+   "title": "One position, and everything the check looks at",
+   "start": {
+    "moves": "1.e4 c5 2.Nf3 g6 3.d4 cxd4 4.Nxd4 Bg7 5.Nc3 Nc6 6.Be3 Nf6 7.Bc4 Qa5 8.O-O"
+   },
+   "arrows": [
+    "e4e5 red",
+    "c3d5 red",
+    "c4f7 red",
+    "d4b3 red"
+   ],
+   "squares": [
+    "a5",
+    "f6"
+   ],
+   "you": [
+    "What's new? What did White's last move attack, open or leave?",
+    "What's loose? Which of your pieces has no guard, or only one, with another job to do?",
+    "What's next? Play your move in your head. Which checks, captures and hits does White have then?",
+    "If one white move touches two of your weak spots, stop and solve it. If not, play your move."
+   ],
+   "them": [
+    "The e-pawn to e5, against your knight on f6",
+    "A knight to d5, against your queen and the pawn on e7",
+    "A bishop taking on f7, when a knight check follows",
+    "A knight to b3, a pawn to b4 or a bishop to d2, against your queen",
+    "A queen to a4, b5, b3 or d4, when your king's line is open and something is loose"
+   ],
+   "trades": [
+    "Trading White's knight from c3 or d4 takes most of these tricks away",
+    "Keep your bishop on g7: when it goes, your king and the long diagonal become targets",
+    "Trade queens when yours is the one being chased"
+   ],
+   "endgame": "With the queens off, nearly all of these tricks are gone. If you've come through the middlegame without losing anything, your better pawns count."
+  }
+ ],
+ "patterns": [
+  {
+   "id": "before-you-take",
+   "name": "You're about to take something",
+   "rule": "Before you take, ask what your piece leaves and what the capture opens: if White's next move can touch two things at once, don't.",
+   "signs": [
+    "Your king is still in the middle, and a line to it is open",
+    "The piece you're about to take with was guarding something",
+    "A white pawn will take back, and there's a rook behind that pawn",
+    "The pawn looks completely free"
+   ],
+   "not_when": [
+    "White has no check and no double hit after your capture. Then take it: an undefended pawn is worth having.",
+    "White's last move left something behind. The check is there to win you things as well."
+   ]
+  },
+  {
+   "id": "open-line-loose-piece",
+   "name": "A line to your king is open, and something's loose",
+   "rule": "Before you move, put White's queen on a4, b5, b3 and d4 in your head: if she'd hit your king and something without a guard, take one of the two away first.",
+   "signs": [
+    "Your d-pawn has moved and your king is still on e8",
+    "The dark-squared bishops are gone, and your king or a rook stands on the long diagonal",
+    "A knight or a pawn of yours has no guard and stands on the fourth rank, the a-file or the diagonal from g1 to a7",
+    "White's bishop is on c4, and nobody guards your pawn on b7"
+   ],
+   "not_when": [
+    "The second target has a guard. Then the check is only a check, and you block it.",
+    "You can answer the double hit with one of your own, such as a knight on a5 against a queen on b3 and a bishop on c4."
+   ]
+  },
+  {
+   "id": "e5-hits-f6",
+   "name": "Your knight is on f6, and nothing stops e5",
+   "rule": "With a knight on f6, ask before every move: if the pawn comes to e5 now, what do I do? If you have no good answer, deal with the reason first.",
+   "signs": [
+    "Your knight is pinned to your queen by a bishop on g5",
+    "Your d-pawn can't take on e5, because a white rook looks at your queen behind it",
+    "Your other knight has been traded on c6, so nobody takes on e5",
+    "White has a bishop or the queen on f3, and the line to c6 or b7 opens when the e-pawn moves"
+   ],
+   "not_when": [
+    "Your knight on c6 or your d-pawn can simply take the pawn.",
+    "Your knight can leave with a hit, and the pawn on e5 has too few guards."
+   ]
+  },
+  {
+   "id": "knight-to-d5",
+   "name": "A white knight that can reach d5",
+   "rule": "When a white knight can reach d5, keep a piece that can take it there, and don't leave your queen without a guard on a line it would open.",
+   "signs": [
+    "White's queen on d2 and yours on a5, with a knight on c3 between them",
+    "Your queen on c7 or b6, where a knight on d5 hits her",
+    "The pawn on e7 has one guard, and your king stands on g8, so a capture there is check",
+    "You're about to move the knight from f6"
+   ],
+   "not_when": [
+    "Your queen has a guard. Then take the knight.",
+    "White's queen isn't on the line the knight opens. Then the jump only offers a trade."
+   ]
+  },
+  {
+   "id": "queen-runs-out",
+   "name": "Your queen has gone for a walk",
+   "rule": "When your queen is out, count her exits before every move: two is fine, one is a warning, none means this move is about her.",
+   "signs": [
+    "White's b-pawn can go to b4, and a knight or a rook supports it",
+    "A white knight covers the squares behind her, such as b6 and c7",
+    "Your own pawns stand on a6 and b7, so her way home is narrow",
+    "White's queen on d2 looks at her through a knight on c3"
+   ],
+   "not_when": [
+    "One of your attacked pieces can leave with a check. Then you're the one who gains time.",
+    "The pawn that attacks her leaves something hanging that she can take."
+   ]
+  },
+  {
+   "id": "bishop-sees-f7",
+   "name": "A white bishop looks at f7",
+   "rule": "When a white bishop looks at f7, ask what comes after your king takes: a knight check that hits something, your queen without a guard, or a queen check. If it's none of them, take the bishop.",
+   "signs": [
+    "Your bishop is about to go to g4 or f5 with nothing guarding it",
+    "White's knight on f3 can jump to g5, and White's queen or a rook stands behind it",
+    "The queens face each other on the d-file, and your king is her only guard",
+    "Your rook has left f8, and White has an open f-file"
+   ],
+   "not_when": [
+    "White has only a queen and a knight in play, and nothing of yours hangs. Take, find the one threat, answer it.",
+    "Your knight stands on f6 and guards g4, and your king has castled."
+   ]
+  },
+  {
+   "id": "one-line",
+   "name": "Your queen and a white bishop on one line",
+   "rule": "If a white bishop looks at your queen through a white piece, that piece has a free move: take it, or leave the line before it's used.",
+   "signs": [
+    "Your queen on b6, White's bishop on e3 and a white knight on d4",
+    "The knight in between can reach f5, c6 or e6 with a hit",
+    "White has just guarded b2, so your queen has nothing to take there",
+    "Your bishop on g7 or your knight on c6 has only one guard"
+   ],
+   "not_when": [
+    "You can take the bishop at the other end of the line, or the piece in between.",
+    "Your queen can leave with a check. Then you win the time that White was counting on."
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "title": "Dan Heisman, \"Passive vs Basic Hope Chess\"",
+   "url": "https://www.chess.com/article/view/passive-vs-basic-hope-chess",
+   "used_for": "checking the opponent's checks, captures and threats after your intended move, every move"
+  },
+  {
+   "title": "Ward Farnsworth, \"The Loose Piece\" (chesstactics.org)",
+   "url": "https://chesstactics.org/introductory-matters/the-elements-of-tactics_a-primer/the-loose-piece/1_3_2_1.html",
+   "used_for": "what makes a double attack work"
+  },
+  {
+   "title": "\"Seeds of tactical destruction\" (Hutch's chess blog)",
+   "url": "https://newshutzchess.blogspot.com/2012/06/seeds-of-tactical-destruction.html",
+   "used_for": "the list of warning signs"
+  }
+ ]
+}

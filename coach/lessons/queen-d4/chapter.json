@@ -1,0 +1,297 @@
+{
+  "id": "queen-d4",
+  "title": "White takes back with the queen: 4.Qxd4",
+  "group": "openings",
+  "order": 4,
+  "lines": [
+    "1.e4 c5 2.Nf3 g6 3.d4 cxd4 4.Qxd4",
+    "1.e4 c5 2.Nc3 g6 3.d4 cxd4 4.Qxd4"
+  ],
+  "blurb": "White's queen comes out on move four, straight at your rook. You'll learn to chase her with a purpose, to break up the pawn on e5, and to play the quiet middlegames that come afterwards.",
+  "maps": [
+    {
+      "title": "The pawn on e5",
+      "start": {
+        "moves": "1.e4 c5 2.Nf3 g6 3.d4 cxd4 4.Qxd4 Nf6 5.e5 Nc6 6.Qa4 Nd5 7.Qe4 Nb6 8.Nc3 Bg7 9.Bf4"
+      },
+      "arrows": [
+        "d7d5",
+        "f4e5 red",
+        "e1c1 red"
+      ],
+      "squares": [
+        "e5 red"
+      ],
+      "you": [
+        "Break up the pawn on e5 before White's pieces stand behind it. Use ...d5 when that hits the queen on e4, and ...d6 while no white rook stands on d1.",
+        "Get the c8 bishop out. Your d-pawn shuts it in, and once the break has come, f5 is a fine square: it looks at the queen and at c2.",
+        "When White castles long, put your rooks on the files the break has opened, and look for a knight's jump to b4 or c4.",
+        "...f6 is the break for one special case. Sindarov played it against Gukesh in the 2026 title match, with White's own bishop on d2 blocking the d-file. With the bishop on f4 it's a mistake: White checks on c4, and if you block with the e-pawn it falls, because the rook pins the d-pawn that should take back."
+      ],
+      "them": [
+        "Castle long and put a rook opposite your queen, so that your d-pawn can't move any more.",
+        "Run with the h-pawn, and push e5-e6 to break up your king's cover.",
+        "Swap queens as soon as you've given a pawn."
+      ],
+      "trades": [
+        "With level pawns, swapping queens suits you. White is ahead in time, and that counts for less without queens.",
+        "A pawn down, keep the queens on and keep making threats.",
+        "Keep your g7 bishop, unless giving it up wins something in the next move."
+      ],
+      "endgame": "If the e5 pawn has gone for your d-pawn, you have the only centre pawn. In an ending that's small but it lasts: your king comes to the middle behind it, and White has to do everything with the queenside pawns."
+    },
+    {
+      "title": "The only pawn in the centre",
+      "start": {
+        "moves": "1.e4 c5 2.Nf3 g6 3.d4 cxd4 4.Qxd4 Nf6 5.e5 Nc6 6.Qc3 Ne4 7.Qe3 d5 8.exd6 Nxd6 9.Nc3 Bg7 10.Bd3 O-O 11.O-O"
+      },
+      "arrows": [
+        "c8f5",
+        "f5d3",
+        "d8c7 blue",
+        "f1d1 red"
+      ],
+      "squares": [
+        "d4"
+      ],
+      "you": [
+        "Swap off the bishop on d3: with ...Bf5, or with a knight on b4.",
+        "Take your queen off the d-file before a white rook gets there. Your d6 knight is only a shield as long as it stays.",
+        "Then put a knight on d4 and play ...e5 behind it. That's your extra centre pawn at work."
+      ],
+      "them": [
+        "A rook to d1, against your queen and the knight in front of her.",
+        "A knight to d5 or b5, and b2-b3 with a bishop on b2 to blunt your g7 bishop."
+      ],
+      "trades": [
+        "The d3 bishop for almost anything: it's White's best attacker.",
+        "Queens are happy to go.",
+        "Don't give the g7 bishop just to double some pawns."
+      ],
+      "endgame": "Your c-file is half open and White's c-pawn stands on it, so a rook on c8 has a target. The e-pawn can wait. It's the one that may become a passed pawn later."
+    },
+    {
+      "title": "When the bishop comes to b5",
+      "start": {
+        "moves": "1.e4 c5 2.Nf3 g6 3.d4 cxd4 4.Qxd4 Nf6 5.Bb5 a6 6.Ba4 b5 7.Bb3 Nc6"
+      },
+      "arrows": [
+        "c6d4",
+        "f3e5 red",
+        "b3f7 red"
+      ],
+      "squares": [
+        "f7 red"
+      ],
+      "checked": "The other lines named in the text (6.e5 and the ending) were checked move by move in coach/research/queen-d4.md.",
+      "you": [
+        "Ask the bishop at once with 5...a6. This is the move your trainer teaches.",
+        "After 6.e5 axb5 7.exf6 don't take back yet. Hit the queen with 7...Nc6 first, and take later. It's the rule from the first lesson.",
+        "After 6.Ba4 b5 7.Bb3 Nc6 you've gained two moves on the queenside: ...Bg7, castle, ...d6 and ...Bb7, with a knight going to a5."
+      ],
+      "them": [
+        "Take on c6 as soon as a knight comes there, so that it never gets to hit the queen for free.",
+        "Push the e-pawn while your f6 knight is short of squares.",
+        "There's one trap to know. After 7.Bb3 Nc6 White can play 8.Ne5 and leave the queen to be taken. Take the knight, not the queen: 8...Nxd4 allows 9.Bxf7, and that's mate."
+      ],
+      "trades": [
+        "Queens can go: you have two bishops and the open a-file.",
+        "Don't hurry to take the bishop on b3. White takes back with the a-pawn and gets that file."
+      ],
+      "endgame": "After the queens have gone your b-pawns are doubled, and it hardly matters. A pawn on b4 keeps White's knight away from c3, a rook comes to a6, and ...d5 opens the board for your two bishops, even if it costs a pawn."
+    }
+  ],
+  "patterns": [
+    {
+      "id": "bigger-threat",
+      "name": "Answer a threat with a bigger one",
+      "rule": "When something of yours is attacked, look for something worth more to attack before you move it.",
+      "signs": [
+        "Your attacked piece is worth less than a piece you can hit this move",
+        "White's queen stands within reach of a knight or a pawn"
+      ],
+      "not_when": [
+        "The piece you hit can leave with check, or by taking something"
+      ]
+    },
+    {
+      "id": "gain-time",
+      "name": "Go where you gain time",
+      "rule": "If a piece has to move, send it to the square where it attacks something.",
+      "signs": [
+        "Several squares are safe, and from one of them your piece hits the queen",
+        "White's queen has already moved more than once"
+      ],
+      "not_when": [
+        "The square that hits something is also the one it can't get away from"
+      ]
+    },
+    {
+      "id": "jump-forward",
+      "name": "An attacked knight can go forward",
+      "rule": "When a pawn attacks your knight, look at the squares in front of it before the ones behind it, as long as a pawn can back it up.",
+      "signs": [
+        "White's queen or knights have let go of e4 or d5",
+        "Your d-pawn can support the knight next move"
+      ],
+      "not_when": [
+        "A white knight already stands on c3 and covers both d5 and e4"
+      ]
+    },
+    {
+      "id": "block-with-tempo",
+      "name": "Block with a pawn that takes space",
+      "rule": "When White attacks down a long line, shut it with a pawn that also gains ground in the centre, and check what happens if White takes the pawn.",
+      "signs": [
+        "Your bishop hasn't reached g7 yet and the long diagonal is open",
+        "A pawn move would shut the line and hit something"
+      ],
+      "not_when": [
+        "The pawn is simply lost: work out what the capturing piece runs into"
+      ]
+    },
+    {
+      "id": "only-centre-pawn",
+      "name": "Use the only centre pawn",
+      "rule": "When you have the only pawn in the centre, trade the piece that holds it back, and get ready to push it.",
+      "signs": [
+        "White's e-pawn went for your d-pawn, and you still have a pawn on e7",
+        "White's bishop on d3 is the piece that aims at your king"
+      ],
+      "not_when": [
+        "Pushing it leaves a hole that a white knight can use at once"
+      ]
+    },
+    {
+      "id": "queen-off-the-file",
+      "name": "Queen off the file first",
+      "rule": "When a white rook stands on your queen's file, move the queen before you move the piece that shields her.",
+      "signs": [
+        "One of your pieces stands between your queen and a rook",
+        "That piece has a jump you'd love to play"
+      ],
+      "not_when": [
+        "The jump comes with check, or attacks something bigger than your queen"
+      ]
+    },
+    {
+      "id": "read-the-queen",
+      "name": "Read the queen's new square",
+      "rule": "Each time the queen moves, ask what she has stopped guarding and from where you can hit her.",
+      "signs": [
+        "White's queen has moved for the second or third time",
+        "The pawn on e5 rests on pieces, not on pawns"
+      ],
+      "not_when": [
+        "She can drop back and guard what you took: then nothing was free"
+      ]
+    },
+    {
+      "id": "before-e5-comes",
+      "name": "Before e5 comes, know where your knight goes",
+      "rule": "With a knight on f6 and white pawns ready to push, ask where the knight goes after e5. If the answer is nowhere, stop the pawn first.",
+      "signs": [
+        "White has a knight on c3, so d5 and e4 are covered",
+        "Your bishop on g7 would take away the knight's last square"
+      ],
+      "not_when": [
+        "The knight has a square where it hits something"
+      ]
+    },
+    {
+      "id": "open-files-for-a-pawn",
+      "name": "Open files for a pawn",
+      "rule": "A pawn down with open files, don't count pawns: put your pieces where they hit what no pawn can guard.",
+      "signs": [
+        "White's extra pawn stands on the side where your files are open",
+        "Every one of your moves hits something"
+      ],
+      "not_when": [
+        "The pieces come off and nothing is under attack: then it's just a pawn"
+      ]
+    },
+    {
+      "id": "threats-for-a-pawn",
+      "name": "A pawn for three threats",
+      "rule": "Give a pawn when each of your next moves hits something and White's king is still in the way.",
+      "signs": [
+        "White's queen has moved again and again",
+        "White hasn't castled, and a file is about to open"
+      ],
+      "not_when": [
+        "White can castle or trade queens with your threats still to come"
+      ]
+    },
+    {
+      "id": "hit-the-wedge",
+      "name": "Hit the wedge before it's backed up",
+      "rule": "A pawn that has run ahead of its pieces: attack it before they catch up, and if it takes, ask whether you can shut it in instead of taking back.",
+      "signs": [
+        "A white pawn on e5 with no pawn beside it",
+        "White's king is still in the middle"
+      ],
+      "not_when": [
+        "White's pieces already stand behind it, and the break only opens lines for them"
+      ]
+    },
+    {
+      "id": "hole-and-break",
+      "name": "Take the hole, then break",
+      "rule": "Pawns that have gone past a square can't guard it any more. Put a piece next to it, and break up the pawns at once.",
+      "signs": [
+        "White has pawns on c4 and e5, so no pawn can guard d4",
+        "Your knight stands on e6 or c6, looking at d4"
+      ],
+      "not_when": [
+        "You put the knight there and don't follow up: then it's only a knight in front of its own pawns"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Tatev Abrahamyan's notes to Gukesh - Sindarov, World Championship 2026, game 6",
+      "url": "https://lichess.org/study/czruExb6/bQgKPCp3",
+      "used_for": "The break ...f6 and when it works"
+    },
+    {
+      "title": "David Navara's notes to the same game",
+      "url": "https://lichess.org/study/iCORwmvf/qXXz1DIr",
+      "used_for": "The pawn offer after 5.Nc3"
+    },
+    {
+      "title": "ChessPub forum, 7.Qe4 and the knight's squares",
+      "url": "https://www.chesspub.com/cgi-bin/chess/YaBB.pl?num=1355919813/all",
+      "used_for": "Where the knight goes and why"
+    },
+    {
+      "title": "ChessPub forum, 2.Nc3 g6 3.d4",
+      "url": "http://www.chesspub.com/cgi-bin/chess/YaBB.pl?num=1204547904",
+      "used_for": "The same opening by another move order"
+    },
+    {
+      "title": "ChessPub forum, 5.Bb5",
+      "url": "https://www.chesspub.com/cgi-bin/chess/YaBB.pl?num=1073509667",
+      "used_for": "5...a6 and the ending with two bishops"
+    },
+    {
+      "title": "IllCom's Lichess study",
+      "url": "https://lichess.org/study/JYNtexbe/5lVJ65aP",
+      "used_for": "The move orders after 4.Qxd4"
+    },
+    {
+      "title": "Jeremy Silman, Death By Accelerated Dragon",
+      "url": "https://www.chess.com/article/view/death-by-accelerated-dragon",
+      "used_for": "Model games and the extra centre pawn"
+    },
+    {
+      "title": "Herman Grooten, Understanding before Moving 104",
+      "url": "https://en.chessbase.com/post/understanding-before-moving-104-play-the-sicilian-6",
+      "used_for": "Centre pawns against activity"
+    },
+    {
+      "title": "Chessable blog, the Accelerated Dragon",
+      "url": "https://www.chessable.com/blog/the-accelerated-dragon/",
+      "used_for": "Queen squares and plans"
+    }
+  ]
+}

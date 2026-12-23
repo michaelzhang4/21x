@@ -1,0 +1,158 @@
+{
+  "id": "tactics-you-play",
+  "title": "Tactics you get to play",
+  "group": "tactics",
+  "order": 18,
+  "blurb": "The six shots that turn up most often in your openings, known by how they build up and not only by their last move. You'll learn to say what's there, arrange what's missing, check it, and keep what you've won.",
+  "maps": [
+    {
+      "title": "Where your shots come from",
+      "start": { "moves": "1.e4 c5 2.Nf3 g6 3.d4 cxd4 4.Nxd4 Nc6 5.c4 Nf6 6.Nc3 d6 7.Be2 Nxd4 8.Qxd4 Bg7 9.O-O O-O 10.Qd3 Bg4 11.f3 Be6 12.Be3 Qa5 13.Bd4 Rfc8 14.b3" },
+      "arrows": ["g7d4", "a5c3", "c8c4", "f6e4 blue"],
+      "squares": ["d4", "c3", "e4"],
+      "you": [
+        "Target, line, tempo: what's loose, from where do you hit it, and which move must White answer? If two of the three are there, the third one is your plan.",
+        "Your lines are nearly always the same: the bishop from g7 to d4, c3, b2 and a1; the queen from a5, b6 or b4; the rook on the c-file; the knight from d4 or e5 to f3, d3, c2 and e2.",
+        "After every white move, name what has no guard, and what each guard is holding.",
+        "Before you jump, count the forcing moves to the end and look for White's move in between."
+      ],
+      "them": [
+        "White wants one quiet move to tidy up: castling, Bb3, Kh1 or a queen that goes back to guard the middle. So the moment is short.",
+        "White's best defence is rarely a retreat. It's a check or a capture in between, most often a bishop on c4, a knight on f7 or a bishop that takes on g7 first."
+      ],
+      "trades": [
+        "Trade the piece that would give White the move in between, like the bishop that could check from c4.",
+        "Keep your g7 bishop while White has something loose on the long diagonal. If everything's guarded, trading it is fine."
+      ],
+      "endgame": "After a shot you usually have a pawn, or a rook for a knight. Before you take anything else, make one calm move: put the loose piece where it's guarded and look after your back rank. Then trade pieces."
+    },
+    {
+      "title": "The same questions in the Queen's Gambit and the London",
+      "start": { "moves": "1.d4 d5 2.Bf4 c5 3.e3 cxd4 4.exd4 Nc6 5.Nc3 Bf5 6.Nb5 Rc8 7.Bd3 Bxd3 8.cxd3 e6 9.Nf3 Bb4+ 10.Nc3 Qb6 11.O-O" },
+      "arrows": ["b6d4", "c8c3 blue", "d1a4 red", "a4e8 red"],
+      "squares": ["d4", "c6 blue", "e8 red"],
+      "you": [
+        "Look for a queen check from a5 or b4 while White's king is on e1. It often hits a bishop on g5 or a3, a knight on a4, or the pawn on b2.",
+        "Look down the c-file: your rook, your knight on c6, and whatever White has on c3 or c1. The knight can jump away with a threat.",
+        "Ask your own pieces what they're holding as well. The knight on c6 often keeps a line to your king shut."
+      ],
+      "them": [
+        "White leaves d4 or c3 there as bait while your king is on e8. The answer is a queen check on a4 or a piece that comes out with an attack on your queen."
+      ],
+      "trades": [
+        "Knight takes, knight takes, queen takes on d4 only works when your king has castled and your c6 knight wasn't holding anything."
+      ],
+      "endgame": "White's isolated or doubled d-pawns don't get stronger. If the shot isn't there, castle, trade a few pieces and attack them later."
+    }
+  ],
+  "patterns": [
+    {
+      "id": "long-diagonal",
+      "name": "The loaded diagonal",
+      "rule": "Something on your g7 bishop's diagonal with only one guard is a target, even with your own knight in the way: pull the guard off, then let the knight go with a capture or a check.",
+      "signs": [
+        "A white piece stands on d4, c3, b2 or a1, and your knight is the only thing between it and your bishop",
+        "One piece, usually the queen, guards both that square and e4",
+        "Your knight can leave with a check, a capture or a bigger threat"
+      ],
+      "not_when": [
+        "The guard is still at home when your knight has gone",
+        "The knight's jump threatens nothing",
+        "White can take your g7 bishop first and you have no check in between"
+      ]
+    },
+    {
+      "id": "two-targets-one-queen",
+      "name": "Where the lines cross",
+      "rule": "Name what's loose, find the square where the queen's lines to two of those things cross, and go there, unless White has one move that answers both.",
+      "signs": [
+        "Two white things have no guard, often a bishop on c4, b5, g5 or a3 and the pawn on b2 or g2",
+        "White's king is on e1, or on g1 with the f-pawn gone, so that a check is one half of the attack",
+        "White has just castled or taken a pawn and hasn't tidied up"
+      ],
+      "not_when": [
+        "One white move guards both, or guards one and attacks your queen",
+        "A pawn can hit the loose piece and win time",
+        "You haven't counted your queen's exits"
+      ]
+    },
+    {
+      "id": "fork-square",
+      "name": "First the square, then the knight",
+      "rule": "Find the knight's best square, count who guards it, and pull the last guard away. Then check what your knight was guarding before it jumps.",
+      "signs": [
+        "White's king is on g1 and only the g-pawn covers f3, or on c1 and nobody covers b3",
+        "Your knight stands on d4 or e5, one jump from f3, e2, c2, d3 or b3",
+        "The last guard has a second job"
+      ],
+      "not_when": [
+        "Your knight guards something itself, often f7 or e7",
+        "The knight can't get out again",
+        "White has a bigger capture or a check in reply"
+      ]
+    },
+    {
+      "id": "pawn-fork",
+      "name": "One step away from two pieces",
+      "rule": "When two white pieces stand one file apart in front of your pawn, make the fork square safe first, and check which line your pawn opens when it goes.",
+      "signs": [
+        "A knight on c3 and a bishop on e3 with your pawn on d5",
+        "White pieces on d4 and f4 with your pawn one step from e5, or on d3 and f3 with your pawn on e5"
+      ],
+      "not_when": [
+        "White has a check when your pawn leaves, usually a bishop on c4",
+        "Your pawn was keeping the diagonal to your rook on a8 shut",
+        "White has two units on the fork square and you have one"
+      ]
+    },
+    {
+      "id": "take-the-guard",
+      "name": "One piece, too many jobs",
+      "rule": "Ask each white piece what it's holding. If it holds two things, take one of them with a check or a big threat, and the other one falls.",
+      "signs": [
+        "White's queen is the only guard of two pieces on different lines",
+        "White has tied everything together with one move and the king is still in the middle",
+        "A piece is guarded once, and you can attack the guard"
+      ],
+      "not_when": [
+        "Your own capturing piece was keeping a line to your king shut",
+        "The first capture has no check or threat, so the guard just takes back and stays",
+        "Your king is still on e8 and the lines are about to open"
+      ]
+    },
+    {
+      "id": "c-file-tricks",
+      "name": "What's standing on the c-file",
+      "rule": "Ask what the piece on c3 is holding. Hit it a second time before you give a rook for it, and look at your own back rank first.",
+      "signs": [
+        "White hasn't castled, and the knight on c3 stands in front of the king or the queen",
+        "The knight on c3 is the only guard of e4, b5 or a2",
+        "Your pawn can remove the c4 pawn with your rook already on c8"
+      ],
+      "not_when": [
+        "All you get for the rook is one pawn and no threat",
+        "White's queen can take back and step to a good square",
+        "Your back rank is empty, or a pawn that guards something of yours is pinned"
+      ]
+    },
+    {
+      "id": "bank-it",
+      "name": "The calm move afterwards",
+      "rule": "When the shot has worked, stop. Save what hangs, look after your king, and only then take more.",
+      "signs": [
+        "You've just won material and it's your move",
+        "One of your pieces is still far from home, or your back rank is empty",
+        "There's another pawn to take, and it would cost a move"
+      ],
+      "not_when": [
+        "White's king is in a net and every move is a check",
+        "White threatens to win the material back at once. Then deal with that first"
+      ]
+    }
+  ],
+  "sources": [
+    { "title": "Ward Farnsworth, Predator at the Chessboard: building knight discoveries", "url": "https://www.chesstactics.org/the-discovered-attack/knight-discoveries/building-knight-discoveries/3_3_3_1.html", "used_for": "Asking which part of a tactic is missing, and which forcing move supplies it" },
+    { "title": "Ward Farnsworth, Predator at the Chessboard: the loose piece", "url": "https://www.chesstactics.org/introductory-matters/the-elements-of-tactics_a-primer/the-loose-piece/1_3_2_1.html", "used_for": "Starting from the list of loose pieces" },
+    { "title": "Dan Heisman's seeds of tactical destruction, listed on New Hutz Chess", "url": "https://newshutzchess.blogspot.com/2012/06/seeds-of-tactical-destruction.html", "used_for": "Signs that tell you when to start looking" }
+  ]
+}

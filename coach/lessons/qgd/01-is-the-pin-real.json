@@ -1,0 +1,822 @@
+{
+  "id": "qgd-01-is-the-pin-real",
+  "title": "Pinned to the queen: how much can White prove?",
+  "kind": "tactic",
+  "level": 1,
+  "side": "black",
+  "patterns": [
+    "test-the-pin",
+    "gain-time"
+  ],
+  "goal": "Know what to do when White develops fast and pins you, and check a pin for yourself before you believe it.",
+  "start": {
+    "moves": "1.d4 d5 2.c4 e6 3.Nc3 Nf6 4.Nf3 c5 5.Bg5 cxd4 6.Nxd4"
+  },
+  "steps": [
+    {
+      "type": "read",
+      "title": "Three pieces against one",
+      "text": "White has three pieces in play and you have one, and that one is pinned: if the f6 knight moves, White takes your queen. On top of that, the c4 pawn and the c3 knight are both looking at d5.\n\nIt's easy to start defending in a position like this. First look at what White hasn't got. There's no white pawn on e3 or e4, so the queen is all that guards the knight on d4. Nothing at all guards the bishop on g5. And the king is still on e1.",
+      "arrows": [
+        "g5f6 red",
+        "c4d5 red",
+        "c3d5 red",
+        "d1d4 blue"
+      ],
+      "squares": [
+        "d4"
+      ]
+    },
+    {
+      "type": "ask",
+      "prompt": "White is ahead in development, and it's your move. What do you play, and what's the idea behind it?",
+      "hints": [
+        "Look at White's two knights. What guards each of them, and what could chase them?",
+        "A move that attacks something is worth more here than a move that only develops, because White has to answer it."
+      ],
+      "opponent": {
+        "text": "White wants the d5 pawn. After cxd5 exd5, taking on f6 removes its guard: your queen takes back, she isn't looking at d5 any more, and the c3 knight helps itself. White can also start by taking on f6. Either way, a slow move now costs you a pawn.",
+        "arrows": [
+          "c4d5 red",
+          "g5f6 red",
+          "c3d5 red"
+        ],
+        "squares": [
+          "d5"
+        ],
+        "line": [
+          {
+            "m": "a6",
+            "t": "A slow move, to see what White wants."
+          },
+          "cxd5",
+          "exd5",
+          {
+            "m": "Bxf6",
+            "t": "First the guard goes.",
+            "arrows": [
+              "c3d5 red"
+            ]
+          },
+          {
+            "m": "Qxf6",
+            "t": "The natural way to take back, and it lets go of d5. Taking with the g-pawn keeps the pawn and ruins your kingside. Neither is what you want."
+          },
+          {
+            "m": "Nxd5",
+            "t": "The pawn has gone, and the knight hits your queen."
+          },
+          "Qd8",
+          {
+            "m": "e4",
+            "t": "White is a pawn up, with two knights in the middle of the board."
+          }
+        ]
+      },
+      "plans": [
+        {
+          "name": "Hit one knight, then the other",
+          "tag": "main",
+          "style": "sharp",
+          "line": [
+            {
+              "m": "e5",
+              "t": "The pawn hits the d4 knight, and the c8 bishop can see out of its corner.",
+              "arrows": [
+                "e5d4",
+                "c8h3 blue"
+              ]
+            },
+            {
+              "m": "Nf3",
+              "t": "Most players go back here, where the knight at least attacks e5."
+            },
+            {
+              "m": "d4",
+              "t": "Now the other one. The pawn White wanted to win has run away, and it's White who has to find a square. Where the knight goes decides what happens next, and that's the next question.",
+              "arrows": [
+                "d4c3"
+              ]
+            }
+          ],
+          "idea": "Both white knights stand where a pawn can hit them. So you make two pawn moves, and White has to answer both. ...e5 drives the d4 knight away and opens the diagonal for your c8 bishop. ...d4 drives the other knight away and takes your pawn off d5, the square White was aiming at. That's how you catch up when you're behind: with moves that White isn't free to ignore.",
+          "arrows": [
+            "e6e5",
+            "e5d4 blue",
+            "d5d4",
+            "d4c3 blue"
+          ],
+          "squares": [
+            "d4",
+            "c3"
+          ],
+          "goal": "Your pawns stand on e5 and d4, the c8 bishop is free, and White has spent moves running with the knights.",
+          "choose_when": "You're ready to look at checks and captures for a few moves. This is the move your opening trainer taught you, and gaining time is what it's for.",
+          "fails_when": "You take back the wrong way after 7.Bxf6. The queen has to stay at home, because Nxd5 would hit her and c7 at the same time. So take with the g-pawn. It looks ugly, and it holds everything together."
+        },
+        {
+          "name": "Step out of the pin with an attack",
+          "tag": "good",
+          "style": "active",
+          "line": [
+            {
+              "m": "Qb6",
+              "t": "The queen leaves the pin, and she isn't running away: she hits d4 and b2.",
+              "arrows": [
+                "b6d4",
+                "b6b2"
+              ]
+            },
+            {
+              "m": "Bxf6",
+              "t": "The usual reaction: White takes while it breaks your pawns."
+            },
+            {
+              "m": "gxf6",
+              "t": "Take back first. If you grab b2 at once, the d4 knight jumps to b5 and looks at c7.",
+              "arrows": [
+                "d4b5 red",
+                "b5c7 red"
+              ]
+            },
+            "cxd5",
+            {
+              "m": "Qxb2",
+              "t": "Now you can take. The c3 knight has only the d4 knight's company, and ...Bb4 comes next."
+            }
+          ],
+          "idea": "A pinned knight is only pinned while your queen stands behind it. Here she can step aside to a square where she attacks two things. White has nothing on e3 to back up the knight, and the bishop has left c1, so b2 is loose as well.",
+          "arrows": [
+            "d8b6",
+            "b6d4",
+            "b6b2"
+          ],
+          "squares": [
+            "d4",
+            "b2"
+          ],
+          "goal": "The pin is history, White is busy guarding d4 and b2, and your f8 bishop comes to b4 or c5 with an attack.",
+          "choose_when": "You'd rather attack loose pieces than push pawns. Hardly anyone plays it, so White will be thinking for himself from here.",
+          "fails_when": "You get greedy. The queen on b2 is a long way from home, so check the squares b5 and c7 before every capture."
+        },
+        {
+          "name": "Break the pin and trade",
+          "tag": "good",
+          "style": "simplifying",
+          "line": [
+            {
+              "m": "Be7",
+              "t": "The bishop steps in between, so the f6 knight is free to take on d5.",
+              "arrows": [
+                "f6d5"
+              ]
+            },
+            "cxd5",
+            {
+              "m": "Nxd5",
+              "t": "With the knight, not the pawn. Two pairs of pieces come off, and nobody has a weak pawn.",
+              "arrows": [
+                "e7g5 blue"
+              ]
+            },
+            "Bxe7",
+            {
+              "m": "Nxe7",
+              "t": "White's bishop has gone, and your knight covers c6 and d5."
+            },
+            "e3",
+            {
+              "m": "Nbc6",
+              "t": "A quiet, level game. Giri chose this way against Dubov at Wijk aan Zee and drew."
+            }
+          ],
+          "also": [
+            "Nc6"
+          ],
+          "idea": "The simplest answer to a pin is to put something in between. Once the bishop stands on e7 your knight can take on d5, and every trade makes White's lead in development count for less. You don't get more than a level game, but you don't give anything either.",
+          "arrows": [
+            "f8e7",
+            "f6d5 blue",
+            "e7g5 blue"
+          ],
+          "goal": "Two or three pairs of pieces have been swapped, your pawns are healthy, and White's lead in development has nothing left to attack.",
+          "choose_when": "You want a quiet game. Most players at this level take this road. ...Nc6 first is the same idea in another order.",
+          "fails_when": "You take back on d5 with the pawn out of habit. That gives you an isolated pawn with White's knight already sitting in front of it."
+        },
+        {
+          "name": "Let the centre go and develop",
+          "tag": "good",
+          "style": "solid",
+          "line": [
+            {
+              "m": "dxc4",
+              "t": "The pawn White was attacking isn't there any more."
+            },
+            {
+              "m": "e3",
+              "t": "White has to spend moves to get the pawn back."
+            },
+            {
+              "m": "Be7",
+              "t": "And you use them to get castled."
+            },
+            "Bxc4",
+            "O-O",
+            "O-O",
+            {
+              "m": "a6",
+              "t": "Next ...b5 hits the bishop and makes room for yours on b7.",
+              "arrows": [
+                "b7b5",
+                "c8b7"
+              ]
+            }
+          ],
+          "idea": "All of White's pressure is against d5, so take the target away. White has to play e3 and Bxc4 to win the pawn back, and in the meantime you get the bishop out and castle. Nobody has a pawn in the centre that can be attacked.",
+          "arrows": [
+            "d5c4",
+            "f8e7 blue",
+            "b7b5 blue"
+          ],
+          "squares": [
+            "c4"
+          ],
+          "goal": "You've castled, ...a6 and ...b5 give the c8 bishop the long diagonal, and there's nothing in your position to aim at.",
+          "choose_when": "You like balanced middlegames where the pieces decide.",
+          "fails_when": "You try to keep the extra pawn with ...b5 straight away. White's knights are too close to b5 for that."
+        }
+      ],
+      "mistakes": [
+        {
+          "move": "h6",
+          "tempting": "You'd like the bishop to decide, and in most Queen's Gambits this little move is useful.",
+          "why": "White isn't obliged to go back to h4. Taking on f6 pulls your queen away from d5, and the pawn falls at once. ...h6 is good when you can afford a move. Here you can't.",
+          "line": [
+            "h6",
+            {
+              "m": "Bxf6",
+              "t": "White answers the question the other way."
+            },
+            "Qxf6",
+            {
+              "m": "cxd5",
+              "t": "A pawn up. If you take back, Nxd5 hits your queen and c7.",
+              "arrows": [
+                "c3d5 red"
+              ]
+            },
+            {
+              "m": "Bd6",
+              "t": "You can only develop and hope."
+            },
+            "e3",
+            "O-O",
+            {
+              "m": "dxe6",
+              "t": "White keeps the pawn."
+            }
+          ],
+          "arrows": [
+            "h7h6",
+            "g5f6 red",
+            "c4d5 red"
+          ]
+        },
+        {
+          "move": "Bb4",
+          "tempting": "It develops, gets you ready to castle and pins the knight that attacks d5.",
+          "why": "There's a check on a4 that hits the bishop, and it costs you a pawn. You get some activity for it, so it's no disaster, but you didn't mean to give a pawn. When your bishop goes to b4 with the b8 knight still at home, look for Qa4+ first.",
+          "line": [
+            "Bb4",
+            {
+              "m": "Qa4+",
+              "t": "The queen checks and attacks the bishop.",
+              "arrows": [
+                "a4e8 red",
+                "a4b4 red"
+              ]
+            },
+            {
+              "m": "Nc6",
+              "t": "The only way to guard the bishop."
+            },
+            "Nxc6",
+            "Bxc3+",
+            "bxc3",
+            "bxc6",
+            {
+              "m": "cxd5",
+              "t": "Now the pawn on c6 is pinned to the king..."
+            },
+            "exd5",
+            {
+              "m": "Qxc6+",
+              "t": "...and it drops off with check."
+            }
+          ],
+          "arrows": [
+            "f8b4",
+            "d1a4 red"
+          ],
+          "checked": "Small loss on the board, but it does drop a pawn, as the line shows and the text says"
+        }
+      ],
+      "ideas": [
+        {
+          "text": "Hit the knight on d4 with ...e5",
+          "match": [
+            "e5",
+            "d4 knight",
+            "hit the knight",
+            "attack the knight",
+            "chase the knight",
+            "kick the knight"
+          ]
+        },
+        {
+          "text": "Follow with ...d4 against the other knight, so White keeps moving pieces",
+          "match": [
+            "...d4",
+            "push d4",
+            "both knights",
+            "other knight",
+            "c3 knight",
+            "tempo",
+            "gain time",
+            "gaining time"
+          ]
+        },
+        {
+          "text": "White threatens to win the d5 pawn, so there's no time for a slow move",
+          "match": [
+            "d5",
+            "cxd5",
+            "threat",
+            "win a pawn",
+            "wins a pawn"
+          ]
+        },
+        {
+          "text": "Get out of the pin",
+          "match": [
+            "pin",
+            "unpin",
+            "pinned",
+            "Be7",
+            "Qb6"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ask",
+      "at": "e5 Nf3 d4 Ne4",
+      "prompt": "Instead of retreating, White's knight jumps forward and attacks your pinned knight a second time. What do you play?",
+      "hints": [
+        "White has just moved the knight away from c3 and down the board. What is guarding it now?",
+        "Write down your checks, two moves deep. White's king is still on e1. Which check could White only answer by putting something on d2?"
+      ],
+      "opponent": {
+        "text": "White is ready to take on f6 with check. If your queen takes back, the g5 bishop takes her, so it has to be the g-pawn, and your kingside is broken before you've castled. The f3 knight is looking at e5 as well, and nothing guards that pawn.\n\nBut see what it cost. On e4 the knight has no guard at all: no pawn, no piece. White is relying completely on the pin.",
+        "arrows": [
+          "e4f6 red",
+          "g5f6 red",
+          "f3e5 red"
+        ],
+        "line": [
+          {
+            "m": "a6",
+            "t": "A move that ignores it."
+          },
+          {
+            "m": "Nxf6+",
+            "t": "Check, so there's no time for anything clever."
+          },
+          {
+            "m": "gxf6",
+            "t": "Forced: after ...Qxf6 the bishop takes the queen."
+          },
+          {
+            "m": "Bd2",
+            "t": "White has got away with it. Your f-pawns are doubled, and the loose knight has been traded for a good one."
+          }
+        ]
+      },
+      "plans": [
+        {
+          "name": "Take the knight and let the queen go",
+          "tag": "main",
+          "style": "sharp",
+          "line": [
+            {
+              "m": "Nxe4",
+              "t": "The pinned knight moves after all, and it takes a piece for nothing. Remember where it stands now: from e4 it covers d2.",
+              "arrows": [
+                "e4d2"
+              ],
+              "squares": [
+                "d2"
+              ]
+            },
+            {
+              "m": "Bxd8",
+              "t": "Most people stop looking here, because the queen has gone. Look one move further."
+            },
+            {
+              "m": "Bb4+",
+              "t": "The king has nowhere to go, so White has to put something on d2. And two of your pieces are looking at that square.",
+              "arrows": [
+                "b4e1",
+                "e4d2 blue"
+              ],
+              "squares": [
+                "d2"
+              ]
+            },
+            {
+              "m": "Nd2",
+              "t": "The queen on d2 would be taken as well."
+            },
+            {
+              "m": "Bxd2+",
+              "t": "With the bishop. If the knight takes, White's queen slips out with a check on a4."
+            },
+            "Qxd2",
+            {
+              "m": "Nxd2",
+              "t": "There's the queen back."
+            },
+            "Kxd2",
+            {
+              "m": "Kxd8",
+              "t": "Count what's left: the pawns are level, and you're a knight up."
+            }
+          ],
+          "idea": "A pin to the queen only works if losing her is the end of the story. Here it isn't. After Bxd8 you have a check that White can only answer on d2, and your knight on e4 is already looking at d2. So whatever White puts there comes off, the queen comes back, and the knight you took at the start stays taken.",
+          "arrows": [
+            "f6e4",
+            "f8b4",
+            "e4d2 blue"
+          ],
+          "squares": [
+            "e4",
+            "d2"
+          ],
+          "goal": "The queens are off and you're a knight up, with nothing wrong in your own position.",
+          "choose_when": "Your pinned knight can take something, and you have a check waiting on the next move.",
+          "fails_when": "White can block the check with a piece that you can't take. So never play this from memory. Look at d2 every time, and count who hits it."
+        }
+      ],
+      "mistakes": [
+        {
+          "move": "Be7",
+          "tempting": "The textbook answer to a pin, and the move most players choose here: the bishop steps in between and guards the knight.",
+          "why": "Your position is still fine afterwards. But White takes on f6 with check, the loose knight has gone home with a trophy, and a whole piece has slipped through your fingers. Before you defend against a threat, check whether the piece that makes it is guarded.",
+          "line": [
+            "Be7",
+            {
+              "m": "Nxf6+",
+              "t": "The loose knight trades itself for your good one."
+            },
+            "gxf6",
+            {
+              "m": "Bc1",
+              "t": "The bishop goes home. You have a nice centre and a broken kingside, and you could have had a knight."
+            }
+          ],
+          "arrows": [
+            "f8e7",
+            "e4f6 red"
+          ]
+        },
+        {
+          "move": "Bb4+",
+          "tempting": "It's the right check, and checks first is usually good advice.",
+          "why": "The order is wrong. The check is the end of the trick, not the start. White's e4 knight drops back to d2, where it's safe and blocks the check at the same time. Now nothing is loose, and your knight is still pinned.",
+          "line": [
+            "Bb4+",
+            {
+              "m": "Ned2",
+              "t": "The knight you could have taken walks home with a good excuse."
+            },
+            "h6",
+            "Bxf6",
+            "Qxf6",
+            {
+              "m": "a3",
+              "t": "Your bishop is asked to go. It's an ordinary game again."
+            }
+          ],
+          "arrows": [
+            "f8b4",
+            "e4d2 red"
+          ]
+        },
+        {
+          "move": "Qa5+",
+          "tempting": "It steps out of the pin, and with check, so it seems to be free.",
+          "why": "The bishop blocks on d2 and attacks your queen. While she looks for a square, the e4 knight takes on f6 with check. You get a broken kingside and nothing for it.",
+          "line": [
+            "Qa5+",
+            {
+              "m": "Bd2",
+              "t": "The block comes with an attack on the queen.",
+              "arrows": [
+                "d2a5 red"
+              ]
+            },
+            "Qc7",
+            {
+              "m": "Nxf6+",
+              "t": "White gets the trade after all."
+            },
+            "gxf6",
+            {
+              "m": "e3",
+              "t": "White starts on your d4 pawn, and your king has no good home."
+            }
+          ],
+          "arrows": [
+            "d8a5",
+            "g5d2 red"
+          ]
+        },
+        {
+          "move": "Nc6",
+          "tempting": "It guards e5 and d4 and brings out a piece.",
+          "why": "All true, and it leaves the free knight on the board. White takes on f6 with check and has no problems left.",
+          "line": [
+            "Nc6",
+            {
+              "m": "Nxf6+",
+              "t": "Again White gets rid of the loose piece in time."
+            },
+            "gxf6",
+            {
+              "m": "Bd2",
+              "t": "You have the bigger centre. A knight more would have been nicer."
+            }
+          ],
+          "arrows": [
+            "b8c6",
+            "e4f6 red"
+          ]
+        }
+      ],
+      "ideas": [
+        {
+          "text": "The knight on e4 isn't guarded, so take it",
+          "match": [
+            "nxe4",
+            "take e4",
+            "takes e4",
+            "take on e4",
+            "takes on e4",
+            "take the knight",
+            "undefended",
+            "unprotected",
+            "isn't guarded",
+            "not guarded",
+            "free knight",
+            "loose"
+          ]
+        },
+        {
+          "text": "After White takes the queen there's a check on b4",
+          "match": [
+            "b4",
+            "bb4",
+            "check"
+          ]
+        },
+        {
+          "text": "White has to block on d2, and my knight on e4 hits that square",
+          "match": [
+            "d2",
+            "block",
+            "blocks",
+            "interpose"
+          ]
+        },
+        {
+          "text": "The queen comes back and I'm a piece up",
+          "match": [
+            "queen back",
+            "win back",
+            "wins back",
+            "regain",
+            "piece up",
+            "knight up",
+            "extra piece",
+            "win a piece",
+            "wins a piece",
+            "sacrifice"
+          ]
+        }
+      ],
+      "alone": "White's knight has jumped forward and attacks your pinned knight a second time. What do you play?"
+    }
+  ],
+  "takeaway": {
+    "rule": "When a knight is pinned to your queen, move it in your head anyway: White takes the queen, you give your check, and then look at what White can put in the way.",
+    "signs": [
+      "Your pinned knight can take something",
+      "White's king is still on e1, so ...Bb4 comes with check",
+      "White has to block on d2, and you have something that hits that square"
+    ],
+    "not_when": [
+      "White can block with a piece you can't take: then you're simply a queen down",
+      "White has castled, so there's no check"
+    ]
+  },
+  "practice": [
+    {
+      "id": "p1",
+      "pattern": "test-the-pin",
+      "side": "black",
+      "start": {
+        "moves": "1.d4 d5 2.c4 e6 3.Nc3 Nf6 4.Nf3 c5 5.Bg5 cxd4 6.Nxd4 e5 7.Nf3 d4 8.Nd5",
+        "checked": "On purpose nearly the lesson's position: one knight on another square turns the answer around"
+      },
+      "prompt": "The same moves as before, but White's knight went to d5 instead of e4. Your knight is pinned again, and you can take. What do you play?",
+      "answers": [
+        "Be7",
+        "Nc6",
+        "Be6",
+        "Nbd7",
+        "Qa5+"
+      ],
+      "line": [
+        {
+          "m": "Be7",
+          "t": "No tricks this time. The bishop breaks the pin, so now ...Nxd5 is a real threat."
+        },
+        "Nxe7",
+        {
+          "m": "Qxe7",
+          "t": "White has the pair of bishops, and you have the centre."
+        },
+        "e3",
+        {
+          "m": "Bg4",
+          "t": "Every piece comes out with something to do."
+        }
+      ],
+      "why": "On d5 the trick loses. After 8...Nxd5 9.Bxd8 Bb4+ the f3 knight drops back to d2, and nothing of yours hits that square. In the lesson your knight landed on e4 and covered d2; here it lands one file to the side and doesn't. You've given a queen for a knight. Quiet moves do the job instead. One knight on another square, and the answer turns around, so look at d2 every time.",
+      "arrows": [
+        "d5f6 red",
+        "f3d2 red"
+      ],
+      "squares": [
+        "d2"
+      ],
+      "from": "Buhmann - Krai458, Lichess rated blitz, 2025 (the game reached this position)",
+      "url": "https://lichess.org/ZfnnCEh2"
+    },
+    {
+      "id": "p2",
+      "pattern": "test-the-pin",
+      "side": "black",
+      "start": {
+        "moves": "1.d4 d5 2.c4 e6 3.Nc3 Nf6 4.Nf3 c5 5.Bg5 cxd4 6.Nxd4 e5 7.Ndb5 d4 8.Nd5",
+        "checked": "On purpose close to the lesson's position: the comparison is the lesson"
+      },
+      "prompt": "Here the first knight went to b5 and the second to d5. Both of them look at c7. What do you play?",
+      "answers": [
+        "Nxd5"
+      ],
+      "line": [
+        {
+          "m": "Nxd5",
+          "t": "This time not to win something, but to survive."
+        },
+        "Bxd8",
+        {
+          "m": "Bb4+",
+          "t": "No white knight can reach d2..."
+        },
+        {
+          "m": "Qd2",
+          "t": "...so it has to be the queen."
+        },
+        "Bxd2+",
+        "Kxd2",
+        "Kxd8",
+        {
+          "m": "cxd5",
+          "t": "Everything has been swapped, and the material is level."
+        }
+      ],
+      "why": "Two knights look at c7, and nearly every other move loses the rook on a8. The trick gets you out: no knight can block on d2, so the queen must, and you get yours back. You win nothing, but you're alive and level. That makes three knights and three results: it wins, it loses, or it saves you, depending on what White can put on d2.",
+      "arrows": [
+        "b5c7 red",
+        "d5c7 red"
+      ],
+      "squares": [
+        "d2"
+      ],
+      "from": "Stupin_Sergey - Vnebo, Lichess rated blitz, 2025",
+      "url": "https://lichess.org/RoFYvmMH"
+    },
+    {
+      "id": "p3",
+      "pattern": "test-the-pin",
+      "side": "black",
+      "start": {
+        "moves": "1.d4 d5 2.c4 e6 3.Nc3 Nf6 4.Nf3 c5 5.Bg5 cxd4 6.Nxd4 e5 7.Ndb5 a6 8.Nxd5 axb5 9.Nxf6+",
+        "checked": "The same line on purpose: this time the queen herself has to go, and almost everyone misses it"
+      },
+      "prompt": "White has given one knight and takes on f6 with check. How do you take back?",
+      "answers": [
+        "Qxf6"
+      ],
+      "line": [
+        {
+          "m": "Qxf6",
+          "t": "The queen takes back and gives herself up. The bishop on g5 can have her."
+        },
+        "Bxf6",
+        {
+          "m": "Bb4+",
+          "t": "The same check as before. Both white knights have gone, so only the queen can block."
+        },
+        "Qd2",
+        "Bxd2+",
+        "Kxd2",
+        {
+          "m": "gxf6",
+          "t": "And the bishop on f6 falls as well."
+        },
+        {
+          "m": "cxb5",
+          "t": "White picks up a second pawn, and you're left with an extra knight."
+        }
+      ],
+      "why": "Nearly everybody takes with the pawn here. Then the queens come off on d8 with check, the bishop takes on f6 with another check, and the rook in the corner goes too. The queen can take because the pin has the same hole in it as before: a check on b4, and only one white piece that can go to d2. This time it isn't the pinned knight that shrugs off the pin. It's the queen.",
+      "arrows": [
+        "f8b4",
+        "g5f6 red"
+      ],
+      "squares": [
+        "d2"
+      ],
+      "from": "A trap in the lesson's opening, checked move by move with the course's own tools",
+      "checked": "No game in the database has reached it, so there's no link to give; every move was checked with the tools"
+    },
+    {
+      "id": "p4",
+      "pattern": "test-the-pin",
+      "side": "white",
+      "start": {
+        "fen": "r2qkb1r/pp2pppp/5n2/3pn3/6b1/1PP1PN2/P4PPP/RNBQKB1R w KQkq - 0 8"
+      },
+      "prompt": "You're White here. The bishop on g4 pins your knight, and Black's knight attacks it again. What do you play?",
+      "answers": [
+        "Nxe5"
+      ],
+      "line": [
+        {
+          "m": "Nxe5",
+          "t": "The pinned knight takes a piece that nothing guards."
+        },
+        "Bxd1",
+        {
+          "m": "Bb5+",
+          "t": "The check that brings the queen back."
+        },
+        {
+          "m": "Nd7",
+          "t": "Black can only put things in the way."
+        },
+        "Bxd7+",
+        "Qxd7",
+        {
+          "m": "Nxd7",
+          "t": "Take the queen, and the bishop on d1 is still hanging."
+        }
+      ],
+      "why": "The same three questions, with the colours turned round. The knight on e5 has no guard. After Black takes your queen there's a check on b5. And whatever Black puts in the way gets taken, by the bishop first and then by the knight on e5. You come out a piece ahead.",
+      "arrows": [
+        "f3e5",
+        "f1b5"
+      ],
+      "squares": [
+        "d7"
+      ],
+      "from": "Lichess puzzle E4o1p",
+      "url": "https://lichess.org/training/E4o1p"
+    }
+  ],
+  "sources": [
+    {
+      "title": "calemcc - NotMyUk, Lichess rated blitz, 2025",
+      "url": "https://lichess.org/u0rUGiTe",
+      "used_for": "8...Nxe4 played in a real game: Black came out a piece ahead and won"
+    },
+    {
+      "title": "Dubov - Giri, Tata Steel Masters, 2020",
+      "url": "https://lichess.org/broadcast/tata-steel-masters-2020-round-10/-/zPnkNnXY/jZ7UgKXs#11",
+      "used_for": "The quiet answer with ...Be7 and ...Nxd5"
+    }
+  ]
+}

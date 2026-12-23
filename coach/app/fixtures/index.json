@@ -1,0 +1,105 @@
+{
+ "built": "2026-12-22T20:35:51",
+ "chapters": [
+  {
+   "id": "maroczy",
+   "title": "The Maroczy Bind",
+   "group": "openings",
+   "order": 3,
+   "blurb": "White puts pawns on c4 and e4 so that ...d5 never comes. You'll learn what to trade, where your knight can't be chased, and when to hit back with ...b5.",
+   "reach": 0.038,
+   "lessons": [
+    {
+     "id": "maroczy-01-no-room",
+     "title": "No room to move",
+     "kind": "plan",
+     "level": 1,
+     "patterns": [
+      "trade-when-cramped",
+      "knight-c5"
+     ],
+     "asks": 3,
+     "practice": 3
+    },
+    {
+     "id": "maroczy-02-hit-back",
+     "title": "Everything is ready. Now what?",
+     "kind": "plan",
+     "level": 2,
+     "patterns": [
+      "break-b5"
+     ],
+     "asks": 1,
+     "practice": 0
+    }
+   ],
+   "patterns": [
+    {
+     "id": "trade-when-cramped",
+     "name": "Trade when you have less space",
+     "rule": "With less room than White, swap a pair or two of minor pieces and the rest can breathe.",
+     "signs": [
+      "Your pawns stop at the sixth rank and White has two on the fourth",
+      "Two of your pieces want the same square",
+      "A swap is on offer in the middle"
+     ],
+     "not_when": [
+      "White takes back with a threat you can't meet with a useful move",
+      "The piece you'd give is the one guarding your king"
+     ]
+    },
+    {
+     "id": "knight-c5",
+     "name": "The knight on c5, held by ...a5",
+     "rule": "Put the pawn on a5 first; then no pawn can chase a knight from c5, and it hits e4.",
+     "signs": [
+      "White's c-pawn has gone to c4, so only b4 could kick a piece on c5",
+      "Your knight can get to d7"
+     ],
+     "not_when": [
+      "White already has a pawn on b4",
+      "Your pawn on d6 falls when the knight leaves"
+     ]
+    },
+    {
+     "id": "break-b5",
+     "name": "...b5 against the bind",
+     "rule": "Get ...a6, a rook on c8 and the bishop on d7 ready, then hit c4 with ...b5.",
+     "signs": [
+      "Your pieces cover b5 as often as White's do",
+      "White's rook or queen stands opposite your rook on the c-file"
+     ],
+     "not_when": [
+      "White can take twice on b5 and simply keep the pawn"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "carlsbad",
+   "title": "The Carlsbad structure",
+   "group": "structures",
+   "order": 11,
+   "blurb": "White has swapped on d5 and pushes the b-pawn at c6. You learn to slow that down and to use the time on the other wing.",
+   "lessons": [
+    {
+     "id": "carlsbad-01-minority",
+     "title": "White's b-pawn is coming",
+     "kind": "structure",
+     "level": 1,
+     "patterns": [
+      "slow-the-minority"
+     ],
+     "asks": 1,
+     "practice": 0
+    }
+   ],
+   "patterns": [
+    {
+     "id": "slow-the-minority",
+     "name": "Make b4 cost something"
+    }
+   ]
+  }
+ ]
+}
