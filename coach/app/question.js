@@ -5,19 +5,22 @@
 // a wall of text. They end by rating themselves, starting from a fair guess.
 //
 // After the reveal every part has its scene on the board (see stage.js). Playing any other move from the question's
-// position shows what becomes of that one.
-import { moveToUci } from "../../js/rules.js";
+// position shows what becomes of that one, and from every position the analysis is one tap away (analysis.js).
+import { BLACK, WHITE, moveToUci } from "../../js/rules.js";
 import { buildLine, destinations, lineText, moveName, passed } from "./chess.js";
 import { lineCp } from "./engine.js";
 import { modelGames, peoplePlay, planEvidence, playedBy, realGames } from "./evidence.js";
-import { CLASSES, chances, classOf, defaultRating, judgeMove, matchIdeas } from "./grade.js";
+import { CLASSES, defaultRating, gradeOf, judgeMove, matchIdeas, starOf, verdictOf } from "./grade.js";
 import { RATED, RATED_WORDS, answered, daysBetween, today, whenDue } from "./schedule.js";
+import { analyseButton } from "./stage.js";
 import { cleanProgress } from "./store.js";
 import { bullets, esc, link, paragraphs, rich } from "./text.js";
+import { why } from "./why.js";
 
 const TAGS = { main: "main plan", good: "good", playable: "playable" };
 /** The parts of an answer that wait to be opened. */
 const FOLDS = ["when", "numbers", "opponent", "fine", "ideas", "mistakes", "people", "pattern"];
+const LOOKING = "Looking for the answer to it…"; // Stockfish is
 const icon = (id) => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 /** A computer with a real keyboard: worth moving the cursor for. On a phone it would bring the keyboard up. */
 const typing = () => matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -37,6 +40,7 @@ export class Question {
     this.hints = 0;
     this.gaveUp = false;
     this.judged = null;
+    this.judgements = new Map(); // what became of that move, and of the others tried after it, by UCI
     this.ticks = [];
     this.rating = null;  // the player's own choice; until then defaultRating
     this.plan = 0;       // the plan that's open
@@ -51,9 +55,9 @@ export class Question {
 
   /** What's been done on it so far, to go on from after a reload (null: nothing yet). */
   snapshot() {
-    if (this.phase === "ask" && !this.move && !this.idea.trim() && !this.hints) return null;
-    const { phase, uci, idea, hints, ticks, rating, plan, at, before, saved } = this;
-    return { key: this.q.key, phase, uci, idea, hints, ticks, rating, plan, open: [...this.open], at, before, saved };
+    const { phase, uci, idea, hints, looked, ticks, rating, plan, at, before, saved } = this;
+    if (phase === "ask" && !uci && !idea.trim() && !hints && !looked) return null;
+    return { key: this.q.key, phase, uci, idea, hints, looked, ticks, rating, plan, open: [...this.open], at, before, saved };
   }
 
   restore(s) {
@@ -61,11 +65,12 @@ export class Question {
     this.move = q.pos.moveFromUci(s.uci);
     this.idea = typeof s.idea === "string" ? s.idea.slice(0, 1000) : "";
     this.hints = Math.max(0, Math.min(Number(s.hints) || 0, q.hints.length));
+    if (s.looked) this.app.looked.add(q.key);
     if (s.phase !== "reveal") return;
     this.phase = "reveal";
     this.revealedAt = 0;
     this.gaveUp = !this.move;
-    this.judged = this.move ? judgeMove(q, this.uci) : null;
+    this.judged = this.move ? this.judge(this.uci) : null;
     this.ticks = (q.ideas || []).map((_, i) => !!(Array.isArray(s.ticks) && s.ticks[i]));
     this.rating = RATED.includes(s.rating) ? s.rating : null;
     this.plan = Number.isInteger(s.plan) && q.plans && q.plans[s.plan] ? s.plan : 0;
@@ -78,6 +83,8 @@ export class Question {
   get panel() { return this.app.panel; }
   get stage() { return this.app.stage; }
   get isPractice() { return this.q.kind === "practice"; }
+  /** Whether they had Stockfish's answer shown in the analysis before giving theirs. */
+  get looked() { return this.app.looked.has(this.q.key); }
 
   /** Draw it, from the start or as it was left. */
   show({ slide = true } = {}) {
@@ -91,8 +98,7 @@ export class Question {
       this.drawAll();
       this.drawRating();
       this.activate(this.at ? this.at.id : this.firstScene(), this.at ? this.at.ply : null, { slide: false });
-      const j = this.judged;
-      if (j && !j.cls && j.plan < 0 && j.mistake < 0 && j.fine < 0 && !j.answer && !j.checking) this.askStockfish();
+      if (this.judged && this.lacks(this.judged)) this.askStockfish(this.judged);
     }
   }
 
@@ -101,7 +107,7 @@ export class Question {
   askHtml() {
     const { q } = this;
     return `<section class="ask">
-      ${this.kicker ? `<p class="kicker">${this.kicker}</p>` : ""}
+      <div class="kicker"><div class="kicker">${this.kicker}</div>${analyseButton()}</div>
       <h1 class="prompt">${rich(q.prompt)}</h1>
       <div id="mymove" class="mymove" aria-live="polite"></div>
       <label class="idea-label" for="idea">What's the idea?</label>
@@ -133,10 +139,10 @@ export class Question {
   }
 
   askScene() {
-    const { q } = this;
+    const { q } = this, { fen, history } = this.historyTo([]);
     return {
-      id: "ask", side: q.side, arrows: [], squares: [], line: [],
-      place: this.move ? { pos: q.pos.play(this.move), last: this.move } : q,
+      id: "ask", side: q.side, arrows: [], squares: [], line: [], corner: "", // (the way to the analysis is above the question)
+      place: this.move ? { pos: q.pos.play(this.move), last: this.move, path: [...history, this.uci], base: fen, home: history.length } : q,
       movesFrom: (sq) => this.movesFrom(sq),
       onMove: (from, to, how) => this.moved(from, to, how),
     };
@@ -191,7 +197,7 @@ export class Question {
     this.phase = "reveal";
     this.revealedAt = Date.now();
     this.gaveUp = !this.move;
-    this.judged = this.move ? judgeMove(q, this.uci) : null;
+    this.judged = this.move ? this.judge(this.uci) : null;
     this.ticks = matchIdeas(this.idea, q.ideas || []);
     this.plan = 0; // the best one, whichever they chose: that's the news
     this.at = null;
@@ -201,34 +207,51 @@ export class Question {
 
   get uci() { return this.move ? moveToUci(this.move) : null; }
 
-  /** A move the lesson knows nothing about: the browser's own Stockfish judges it. */
-  async askStockfish() {
-    const { q, judged } = this;
-    judged.checking = true;
-    this.redraw("verdict");
+  /** What became of a move here (see judgeMove). */
+  judge(uci) {
+    if (!this.judgements.has(uci)) this.judgements.set(uci, judgeMove(this.q, uci));
+    return this.judgements.get(uci);
+  }
+
+  /** Does the lesson leave out how good a move is, or what the answer to a bad one is? */
+  lacks(j) {
+    if (j.checking) return false;
+    if (!j.cls) return j.plan < 0 && j.mistake < 0 && j.fine < 0 && !j.answer;
+    return CLASSES[j.cls].worth < 2 && this.lineOf(j).length < 2 && this.q.pos.play(j.move).legalMoves().length > 0;
+  }
+
+  /** Then the browser's own Stockfish finds it. */
+  async askStockfish(j) {
+    const { q } = this, { analyst } = this.app, briefly = { depth: 14, movetime: 2500, multipv: 1 };
+    const line = (ucis) => buildLine(q.pos, ucis.map((uci) => ({ uci })));
+    j.checking = true;
+    if (j === this.judged) this.redraw("verdict");
     try {
-      const { analyst } = this.app;
-      const before = await analyst.search({ fen: q.pos.fen(), depth: 14, movetime: 2500, multipv: 1 });
-      if (!this.app.isShowing(this)) throw new Error("interrupted"); // another screen has Stockfish now
-      const next = q.pos.play(judged.move);
+      const before = j.cls ? null : await analyst.search({ fen: q.pos.fen(), ...briefly });
+      if (!this.app.isShowing(this) || !(j.cls || before)) throw new Error("interrupted"); // something else has Stockfish now
+      const next = q.pos.play(j.move);
       let cp = next.inCheck() ? 99999 : 0, reply = []; // mate, or stalemate, when there's no answer
       if (next.legalMoves().length) {
-        const after = before && await analyst.search({ fen: next.fen(), depth: 14, movetime: 2500, multipv: 1 });
+        const after = await analyst.search({ fen: next.fen(), ...briefly });
         if (!after) throw new Error("interrupted");
         cp = -lineCp(after.lines[0]);
-        reply = after.lines[0].pv.slice(0, 6);
+        reply = after.lines[0].pv;
       }
-      judged.best = Math.max(chances(lineCp(before.lines[0])), chances(cp));
-      judged.win = chances(cp);
-      judged.cls = classOf(judged.best - judged.win);
-      judged.worth = q.answers ? Math.min(1, CLASSES[judged.cls].worth) : CLASSES[judged.cls].worth;
-      judged.line = buildLine(q.pos, [{ uci: judged.uci }, ...reply.map((uci) => ({ uci }))]);
-    } catch { /* it stays "not in the notes" */ }
-    judged.checking = false;
+      j.line = line([j.uci, ...reply]);
+      if (before) {
+        const [top] = before.lines;
+        Object.assign(j, gradeOf(lineCp(top), cp), { cp, star: { cp: lineCp(top), line: line(top.pv) } });
+        j.worth = q.answers ? Math.min(1, CLASSES[j.cls].worth) : CLASSES[j.cls].worth;
+      }
+    } catch { /* it stays as it is */ }
+    j.checking = false;
     if (!this.app.isShowing(this) || this.phase !== "reveal") return;
-    this.redraw("verdict");
-    this.drawRating();
-    if (this.at && this.at.id === "move" && this.stage.ply === 1) this.activate("move", 1, { slide: false });
+    if (j === this.judged) { this.redraw("verdict"); this.drawRating(); }
+    const { id } = this.at || {}, { stage } = this;
+    if (stage.ply === 1 && (id === `try:${j.uci}` || (id === "move" && j === this.judged))) { // (the pieces stay as they are: one may be in their hand)
+      Object.assign(stage.scene, this.scene(id));
+      stage.refresh();
+    }
   }
 
   // ---------- The answer ----------
@@ -262,39 +285,43 @@ export class Question {
         <p>None this time. That's fine: see how a strong player would think about it, and it'll come back soon.</p></section>`;
     }
     const plan = j.plan >= 0 ? q.plans[j.plan] : null, mistake = j.mistake >= 0 ? q.mistakes[j.mistake] : null, fine = j.fine >= 0 ? q.alsoFine[j.fine] : null;
-    const tone = j.worth === 2 ? "good" : j.worth === 1 ? "fair" : j.worth === 0 ? "bad" : "none";
-    let head, more = "";
-    if (j.answer) head = "That's the move";
-    else if (q.answers && j.cls && CLASSES[j.cls].worth === 2) head = "A good move, but not the point of this position";
-    else if (plan && (!j.cls || CLASSES[j.cls].worth < 2)) head = { main: "The main move here", good: "A good move", playable: "Playable" }[plan.tag];
-    else if (mistake && (!j.cls || CLASSES[j.cls].worth)) head = "Not a good idea here";
-    else if (fine) head = "A fine move, if not the main idea here";
-    else if (j.cls) head = CLASSES[j.cls].words;
-    else head = j.checking ? "Not in the notes: checking it…" : "This one isn't in the notes";
+    const { words, tone } = verdictOf(q, j), head = words || (j.checking ? "Not in the notes: checking it…" : "This one isn't in the notes");
+    let more = "";
     if (plan) {
       const which = `<button type="button" class="inline" data-act="plan" data-i="${j.plan}">${q.plans.length > 1 ? `plan ${j.plan + 1}, ` : ""}${esc(plan.name)}</button>`;
       more = `<p>${j.how === "first" ? "It starts" : "It serves the same plan as"} ${which}.</p>`;
-    } else if (mistake) {
-      more = `${mistake.tempting ? `<p><span class="lead">Why it's tempting</span> ${rich(mistake.tempting)}</p>` : ""}${mistake.why ? `<p><span class="lead">Why it fails</span> ${rich(mistake.why)}</p>` : ""}`;
-    } else if (fine && fine.why) more = `<p>${rich(fine.why)}</p>`;
+    } else if (mistake && mistake.why) {
+      more = `${mistake.tempting ? `<p><span class="lead">Why it's tempting</span> ${rich(mistake.tempting)}</p>` : ""}<p><span class="lead">Why it fails</span> ${rich(mistake.why)}</p>`;
+    } else {
+      const what = (fine && fine.why) || this.reason(j);
+      if (what) more = `<p>${what === LOOKING ? `<span class="muted">${what}</span>` : rich(what)}</p>`;
+    }
     const numbers = [];
     if (j.win !== null) {
       numbers.push(`Your chances after it: <b>${Math.round(j.win)}%</b>${j.best !== null && j.best - j.win >= 1 ? `, against ${Math.round(j.best)}% after the best move` : ""}.`);
     }
     const played = j.humans && playedBy(j.humans);
     if (played) numbers.push(esc(played));
-    const line = this.moveLine();
+    const line = this.lineOf(j);
     return `<section class="part verdict ${tone}" id="verdict" data-scene="move"><h2>Your move</h2>
       <p class="head"><b class="san">${esc(moveName(q.pos, j.san))}</b> <span>${head}.</span></p>
       ${more}
-      ${line.length > 1 ? this.lineButton("move", line, mistake ? "See what happens" : plan ? "See the plan unfold" : "See how play goes on") : ""}
+      <div class="ways">${line.length > 1 ? this.lineButton("move", line, plan ? "See the plan unfold" : tone === "bad" ? "See what happens" : "See how play goes on") : ""}
+        <button type="button" class="line-btn" data-act="analyse-move">${icon("i-analyse")}<span><b>Analyse it</b><small>Try other moves, and see what Stockfish says</small></span></button></div>
       ${numbers.length ? `<p class="small">${numbers.join(" ")}</p>` : ""}</section>`;
   }
 
-  /** The line that shows what becomes of their move: the lesson's own where it has one. */
-  moveLine() {
-    const { q, judged: j } = this;
-    if (!j) return [];
+  /** Why a move isn't the best one, where the lesson doesn't say so itself: "" for the good ones. */
+  reason(j) {
+    const { q } = this, star = j.star || starOf(q);
+    if (!star || !j.cls || CLASSES[j.cls].worth === 2) return "";
+    if (j.checking) return LOOKING;
+    return why({ line: j.line, best: star.line, you: q.side === "b" ? BLACK : WHITE, cp: j.cp, bestCp: star.cp, last: q.last });
+  }
+
+  /** The line that shows what becomes of a move: the lesson's own where it has one. */
+  lineOf(j) {
+    const { q } = this;
     if (j.mistake >= 0 && q.mistakes[j.mistake].line.length > 1) return q.mistakes[j.mistake].line;
     if (j.how === "first" && q.plans[j.plan].line.length > 1) return q.plans[j.plan].line;
     if (j.answer && q.line.length > 1 && q.line[0].uci === j.uci) return q.line;
@@ -421,7 +448,7 @@ export class Question {
   onwardHtml() {
     return `<div class="onward">
       <button type="button" class="soft" data-act="play">${icon("i-play")}Play this position against Maia</button>
-      <button type="button" class="soft" data-act="explore">${icon("i-search")}Explore the board</button>
+      ${analyseButton("Analyse what's on the board", "soft")}
       ${this.from ? `<p class="small">${this.from}</p>` : ""}</div>`;
   }
 
@@ -450,7 +477,7 @@ export class Question {
     };
     const glance = (what) => `<span class="muted">${what}</span>`;
     if (kind === "move" && j) {
-      const line = this.moveLine();
+      const line = this.lineOf(j);
       const bare = line === j.line ? glance(j.checking ? "Checking your move…" : "Best play for both sides from here.") : j.mistake >= 0 ? glance("Step on to see what happens.") : "";
       return { ...base, label: `Your move: ${moveName(q.pos, j.san)}`, line, bare, note: glance("The position in the question. Try any other move on the board.") };
     }
@@ -479,6 +506,8 @@ export class Question {
 
   /** Put a part of the answer on the board. ply null: where it's best begun. */
   activate(id, ply = null, { slide = true } = {}) {
+    const tried = id.startsWith("try:") ? this.judge(id.slice(4)) : null;
+    if (tried && this.lacks(tried)) this.askStockfish(tried);
     const scene = this.scene(id);
     const start = ply ?? (id === "move" ? 1 : 0);
     this.stage.show(scene, { ply: start, slide: slide && start > 0 });
@@ -503,12 +532,13 @@ export class Question {
 
   tryScene(uci, base) {
     const { q } = this;
-    const j = judgeMove(q, uci);
+    const j = this.judge(uci);
     if (!j) return this.scene("question");
     const line = j.line.map((x) => ({ ...x }));
     const plan = j.plan >= 0 ? q.plans[j.plan] : null, fine = j.fine >= 0 ? q.alsoFine[j.fine] : null;
-    const words = j.answer ? "That's the move" : plan ? `It serves the same plan as ${plan.name}` : fine ? "A fine move" : j.cls ? CLASSES[j.cls].words : "This one isn't in the notes";
-    line[0].html = `<b>${esc(words)}.</b>${fine && fine.why ? ` ${rich(fine.why)}` : ""}${j.win !== null ? ` Your chances: ${Math.round(j.win)}%${j.best !== null && j.best - j.win >= 1 ? `, against ${Math.round(j.best)}% after the best move` : ""}.` : ""}`;
+    const words = j.answer ? "That's the move" : plan ? `It serves the same plan as ${plan.name}` : fine ? "A fine move" : j.cls ? CLASSES[j.cls].words : j.checking ? "Not in the notes: checking it…" : "This one isn't in the notes";
+    const more = plan ? "" : (fine && fine.why) || this.reason(j);
+    line[0].html = `<b>${esc(words)}${/…$/.test(words) ? "" : "."}</b>${more ? ` ${rich(more)}` : ""}${j.win !== null ? ` Your chances: ${Math.round(j.win)}%${j.best !== null && j.best - j.win >= 1 ? `, against ${Math.round(j.best)}% after the best move` : ""}.` : ""}`;
     return { ...base, label: `You try ${moveName(q.pos, j.san)}`, line, bare: `<span class="muted">Best play for both sides from here.</span>`, note: `<span class="muted">Try any other move on the board.</span>` };
   }
 
@@ -572,10 +602,12 @@ export class Question {
   // ---------- Rating ----------
 
   get worth() { return this.judged ? this.judged.worth : null; }
-  get rated() { return this.rating || defaultRating({ worth: this.worth, ticks: this.ticks, hints: this.hints, gaveUp: this.gaveUp }); }
+  /** The help they had: hints, and Stockfish's answer. */
+  get helped() { return this.hints + (this.looked ? 1 : 0); }
+  get rated() { return this.rating || defaultRating({ worth: this.worth, ticks: this.ticks, hints: this.helped, gaveUp: this.gaveUp }); }
 
   record() {
-    return answered(this.before && { ...this.before }, { rating: this.rated, move: this.uci, idea: this.idea.trim(), hints: this.hints });
+    return answered(this.before && { ...this.before }, { rating: this.rated, move: this.uci, idea: this.idea.trim(), hints: this.helped });
   }
 
   drawRating() {
@@ -613,7 +645,8 @@ export class Question {
     else if (name === "rate") { this.rating = el.dataset.rating; this.drawRating(); if (this.saved) this.save(); }
     else if (name === "next") this.next();
     else if (name === "play") this.play(i);
-    else if (name === "explore") this.explore();
+    else if (name === "analyse") this.analyse();
+    else if (name === "analyse-move") { this.activate("move", 1); this.analyse(); }
     else return false;
     return true;
   }
@@ -662,7 +695,9 @@ export class Question {
 
   next() {
     this.save();
-    this.onNext(this.rated);
+    const { rated } = this;
+    this.app.looked.delete(this.q.key); // (the next time it's asked is another day)
+    this.onNext(rated);
   }
 
   /** Play on against Maia, from the question or from the end of a plan. */
@@ -677,12 +712,11 @@ export class Question {
     });
   }
 
-  /** The Explore board, from the position on the board now. */
-  explore() {
+  /** The analysis, from the position on the board now. Coming back, they find all this as it is. */
+  analyse() {
+    const asking = this.phase === "ask";
     this.save();
-    const { scene, ply } = this.stage;
-    const line = scene.place === this.q || scene.place.pos === this.q.pos ? scene.line.slice(0, ply) : [];
-    this.app.explore({ ...this.historyTo(line), side: this.q.side, title: this.isPractice ? "The practice position" : "The question's position", back: this.historyTo([]).history.length });
+    this.app.analyse({ ask: this.q, answered: !asking, hidden: asking ? "now" : "", question: this.snapshot() });
   }
 
   /** How a position was reached, for Maia (which looks at the moves before) and for stepping back: { fen, history }. */

@@ -1,13 +1,15 @@
 // Play it out: from a question or the end of a plan, against Maia at 1800-2500, with the plan's goal in view. The game
 // is kept (in the store), so it's still there after a reload. "Check my moves" has Stockfish go over what was played.
 import { BLACK, Position, gameResult, moveToUci } from "../../js/rules.js";
-import { moveName, position } from "./chess.js";
+import { keepBoard } from "./analysis.js";
+import { buildLine, moveName, position } from "./chess.js";
 import { lineCp } from "./engine.js";
 import { chances } from "./grade.js";
 import { youAre } from "./lesson.js";
 import { sound } from "./sound.js";
 import { LEVELS } from "./store.js";
 import { bullets, esc, paragraphs, plural, rich } from "./text.js";
+import { why } from "./why.js";
 
 const ENDS = {
   stalemate: "stalemate", "insufficient material": "not enough material to win",
@@ -49,7 +51,10 @@ export class PlayView {
     g.moves = set.line.map((x) => x.uci);
     g.side = g.side === "w" ? "w" : "b";
     g.level = LEVELS.includes(g.level) ? g.level : app.store.settings.level;
-    Object.assign(this, { g, start: set.start, before: set.before, line: set.line, thinking: false, checking: null, turn: 0 });
+    // Back from this game's analysis (then the one it came from is the one to go back to), what was checked still holds.
+    if (app.exploring && app.exploring.url === "#/play") { app.exploring = app.exploring.under; keepBoard(app.exploring); }
+    const moves = ({ start, line }) => [start.pos.key(), ...line.map((x) => x.uci)].join(), same = !!this.line && moves(this) === moves(set);
+    Object.assign(this, { g, start: set.start, before: set.before, line: same ? this.line : set.line, checked: same ? this.checked : "", thinking: false, checking: null, turn: 0 });
     app.maia.onStatus = () => this.status();
     app.layout("desk");
     document.body.dataset.phase = "play";
@@ -66,7 +71,8 @@ export class PlayView {
 
   scene() {
     return {
-      id: "play", side: this.g.side, place: this.start, arrows: [], squares: [], line: this.line, boxed: true,
+      id: "play", side: this.g.side, place: { ...this.start, path: this.g.history, base: this.g.fen || null }, arrows: [], squares: [], line: this.line,
+      boxed: true, numbers: !!this.checked,
       label: this.line.length ? "The game" : "", note: this.line.length ? "" : `<span class="muted">The position you're playing from.</span>`,
       canMove: (ply) => ply === this.line.length && this.mine && !this.result,
       onPlay: (move) => this.play(move),
@@ -89,9 +95,8 @@ export class PlayView {
         <button type="button" data-act="undo" id="play-undo">Take back</button>
         <button type="button" data-act="restart" id="restart">Start again</button>
         <button type="button" data-act="check" id="check">Check my moves</button>
-        <button type="button" data-act="explore">Explore</button>
       </div>
-      <div id="checked"></div></section>`;
+      <div id="checked">${this.checked}</div></section>`;
     this.status();
   }
 
@@ -166,6 +171,7 @@ export class PlayView {
     this.failed = "";
     this.line.length = n;
     this.keep();
+    this.checked = "";
     this.show(n);
     document.getElementById("checked").innerHTML = "";
     this.reply();
@@ -176,7 +182,7 @@ export class PlayView {
     const { app, line } = this;
     const run = (this.checking = {});
     const out = document.getElementById("checked");
-    const all = [this.start.pos, ...line.map((x) => x.pos)], cps = [], best = [];
+    const all = [this.start.pos, ...line.map((x) => x.pos)], cps = [], best = []; // (the best line in each position)
     this.status();
     let slips = 0, stopped = false;
     for (let i = 0; i < all.length; i++) {
@@ -190,18 +196,19 @@ export class PlayView {
       }
       const cp = r ? lineCp(r.lines[0]) : pos.inCheck() ? -100000 : 0; // for the side to move
       cps.push(pos.turn === (this.g.side === "b" ? BLACK : 0) ? cp : -cp);
-      best.push(r ? r.lines[0].uci : null);
+      best.push(r ? r.lines[0].pv : []);
       if (i === 0) continue;
       const x = line[i - 1];
       x.cp = cps[i];
       const mine = (x.before.turn === BLACK) === (this.g.side === "b");
       const drop = chances(cps[i - 1]) - chances(cps[i]);
-      if (mine && drop >= 7 && best[i - 1] && best[i - 1] !== x.uci) {
+      if (mine && drop >= 7 && best[i - 1].length && best[i - 1][0] !== x.uci) {
         slips++;
         x.mark = drop >= 30 ? "blunder" : drop >= 15 ? "mistake" : "inaccuracy";
         x.glyph = { blunder: "??", mistake: "?", inaccuracy: "?!" }[x.mark];
-        const better = x.before.moveFromUci(best[i - 1]);
-        x.html = `<b>${esc(moveName(x.before, x.san))}</b> gives up about ${Math.round(drop)} points of your chances. Better: <b>${esc(moveName(x.before, x.before.san(better)))}</b>.`;
+        const after = (ucis) => buildLine(x.before, ucis.map((uci) => ({ uci })));
+        const what = why({ line: after([x.uci, ...best[i]]), best: after(best[i - 1]), you: x.before.turn, cp: cps[i], bestCp: cps[i - 1], last: i > 1 ? line[i - 2].move : this.start.last });
+        x.html = `<b>${esc(moveName(x.before, x.san))}</b> gives up about ${Math.round(drop)} points of your chances. ${rich(what)}`;
         x.arrows = [];
       }
       app.stage.refresh();
@@ -209,14 +216,14 @@ export class PlayView {
     this.checking = null;
     if (stopped) { out.innerHTML = `<p>Stockfish couldn't look at every move. Try it again.</p>`; this.status(); return; }
     const now = cps.length ? Math.round(chances(cps[cps.length - 1])) : null;
-    out.innerHTML = `<p>${slips ? `${plural(slips, "move")} gave something up: ${slips === 1 ? "it's" : "they're"} marked in the game. Step to ${slips === 1 ? "it" : "each"} to see what was better.` : "None of your moves gave much up."}${now !== null ? ` Your chances now: <b>${now}%</b>.` : ""}</p>`;
+    out.innerHTML = this.checked = `<p>${slips ? `${plural(slips, "move")} gave something up: ${slips === 1 ? "it's" : "they're"} marked in the game. Step to ${slips === 1 ? "it" : "each"} to see why.` : "None of your moves gave much up."}${now !== null ? ` Your chances now: <b>${now}%</b>.` : ""}</p>`;
     app.stage.scene.numbers = true;
     app.stage.refresh();
     this.status();
   }
 
   act(name) {
-    const { app, g, line } = this;
+    const { g, line } = this;
     if (name === "undo") {
       let n = line.length - 1;
       while (n >= 0 && (line[n].before.turn === BLACK) !== (g.side === "b")) n--;
@@ -224,10 +231,8 @@ export class PlayView {
     } else if (name === "restart") this.cut(0);
     else if (name === "check") this.check();
     else if (name === "retry") this.reply();
-    else if (name === "explore") {
-      const history = [...g.history, ...line.slice(0, app.stage.ply).map((x) => x.uci)];
-      app.explore({ fen: g.fen, history, side: g.side, title: "Your game", back: history.length });
-    } else return false;
+    else if (name === "analyse") this.app.analyse();
+    else return false;
     return true;
   }
 

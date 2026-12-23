@@ -27,11 +27,13 @@ export class LessonView {
       const parts = lesson.steps.map((step) => ({ kind: step.type, step }));
       if (lesson.takeaway) parts.push({ kind: "takeaway" });
       parts.push(...lesson.practice.map((step) => ({ kind: "practice", step })), { kind: "end" });
-      const was = app.store.lessons[id];
-      const at = was && !was.done ? Math.min(was.step, parts.length - 1) : 0;
-      // Begun before (or before a reload): how its questions went, as they were rated then.
+      const was = app.store.lessons[id], kept = app.kept.lessons[id]; // (it was open when the page was reloaded)
+      delete app.kept.lessons[id];
+      const place = (n) => Math.max(0, Math.min(Math.floor(Number(n)) || 0, parts.length - 1));
+      const at = place(kept ? kept.at : was && !was.done ? was.step : 0), far = Math.max(at, place(kept && kept.far));
+      // Begun before: how its questions went, as they were rated then.
       const rated = ({ step }) => { const e = step && app.store.items[step.key]; return e && e.log.length ? e.log[e.log.length - 1].rating : "seen"; };
-      s = { lesson, chapter, parts, at, far: at, marks: parts.slice(0, at).map(rated), questions: new Map() };
+      s = { lesson, chapter, parts, at, far, marks: parts.slice(0, Math.max(at, far)).map(rated), questions: new Map(), picture: place(kept && kept.picture) };
       app.sessions.set(id, s);
     }
     this.s = s;
@@ -84,7 +86,7 @@ export class LessonView {
   showRead(step, slide) {
     const { app, s } = this;
     app.stage.show({
-      id: "read", side: step.side, place: step, arrows: step.arrows, squares: step.squares, line: step.line,
+      id: `read:${s.at}`, side: step.side, place: step, arrows: step.arrows, squares: step.squares, line: step.line,
       note: step.line.length ? `<span class="muted">Step through the moves with the arrows.</span>` : "",
       label: step.line.length ? step.title || "The moves" : "",
     }, { slide });
@@ -101,13 +103,14 @@ export class LessonView {
   /** The questions that have plans: their boards, with the main plan drawn, are the pictures to remember. */
   get pictures() { return this.s.parts.filter((p) => p.kind === "ask" && p.step.plans.length).map((p) => p.step); }
 
-  /** One of them (the rule is mostly about the first), or the lesson's first board. */
+  /** The one on show (the rule is mostly about the first), or the lesson's first board. */
+  get pictured() { const { s } = this; return this.pictures[s.picture || 0] || (s.parts.find((p) => p.step) || {}).step || { side: s.lesson.side, pos: Position.start(), last: null }; }
+
   picture() {
-    const { s } = this;
-    const step = this.pictures[s.picture || 0] || (s.parts.find((p) => p.step) || {}).step || { side: s.lesson.side, pos: Position.start(), last: null };
+    const { s, pictured: step } = this;
     const plan = step.plans && step.plans[0];
     return {
-      id: "picture", side: step.side, place: step, line: plan ? plan.line : [], label: plan ? plan.name : "",
+      id: `picture:${s.picture || 0}`, side: step.side, place: step, line: plan ? plan.line : [], label: plan ? plan.name : "",
       arrows: (plan || step).arrows || [], squares: (plan || step).squares || [],
       note: plan && plan.line.length ? `<span class="muted">${this.pictures.length > 1 ? "Step through it with the arrows." : "The main plan once more."}</span>` : "",
     };
@@ -156,6 +159,14 @@ export class LessonView {
       ${this.s.at ? `<button type="button" class="link" data-act="prev">Back</button>` : ""}</div>`;
   }
 
+  /** The analysis, from the board of a step that asks nothing. A question may be about the same position: one that's still to come isn't given away. */
+  analyse() {
+    const { app, s } = this, { scene } = app.stage, here = new Set([scene.place, ...scene.line].map((x) => x.pos.key()));
+    const isAnswered = (i) => { const q = s.questions.get(i); return q ? q.phase === "reveal" : !!RATED_WORDS[s.marks[i]]; };
+    const about = s.parts.map((p, i) => ({ q: p.step, answered: isAnswered(i) })).filter(({ q }) => q && q.key && here.has(q.pos.key())).sort((a, b) => a.answered - b.answered)[0];
+    app.analyse(about ? { ask: about.q, answered: about.answered, hidden: about.answered ? "" : "soon" } : {});
+  }
+
   // ---------- Moving through it ----------
 
   go(at) {
@@ -184,6 +195,7 @@ export class LessonView {
     if (this.question) return this.question.act(name, el);
     if (name === "next") this.next();
     else if (name === "prev") this.go(this.s.at - 1);
+    else if (name === "analyse") this.analyse();
     else if (name === "picture") {
       this.s.picture = Number(el.dataset.i);
       for (const b of this.app.panel.querySelectorAll("[data-act=picture]")) b.setAttribute("aria-checked", String(b === el));
@@ -211,6 +223,6 @@ export class LessonView {
   leave() {
     if (!this.s) return;
     if (this.question) this.question.leave();
-    if (this.part.kind === "end") this.app.sessions.delete(this.s.lesson.id); // opening it again starts it again
+    if (this.part.kind === "end" && location.hash !== "#/analysis") this.app.sessions.delete(this.s.lesson.id); // opening it again starts it again (coming back from the analysis doesn't)
   }
 }

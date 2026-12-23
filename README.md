@@ -100,7 +100,8 @@ and has two parts.
   structures and breaks, on finding a plan, and on tactics. You get a position, play your move on
   the board and say the idea in a few words. Then you see the plans a strong player would weigh up,
   with their lines to step through, what the opponent wants, what goes wrong, and what players
-  rated 1800 to 2500 do there. Each lesson ends with new positions to try the idea on.
+  rated 1800 to 2500 do there. If your move was a bad one, it says why: how it's answered, what
+  that costs and what was better. Each lesson ends with new positions to try the idea on.
 - **Reviews**: you rate your answers, and the questions come back by the trainer's schedule, those
   you missed first. **Mixed positions** takes them from every chapter, so that recognising the
   idea is part of the task.
@@ -108,9 +109,14 @@ and has two parts.
   through, the common mix-ups, where teachers disagree and games to play through; every
   **pattern** of the course, with what gives it away and when it's wrong; and a **search** over
   guides, patterns and lessons (`isolated pawn`, `...d5`, `exchange sacrifice`).
+- **Analyse**: every position in the lessons, the reviews, the guides and your games opens in the
+  analysis (the button by the board, or `E`), and **Back** returns to exactly where you were. Move
+  either side's pieces: each move is judged and explained, with a line to play through and the
+  better move beside it. It also shows Stockfish's best moves, what the other side threatens, and
+  what players of a rating would do. While a question isn't answered yet, what Stockfish says
+  stays covered until you ask for it.
 - **Play it out** takes a position from a question, a plan or a guide into a game against Maia
-  (1800 to 2500), and **Check my moves** has Stockfish go over it. **Explore** is a free board
-  with Stockfish's best lines and what players of a rating would do.
+  (1800 to 2500), and **Check my moves** has Stockfish go over it.
 
 Progress is kept in this browser. **Settings** there saves it to a file, or adds one from another
 device.

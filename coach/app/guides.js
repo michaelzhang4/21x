@@ -4,7 +4,7 @@ import { guideInfo, plain } from "./guide.js";
 import { lessonRow } from "./home.js";
 import { guideSize } from "./knowledge.js";
 import { chapterProgress } from "./schedule.js";
-import { Stage } from "./stage.js";
+import { Stage, analyseButton } from "./stage.js";
 import { esc, inline, plural } from "./text.js";
 
 const enc = encodeURIComponent;
@@ -70,7 +70,7 @@ export class GuideView {
       <div class="fig-board"><div class="board-wrap"><div class="board" role="img" aria-label="${esc(b.title)}"></div></div></div>
       <div class="fig-line"><div class="linebox"></div>
         <div class="fig-acts"><button type="button" class="soft" data-act="play"><svg aria-hidden="true"><use href="#i-play"/></svg>Play it against Maia</button>
-          <button type="button" class="soft" data-act="explore"><svg aria-hidden="true"><use href="#i-search"/></svg>Explore</button></div></div></figure>`;
+          ${analyseButton("Analyse", "soft")}</div></div></figure>`;
   }
 
   /** Set up one of the boards: { el, board, stage }. */
@@ -112,13 +112,12 @@ export class GuideView {
       return true;
     }
     const fig = el.closest(".fig"), f = fig && this.figures[Number(fig.dataset.n)];
-    if (!f || (name !== "play" && name !== "explore")) return false;
+    if (!f || (name !== "play" && name !== "analyse")) return false;
+    if (name === "analyse") { this.app.analyse({ stage: f.stage }); return true; }
     // From the position on the board, wherever they are in its line.
     const { board: { place, line, side, title, text }, stage: { ply } } = f;
     const history = [...(place.path || []), ...line.slice(0, ply).map((x) => x.uci)];
-    const from = { fen: place.path ? null : place.pos.fen(), history, side, title };
-    if (name === "play") this.app.playOut({ ...from, goal: "", idea: plain(text), plans: [] });
-    else this.app.explore({ ...from, back: history.length });
+    this.app.playOut({ fen: place.path ? null : place.pos.fen(), history, side, title, goal: "", idea: plain(text), plans: [] });
     return true;
   }
 

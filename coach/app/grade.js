@@ -18,6 +18,14 @@ export const chances = (cp) => (cp >= 50000 ? 100 : cp <= -50000 ? 0 : 50 + 50 *
 
 /** The class of a move that gives up `drop` points of winning chances. */
 export const classOf = (drop) => Object.keys(CLASSES).find((c) => drop <= CLASSES[c].up);
+/** The marks chess books use for the bad ones. */
+export const GLYPHS = { inaccuracy: "?!", mistake: "?", blunder: "??" };
+
+/** A move by two scores, both from the side that played it: { cls, best, win } (chances after the best move, and after this one). */
+export function gradeOf(bestCp, cp) {
+  const win = chances(cp), best = Math.max(chances(bestCp), win);
+  return { cls: classOf(best - win), best, win };
+}
 
 const winOf = (row) => (!row || typeof row !== "object" ? null : isNumber(row.win) ? row.win : isNumber(row.cp) ? chances(row.cp) : null);
 
@@ -29,7 +37,7 @@ export function bestWin(table) {
 
 /**
  * What became of a move in a question (see readAsk and readPractice in course.js):
- * { uci, san, move, cls, win, best (winning chances after it and after the best move), plan and how ("first" or
+ * { uci, san, move, cls, cp (its score), win, best (winning chances after it and after the best move), plan and how ("first" or
  *   "also": the plan it starts), mistake (index in q.mistakes), fine (index in q.alsoFine), answer (practice: one of the answers),
  *   humans ({ rating: share }), line (the move, then how play goes on), worth (2 full marks, 1 half, 0 none, null not known) }
  */
@@ -57,7 +65,28 @@ export function judgeMove(q, uci) {
   else if (plan >= 0) worth = plans[plan].tag === "playable" ? Math.max(worth ?? 0, 1) : 2;
   else if (mistake >= 0) worth = 0;
   else if (fine >= 0) worth = Math.max(worth ?? 0, 1);
-  return { uci, san, move, cls, win, best, plan, how, mistake, fine, answer, humans: row && row.maia ? row.maia : null, line, worth };
+  return { uci, san, move, cls, cp: row && isNumber(row.cp) ? row.cp : null, win, best, plan, how, mistake, fine, answer, humans: row && row.maia ? row.maia : null, line, worth };
+}
+
+/** What a question's move is held up against, judged: the lesson's own (its main plan, or the answer) if that's as good as any, or else the best in the table. */
+export function starOf(q) {
+  const rows = Object.entries(q.table || {}).filter(([, r]) => r && isNumber(r.cp));
+  const own = q.answers || (q.plans || []).filter((p) => p.tag === "main").map((p) => p.uci), top = rows.sort((a, b) => b[1].cp - a[1].cp)[0];
+  const judged = [...own, top && top[0]].filter(Boolean).map((uci) => judgeMove(q, uci)).filter(Boolean);
+  return judged.find((j) => j.cls && CLASSES[j.cls].worth === 2) || judged[0] || null;
+}
+
+/** What to say of a move in a question: { words ("" when nothing's known), tone ("good", "fair", "bad" or "none") }. */
+export function verdictOf(q, j) {
+  const tone = j.worth === 2 ? "good" : j.worth === 1 ? "fair" : j.worth === 0 ? "bad" : "none";
+  const plan = j.plan >= 0 ? q.plans[j.plan] : null, worth = j.cls ? CLASSES[j.cls].worth : null;
+  let words = j.cls ? CLASSES[j.cls].words : "";
+  if (j.answer) words = "That's the move";
+  else if (q.answers && worth === 2) words = "A good move, but not the point of this position";
+  else if (plan && worth !== 2) words = { main: "The main move here", good: "A good move", playable: "Playable" }[plan.tag];
+  else if (j.mistake >= 0 && worth !== 0) words = "Not a good idea here";
+  else if (j.fine >= 0) words = "A fine move, if not the main idea here";
+  return { words, tone };
 }
 
 // ---------- The player's own words ----------

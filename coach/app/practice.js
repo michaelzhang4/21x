@@ -1,12 +1,13 @@
 // Practice: the questions due for review, or a mixed set when nothing is due, or one pattern's. Chapters are mixed so
 // that recognising the kind of position is part of the task: where a position comes from is only said afterwards.
-import { lessonOf, onItsOwn } from "./course.js";
+import { lessonOf, onItsOwn, questionsOf } from "./course.js";
 import { youAre } from "./lesson.js";
 import { Question } from "./question.js";
 import { RATED_WORDS, SESSION, askAgain, dueKeys, mixed, mixedPractice, shakiness, whenDue } from "./schedule.js";
 import { esc, plural, rich } from "./text.js";
 
-const questionsOf = (lesson) => [...lesson.steps.filter((s) => s.type === "ask"), ...lesson.practice];
+/** A session as it's kept over a reload (see kept below): which questions, and how they went so far. */
+export const keptSession = ({ wanted, queue, results }) => ({ wanted, queue: queue.map(({ key, q, again }, i) => ({ le: q.lesson.id, key, again, rating: results[i] ? results[i].rating : null })) });
 
 export class PracticeView {
   constructor(app) { this.app = app; }
@@ -17,9 +18,9 @@ export class PracticeView {
     let s = app.practice;
     const fresh = !s || s.over || s.wanted !== wanted;
     if (fresh) {
-      const still = app.wanted();
-      s = { wanted, pattern, at: 0, results: [], question: null, over: false };
-      s.queue = pattern ? await this.patternQueue(pattern) : mode === "mixed" ? await this.mixedQueue() : await this.dueQueue();
+      const still = app.wanted(), kept = await this.kept(wanted);
+      s = { wanted, pattern, at: 0, results: [], question: null, over: false, ...kept };
+      s.queue = kept ? kept.queue : pattern ? await this.patternQueue(pattern) : mode === "mixed" ? await this.mixedQueue() : await this.dueQueue();
       if (!s.queue.length && !pattern && mode !== "mixed") s.queue = await this.mixedQueue();
       if (!still()) return;
       s.queue = s.queue.map((x) => ({ ...x, q: onItsOwn(x.q) }));
@@ -28,6 +29,22 @@ export class PracticeView {
     this.s = s;
     this.show({ slide: true });
     return fresh;
+  }
+
+  /** The session that was open when the page was reloaded, if it's this one: { at, queue, results }; or null. */
+  async kept(wanted) {
+    const { app } = this, was = app.kept.practice;
+    app.kept.practice = null;
+    if (!was || was.wanted !== wanted || !Array.isArray(was.queue)) return null;
+    const queue = [];
+    for (const { le, key, again, rating } of was.queue) {
+      const { lesson } = await app.course.lesson(le).catch(() => ({ lesson: null }));
+      const q = lesson && questionsOf(lesson).find((x) => x.key === key);
+      if (!q) return null;
+      queue.push({ key, q, chapter: q.chapter.id, again: !!again, rating });
+    }
+    const results = queue.map(({ q, rating, again }) => (RATED_WORDS[rating] ? { q, rating, again } : null)), at = results.findIndex((r) => !r);
+    return at < 0 ? null : { at, queue, results: results.slice(0, at) };
   }
 
   /** The question with this key, or null if the course doesn't have it any more (then its record goes too). */

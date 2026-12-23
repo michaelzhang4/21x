@@ -6,22 +6,22 @@
 //   #/                    the lessons     (home.js)      #/chapter/<id>   a chapter   (chapter.js)
 //   #/lesson/<id>         a lesson        (lesson.js)    #/practice       reviews     (practice.js)
 //   #/knowledge           guides, search  (knowledge.js) #/guide/<id>     a guide     (guides.js)
-//   #/play, #/explore                     (play.js, explore.js)
+//   #/play          a game against Maia (play.js)       #/analysis       any position on a free board (analysis.js)
 //
 // ?fixtures shows the sample lessons in app/fixtures/ (they also show while there's no coach/build/index.json).
+import { AnalysisView } from "./analysis.js";
 import { ChapterView } from "./chapter.js";
 import { Course } from "./course.js";
 import { Maia } from "./engine.js";
-import { ExploreView } from "./explore.js";
 import { Guides } from "./guide.js";
 import { GuideView } from "./guides.js";
 import { HomeView } from "./home.js";
 import { KnowledgeView } from "./knowledge.js";
 import { LessonView } from "./lesson.js";
 import { PlayView } from "./play.js";
-import { PracticeView } from "./practice.js";
+import { PracticeView, keptSession } from "./practice.js";
 import { today } from "./schedule.js";
-import { Stage } from "./stage.js";
+import { Stage, analyseButton } from "./stage.js";
 import { LEVELS, Store } from "./store.js";
 import { esc, plural } from "./text.js";
 
@@ -39,8 +39,11 @@ const app = {
   maia: null, analyst: null, // the engines: people's moves, and Stockfish
   sessions: new Map(), // lessons as they were left, by id
   practice: null,      // the practice session
-  exploring: null,     // what the Explore board starts from
+  exploring: null,     // the analysis: where it started and what's on its board (see analysis.js)
+  tried: new Map(),    // the moves tried there, by the screen they came from
+  looked: new Set(),   // questions whose answer they've seen there before giving their own, by key
   resume: null,        // a question that was open when the page was reloaded (see question.js)
+  kept: { lessons: {}, practice: null }, // and the lessons and the practice session that were
   view: null,          // the screen
   showing: null,       // what's being shown on it: the view itself, or a question
 
@@ -54,16 +57,18 @@ const app = {
 
   /**
    * The bar at the top. half: the screens the Learn tab leads to ("lessons" or "knowledge"), which have the tabs; the others
-   * have a way back. steps: [{ mark, open, label }], how far along a lesson or a practice session is.
+   * have a way back (act: the screen's own action for that). steps: [{ mark, open, label }], how far along a lesson or a
+   * practice session is.
    */
-  header({ title = "", sub = "", back = null, half = "", steps = null, at = 0 }) {
+  header({ title = "", sub = "", back = null, act = "", half = "", steps = null, at = 0 }) {
     if (!on) return; // (something finished loading after the app took the page back)
     const up = /^#\//.test(back || "") ? back : "#/"; // (some come from what was stored)
     document.title = `${title} · Maia Offline`;
+    app.title = title;
     host.tabs(!!half, half === "knowledge" ? "#/knowledge" : "#/");
     const halves = [["lessons", "#/", "Lessons"], ["knowledge", "#/knowledge", "Knowledge"]];
     $("coach-top").innerHTML = `${half ? `<nav class="halves" aria-label="Learn">${halves.map(([h, to, name]) => `<a href="${to}"${h === half ? ' aria-current="page"' : ""}>${name}</a>`).join("")}</nav>`
-      : `<a class="icon" href="${esc(up)}" aria-label="Back"><svg><use href="#i-prev"/></svg></a><div class="top-title"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</div>`}
+      : `<a class="icon" href="${esc(up)}"${act ? ` data-act="${act}"` : ""} aria-label="Back"><svg><use href="#i-prev"/></svg></a><div class="top-title"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</div>`}
       ${steps ? `<div class="steps" role="list" aria-label="Step ${at + 1} of ${steps.length}">${steps.map((s, i) =>
     `<button type="button" role="listitem" class="step ${s.mark}${i === at ? " at" : ""}" data-act="step" data-i="${i}"${s.open ? "" : " disabled"} title="${esc(s.label)}" aria-label="${esc(s.label)}"${i === at ? ' aria-current="step"' : ""}></button>`).join("")}</div>` : ""}
       <nav class="tools">${half === "knowledge" ? "" : `<a class="icon" href="#/knowledge?find=1" aria-label="Search guides, patterns and lessons" title="Search"><svg><use href="#i-search"/></svg></a>`}
@@ -82,17 +87,28 @@ const app = {
   /** Go to a screen (again: even if it's the one on show). */
   go(hash, again = false) { if (location.hash === hash || (again && !hash)) route(); else location.hash = hash; },
 
-  /** Start a game against Maia: { fen, history, side, title, goal, idea, plans }. */
+  /** Start a game against Maia: { fen, history, side, title, goal, idea, plans, back (the screen to return to; else this one) }. */
   playOut(game) {
-    app.store.game = { ...game, moves: [], level: app.store.settings.level, back: location.hash || "#/" };
+    app.store.game = { back: location.hash || "#/", ...game, moves: [], level: app.store.settings.level };
     app.save();
     app.go("#/play");
   },
 
-  /** Open the Explore board: { fen, history, side, title, back (the move to return to) }. */
-  explore(from) {
-    app.exploring = { ...from, url: location.hash || "#/" };
-    app.go("#/explore");
+  /**
+   * Open the analysis at the position on the board. What the screen knows beyond that: ask (the question it belongs to, for
+   * the lesson's own numbers), answered (then for its words too), hidden ("now": it isn't answered yet; "soon": it's still to
+   * come; Stockfish's view waits to be asked for then), question (its snapshot, in case the page is dropped meanwhile).
+   */
+  analyse({ stage = app.stage, ask = null, answered = false, hidden = "", question = null } = {}) {
+    if (!stage.scene) return;
+    const url = location.hash || "#/", { scene } = stage;
+    app.exploring = {
+      ...stage.trail, last: scene.place.path ? null : scene.place.last, side: scene.side, flipped: stage.flipped, notes: stage.notes, tried: app.tried.get(url),
+      title: app.title, url, ask: ask && { lesson: ask.lesson.id, key: ask.key }, answered, hidden: ask && !app.looked.has(ask.key) ? hidden : "", question,
+      under: url === "#/play" ? app.exploring : null, // (the game may have come from an analysis itself)
+    };
+    location.hash = "#/analysis";
+    history.replaceState({ back: url }, ""); // (the screen before this one is the one to go back to)
   },
 
   notFound(text) {
@@ -121,16 +137,23 @@ const app = {
 // ---------- Moving between screens ----------
 
 const VIEWS = {
-  "": HomeView, chapter: ChapterView, lesson: LessonView, practice: PracticeView, knowledge: KnowledgeView, guide: GuideView, play: PlayView, explore: ExploreView,
+  "": HomeView, chapter: ChapterView, lesson: LessonView, practice: PracticeView, knowledge: KnowledgeView, guide: GuideView, play: PlayView, analysis: AnalysisView,
 };
-const MOVED = { browse: "knowledge" }; // screens that had another name, for old links
+const MOVED = { browse: "knowledge", explore: "analysis" }; // screens that had another name, for old links
 const views = {};
-const scrolls = new Map(); // where each screen was scrolled to, for coming back to it
+const places = new Map(); // where each screen was, for coming back to it: { y, scene, ply, flipped } (how far down, and its board)
 let turn = 0, shown = null;
 
-/** Remember how far down the screen on show is; until the next one is there, nothing is on show. */
+/** Remember where the screen on show is: how far down, and at which move its board. */
+function notePlace() {
+  if (shown === null) return;
+  const { stage } = app, board = document.body.dataset.layout === "desk" && stage.scene ? { scene: stage.scene.id, ply: stage.ply, flipped: stage.flipped } : {};
+  places.set(shown, { y: window.scrollY, ...board });
+}
+
+/** The same, on the way to another screen; until that one is there, nothing is on show. */
 function keepPlace() {
-  if (shown !== null) scrolls.set(shown, window.scrollY);
+  notePlace();
   shown = null;
 }
 
@@ -148,7 +171,7 @@ async function route() {
   if (!View) { location.replace("#/"); return; } // (in the history too, or Back would lead here again)
   const view = (views[name] ||= new View(app));
   app.view = view;
-  const back = scrolls.get(location.hash) || 0;
+  const was = places.get(location.hash) || { y: 0 };
   let fresh = false; // a screen that starts anew says so, and begins at the top; or it says how far down to begin
   const slow = setTimeout(() => { if (mine === turn) { app.layout("page"); app.page.innerHTML = `<p class="center muted">Loading…</p>`; } }, 400);
   try {
@@ -167,8 +190,15 @@ async function route() {
   }
   if (mine !== turn) return;
   shown = location.hash;
-  // A list, or an answer you left to play it out, is where it was.
-  window.scrollTo(0, typeof fresh === "number" ? fresh : fresh ? 0 : back);
+  // A list, or an answer you left to analyse it or to play it out, is where it was, and so is its board. (After a reload
+  // everything starts anew, but this may be the same step.)
+  const { stage } = app, same = !!was.scene && document.body.dataset.layout === "desk" && !!stage.scene && stage.scene.id === was.scene;
+  if (was.reloaded && same) fresh = false;
+  if (!fresh && same && (was.ply !== stage.ply || was.flipped)) {
+    stage.flipped = !!was.flipped;
+    stage.show(stage.scene, { ply: was.ply });
+  }
+  window.scrollTo(0, typeof fresh === "number" ? fresh : fresh ? 0 : was.y);
 }
 
 /** The app takes the page back. The screen is kept, as when you go to another one. */
@@ -249,6 +279,7 @@ async function forget() {
   app.store.clearProgress();
   app.sessions.clear();
   app.practice = null;
+  app.kept = { lessons: {}, practice: null };
   $("coach-settings").close();
   app.go("#/");
 }
@@ -290,9 +321,10 @@ document.addEventListener("keydown", (e) => {
   if (target.closest("textarea, select, input:not([type=checkbox])") || document.body.dataset.layout !== "desk") return;
   if (e.key === "ArrowLeft") app.stage.step(-1);
   else if (e.key === "ArrowRight") app.stage.step(1);
-  else if (e.key === "Home" && app.stage.scene && app.stage.scene.line.length) app.stage.go(0);
+  else if (e.key === "Home" && app.stage.scene && app.stage.scene.line.length) app.stage.start();
   else if (e.key === "End" && app.stage.scene && app.stage.scene.line.length) app.stage.go(Infinity);
   else if (e.key === "f") app.stage.flip();
+  else if (e.key === "e") { const b = $("desk").querySelector('[data-act="analyse"]'); if (b) b.click(); }
   else return;
   e.preventDefault();
 });
@@ -314,14 +346,19 @@ root.addEventListener("mouseover", (e) => { const el = e.target instanceof Eleme
 root.addEventListener("mouseout", (e) => { if (e.target instanceof Element && e.target.closest(".mv[data-sq]")) point(null); });
 
 // A phone may drop a page in the background, with a half-written idea on it, or halfway down a guide: the question that's
-// open, and how far down each screen was, are kept for this tab.
-const OPEN = "maia-coach/question", SCROLLS = "maia-coach/scrolls";
+// open (or that's being analysed), where each screen was, and how far the lessons and the practice session are, are kept for
+// this tab.
+const OPEN = "maia-coach/question", SCROLLS = "maia-coach/scrolls", SESSIONS = "maia-coach/sessions";
 function keepOpen() {
-  const kept = app.showing && app.showing.snapshot ? app.showing.snapshot() : null;
-  if (shown !== null) scrolls.set(shown, window.scrollY);
+  const kept = app.showing && app.showing.snapshot ? app.showing.snapshot() : null, { practice } = app;
+  notePlace();
   try {
-    sessionStorage.setItem(SCROLLS, JSON.stringify([...scrolls]));
-    if (kept) sessionStorage.setItem(OPEN, JSON.stringify({ ...kept, hash: location.hash })); else sessionStorage.removeItem(OPEN);
+    sessionStorage.setItem(SCROLLS, JSON.stringify([...places]));
+    sessionStorage.setItem(SESSIONS, JSON.stringify({
+      day: today(), lessons: { ...app.kept.lessons, ...Object.fromEntries([...app.sessions].map(([id, { at, far, picture }]) => [id, { at, far, picture }])) },
+      practice: practice && !practice.over ? keptSession(practice) : app.kept.practice,
+    }));
+    if (kept) sessionStorage.setItem(OPEN, JSON.stringify({ hash: location.hash, ...kept })); else sessionStorage.removeItem(OPEN);
   } catch { /* they aren't kept, then */ }
 }
 document.addEventListener("visibilitychange", () => { if (app.store && document.visibilityState === "hidden") keepOpen(); });
@@ -351,11 +388,13 @@ export async function start(theApp) {
   try {
     app.resume = JSON.parse(sessionStorage.getItem(OPEN));
     sessionStorage.removeItem(OPEN);
-    for (const [hash, y] of JSON.parse(sessionStorage.getItem(SCROLLS)) || []) scrolls.set(hash, y);
+    for (const [hash, was] of JSON.parse(sessionStorage.getItem(SCROLLS)) || []) places.set(hash, typeof was === "number" ? { y: was } : { ...was, reloaded: true }); // (it used to be only that)
+    const sessions = JSON.parse(sessionStorage.getItem(SESSIONS));
+    if (sessions && sessions.day === today()) app.kept = { lessons: sessions.lessons || {}, practice: sessions.practice || null };
   } catch { /* blocked, or damaged */ }
   app.store = new Store(storage, { sample: app.course.sample, shared: host.settings });
   app.maia = new Maia(host.maia);
   app.analyst = host.stockfish();
-  app.stage = new Stage({ board: $("coach-board"), box: $("linebox"), settings: app.settings });
+  app.stage = new Stage({ board: $("coach-board"), box: $("linebox"), settings: app.settings, corner: analyseButton() });
   return { show: route, hide };
 }

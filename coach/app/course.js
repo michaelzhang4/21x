@@ -224,6 +224,9 @@ function readRead(s, place, { lesson }) {
   return step.text || step.title || step.line.length ? step : null;
 }
 
+/** Everything a lesson asks: its questions, then its new positions. */
+export const questionsOf = (lesson) => [...lesson.steps.filter((s) => s.type === "ask"), ...lesson.practice];
+
 /** A lesson's question when it comes back on its own: without the lesson around it, its prompt may need other words. */
 export const onItsOwn = (q) => (q.alone ? { ...q, prompt: q.alone } : q);
 

@@ -7,6 +7,7 @@ import { readLine } from "./course.js";
 import { lessonRow } from "./home.js";
 import { sourcesHtml } from "./lesson.js";
 import { chapterProgress, lessonState, nextLesson, practisable } from "./schedule.js";
+import { analyseButton } from "./stage.js";
 import { bullets, esc, howOften, rich } from "./text.js";
 
 export class ChapterView {
@@ -86,9 +87,9 @@ export class ChapterView {
   /** How the chapter's positions come about; for a chapter without an opening, its first position with nothing drawn on it. */
   drawOpening() {
     const { app, chapter } = this;
-    const line = this.opening(), m = chapter.maps.find((x) => x.pos), start = { pos: Position.start(), last: null };
+    const line = this.opening(), m = chapter.maps.find((x) => x.pos), start = { pos: Position.start(), last: null, path: [] };
     app.stage.show({
-      id: "opening", side: (chapter.maps[0] || { side: "b" }).side, place: line.length || !m ? start : m, arrows: [], squares: [], line,
+      id: `opening:${this.line}`, side: (chapter.maps[0] || { side: "b" }).side, place: line.length || !m ? start : m, arrows: [], squares: [], line,
       label: line.length ? "How you get here" : "", note: "", boxed: line.length > 0,
     }, { ply: line.length });
     for (const b of app.panel.querySelectorAll("[data-act=line]")) b.setAttribute("aria-pressed", String(Number(b.dataset.i) === this.line));
@@ -100,7 +101,7 @@ export class ChapterView {
     const m = chapter.maps[this.map], el = document.getElementById("map");
     const place = m && m.pos ? m : { pos: Position.start(), last: null };
     app.stage.show({
-      id: "map", side: m ? m.side : "b", place, arrows: m && m.pos ? m.arrows : [], squares: m && m.pos ? m.squares : [], line: [],
+      id: `map:${this.map}`, side: m ? m.side : "b", place, arrows: m && m.pos ? m.arrows : [], squares: m && m.pos ? m.squares : [], line: [],
       label: m && m.title ? m.title : "", note: "",
     });
     if (!m) { el.innerHTML = ""; return; }
@@ -111,7 +112,7 @@ export class ChapterView {
       <div class="sides">${part(`You (${you})`, m.you, "you-side")}${part(them, m.them, "them-side")}</div>
       ${part("Trades", m.trades, "trades")}${part("The endgame", m.endgame, "endgame")}
       ${m.pos ? `<div class="actions"><button type="button" class="soft" data-act="play"><svg aria-hidden="true"><use href="#i-play"/></svg>Play it against Maia</button>
-      <button type="button" class="soft" data-act="explore"><svg aria-hidden="true"><use href="#i-search"/></svg>Explore the board</button></div>` : ""}`;
+      ${analyseButton("Analyse it", "soft")}</div>` : ""}`;
   }
 
   patternHtml(x) {
@@ -146,7 +147,7 @@ export class ChapterView {
     else if (name === "play") {
       const m = this.chapter.maps[this.map];
       this.app.playOut({ ...this.from(), goal: "", idea: "", plans: m.you.map((t) => ({ name: t, goal: "" })) });
-    } else if (name === "explore") this.app.explore({ ...this.from(), back: (this.chapter.maps[this.map].path || []).length });
+    } else if (name === "analyse") this.app.analyse();
     else return false;
     return true;
   }

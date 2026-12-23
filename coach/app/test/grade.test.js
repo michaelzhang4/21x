@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { moveToUci } from "../../../js/rules.js";
 import { moveFromSan, position } from "../chess.js";
-import { bestWin, chances, classOf, defaultRating, judgeMove, matchIdeas, words } from "../grade.js";
+import { CLASSES, GLYPHS, bestWin, chances, classOf, defaultRating, gradeOf, judgeMove, matchIdeas, starOf, verdictOf, words } from "../grade.js";
 
 // Black to move in the Maroczy; numbers as the build writes them.
 const pos = position("r1bq1rk1/pp2pp1p/3p1np1/8/2PQP3/2N5/PP2BPPP/R4RK1 b - - 4 11");
@@ -39,6 +39,16 @@ test("classes follow the points given up", () => {
   assert.equal(bestWin({ a: null, b: "x", c: {} }), null);
 });
 
+test("a move is graded by two scores", () => {
+  const worse = gradeOf(-56, -320);
+  assert.deepEqual([worse.cls, Math.round(worse.best), Math.round(worse.win)], ["mistake", 45, 24]);
+  assert.deepEqual(gradeOf(-56, -20), { cls: "best", best: chances(-20), win: chances(-20) }, "better than the best: then it's the best");
+  assert.equal(gradeOf(99995, 400).cls, "inaccuracy", "winning, but it was mate");
+  assert.equal(gradeOf(99995, 99990).cls, "best", "mate is mate");
+  assert.equal(gradeOf(20, -99998).cls, "blunder");
+  assert.deepEqual(Object.keys(GLYPHS), Object.keys(CLASSES).filter((c) => !CLASSES[c].worth), "the marks are for the bad ones");
+});
+
 test("a plan's first move", () => {
   const j = judgeMove(question, uci("Bd7"));
   assert.equal(j.plan, 0);
@@ -71,6 +81,32 @@ test("a move the author calls sound is never worth nothing", () => {
   const q = { ...question, alsoFine: [{ uci: uci("Re8"), san: "Re8", why: "Sound." }, { uci: uci("Ng4"), san: "Ng4", why: "" }, { uci: uci("a6"), san: "a6", why: "" }] };
   assert.deepEqual(["Re8", "Ng4", "a6"].map((s) => { const j = judgeMove(q, uci(s)); return [j.fine, j.cls, j.worth]; }), [[0, "ok", 1], [1, "inaccuracy", 1], [2, "good", 2]]);
   assert.deepEqual([judgeMove({ ...q, table: null }, uci("Re8")).worth, judgeMove(q, uci("Bd7")).fine, judgeMove(question, uci("Re8")).fine], [1, -1, -1]);
+});
+
+test("what a move is held up against: the lesson's own if it's as good as any", () => {
+  assert.equal(starOf(question).san, "Bd7");
+  assert.equal(starOf({ ...question, plans: [plan("b6", "main")] }).san, "b6", "good is good enough");
+  assert.equal(starOf({ ...question, plans: [plan("Re8", "main")] }).san, "Bd7", "only playable: then the table's best");
+  assert.equal(starOf({ ...question, plans: [plan("Qa5", "good")] }).san, "Bd7", "not one of the others");
+  assert.equal(starOf({ pos, table, answers: [uci("Qa5")] }).san, "Qa5", "practice: the answer");
+  assert.equal(starOf({ pos, table: null, plans: [] }), null);
+  assert.equal(starOf({ pos, table: { [uci("a6")]: { san: "a6" } }, plans: [] }), null, "a table without scores");
+  assert.deepEqual([starOf(question).cp, judgeMove(question, uci("Be6")).cp], [-56, null]);
+});
+
+test("what's said of a move, and how it looks", () => {
+  const said = (q, san) => { const { words: w, tone } = verdictOf(q, judgeMove(q, uci(san))); return [w, tone]; };
+  assert.deepEqual(said(question, "Bd7"), [CLASSES.best.words, "good"]);
+  assert.deepEqual(said(question, "Re8"), [CLASSES.ok.words, "fair"]);
+  assert.deepEqual(said(question, "Qb6"), ["A blunder", "bad"]);
+  assert.deepEqual(said(question, "Be6"), ["A good move", "good"], "a plan's move that the table lacks");
+  assert.deepEqual(said({ ...question, mistakes: [{ uci: uci("a6"), san: "a6", line: [] }] }, "a6"), ["Not a good idea here", "bad"], "the author knows better than the table");
+  assert.deepEqual(said({ ...question, alsoFine: [{ uci: uci("Ng4"), san: "Ng4", why: "" }] }, "Ng4"), ["A fine move, if not the main idea here", "fair"]);
+  assert.deepEqual(said({ ...question, plans: [plan("Ng4", "playable")] }, "Ng4"), ["Playable", "fair"]);
+  assert.deepEqual(said({ ...question, table: null }, "a6"), ["", "none"]);
+  const practice = { pos, table, answers: [uci("Qa5")] };
+  assert.deepEqual([said(practice, "Qa5"), said(practice, "Bd7"), said(practice, "b5")],
+    [["That's the move", "good"], ["A good move, but not the point of this position", "fair"], ["A mistake", "bad"]]);
 });
 
 test("any other move is judged by the table", () => {

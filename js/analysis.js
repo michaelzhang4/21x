@@ -2,7 +2,7 @@
 // vendor/stockfish/), run in its own worker. What it finds is stored by position in IndexedDB, so a
 // position is analysed once, ever; the opening library's own Stockfish results come first.
 //
-// The page has one Stockfish. The app analyses positions of a game with it (analyse), and the course's Explore board
+// The page has one Stockfish. The app analyses positions of a game with it (analyse), and the course's analysis
 // asks it about any position, with whole lines, as they deepen (search). They take turns.
 //
 // Scores here are { cp } or { mate } from White's point of view unless a name says otherwise.

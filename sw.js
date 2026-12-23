@@ -9,7 +9,7 @@
 // The Maia model (model/*.bin, 80 MB in four parts) is stored by the engine worker in its own
 // cache, "maia-model", so app updates don't download it again. Stockfish (vendor/stockfish, 1.9 MB)
 // and the opening library (library/) are app files like the rest.
-const VERSION = "3acb62f913cf";
+const VERSION = "a4437f7aa35e";
 const APP_CACHE = "maia-app-" + VERSION;
 const MODEL_CACHE = "maia-model";
 const COURSE_CACHE = "maia-course";
@@ -38,20 +38,22 @@ const FILES = [
   "coach/",
   "coach/index.html",
   "coach/app/coach.css",
+  "coach/app/analysis.js",
   "coach/app/cboard.js",
   "coach/app/chapter.js",
   "coach/app/chess.js",
   "coach/app/course.js",
   "coach/app/engine.js",
   "coach/app/evidence.js",
-  "coach/app/explore.js",
   "coach/app/grade.js",
   "coach/app/guide.js",
   "coach/app/guides.js",
   "coach/app/home.js",
   "coach/app/knowledge.js",
+  "coach/app/known.js",
   "coach/app/lesson.js",
   "coach/app/main.js",
+  "coach/app/moves.js",
   "coach/app/play.js",
   "coach/app/practice.js",
   "coach/app/question.js",
@@ -61,6 +63,7 @@ const FILES = [
   "coach/app/stage.js",
   "coach/app/store.js",
   "coach/app/text.js",
+  "coach/app/why.js",
 ];
 // Written by tools/stamp-sw.js: everything in coach/build and coach/knowledge.
 const COURSE = {

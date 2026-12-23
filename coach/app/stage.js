@@ -2,13 +2,17 @@
 // the moves to step through, the comment on the move just played, and what the arrows' colours mean.
 //
 // A screen shows a scene: {
-//   id, label (what's being shown), side ("w" or "b": who sits at the bottom), place: { pos, last } (where it starts),
+//   id, label (what's being shown; or head, as HTML), side ("w" or "b": who sits at the bottom),
+//   place (where it starts): { pos, last, path (the moves that led there, UCI; null: not known), base (the FEN they start from;
+//     null: the usual start), home (how many of them led to the position the screen is about; all, if it's left out) },
 //   arrows, squares, note (HTML) for the starting position, line (see readLine in course.js; [] for none),
+//   first (the strip starts at this move; the ones before it only show when they're stepped back to),
 //   bare (HTML said after a move with no comment), end (HTML said after the last move as well),
 //   numbers (show the winning chances after each move), boxed (show the box even when there's nothing in it),
-//   plain (no key to the arrows' colours: the screen says what they are),
-//   canMove(ply): may the side to move be moved here? with onPlay(move, ply),
+//   plain (no key to the arrows' colours: the screen says what they are), corner (another button than the stage's own),
+//   canMove(ply): may the side to move be moved here? with onPlay(move, ply, { dragged }),
 //   or movesFrom(sq) and onMove(from, to) to handle moves in its own way,
+//   canGoOn() and goOn(): what "next" does at the end of the line,
 //   onStep(ply) }
 import { BLACK, CAPTURE } from "../../js/rules.js";
 import { CoachBoard } from "./cboard.js";
@@ -23,15 +27,23 @@ const swatch = (color) => (color === "yellow"
     green: "M0 4.2H16V7.8H0Z", red: "M0 4.2H4.5V7.8H0Z M6.8 4.2H11.3V7.8H6.8Z M13.6 4.2H16V7.8H13.6Z", blue: "M0 5H16V7H0Z",
   }[color]} M15.5 0.5L25 6L15.5 11.5Z"/></svg>`);
 
+/** The button that takes the position on the board to the analysis (analysis.js). */
+export const analyseButton = (label = "Analyse", cls = "to-analysis") => `<button type="button" class="${cls}" data-act="analyse"><svg aria-hidden="true"><use href="#i-analyse"/></svg>${label}</button>`;
+
+/** A move in a position, as a name for what's said about it. */
+export const noteKey = ({ before, uci }) => `${before.key()} ${uci}`;
+
 export class Stage {
-  constructor({ board, box, settings }) {
+  /** settings: () => the player's settings; corner: the button at the top right of the box (HTML), on every scene that has none of its own. */
+  constructor({ board, box, settings, corner = "" }) {
     this.box = box;
-    this.settings = settings; // () => the player's settings
+    this.settings = settings;
+    this.corner = corner;
     this.scene = null;
     this.ply = 0;
     this.flipped = false;
     this.board = new CoachBoard(board, { movesFrom: (sq) => this.movesFrom(sq), onMove: (from, to, how) => this.moved(from, to, how) });
-    box.innerHTML = `<div class="lb-head"><span class="lb-label"></span><span class="lb-chances"></span></div>
+    box.innerHTML = `<div class="lb-head"><span class="lb-label"></span><span class="lb-chances"></span><span class="lb-corner"></span></div>
       <div class="lb-line">
         <button type="button" class="lb-btn" data-step="start" aria-label="Back to the start of the line"><svg><use href="#i-first"/></svg></button>
         <button type="button" class="lb-btn" data-step="-1" aria-label="Previous move"><svg><use href="#i-prev"/></svg></button>
@@ -41,12 +53,12 @@ export class Stage {
       <div class="lb-note" aria-live="polite"></div>
       <div class="lb-legend"></div>`;
     const part = (name) => box.querySelector(`.lb-${name}`);
-    this.el = { label: part("label"), chances: part("chances"), line: part("line"), moves: part("moves"), note: part("note"), legend: part("legend") };
+    this.el = Object.fromEntries(["head", "label", "chances", "corner", "line", "moves", "note", "legend"].map((name) => [name, part(name)]));
     box.addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (!b) return;
       if (b.dataset.ply) this.go(Number(b.dataset.ply));
-      else if (b.dataset.step === "start") this.go(0);
+      else if (b.dataset.step === "start") this.start();
       else if (b.dataset.step) this.step(Number(b.dataset.step));
     });
   }
@@ -54,6 +66,18 @@ export class Stage {
   /** The position on the board. */
   get pos() { return this.ply ? this.scene.line[this.ply - 1].pos : this.scene.place.pos; }
   get atEnd() { return !this.scene || this.ply >= this.scene.line.length; }
+
+  /** How the position on the board came about, for going on from it elsewhere (see Moves in moves.js): { fen, history, home, at }. */
+  get trail() {
+    const { place, line } = this.scene, before = place.path || [];
+    return {
+      fen: place.path ? place.base || null : place.pos.fen(), history: [...before, ...line.map((x) => x.uci)],
+      home: place.home ?? before.length, at: before.length + this.ply,
+    };
+  }
+
+  /** What's said about the moves of the line. */
+  get notes() { return Object.fromEntries(this.scene.line.filter((x) => x.t).map((x) => [noteKey(x), x.t])); }
 
   /** Show a scene, at a move of its line. slide: the move that led there slides in. */
   show(scene, { ply = 0, slide = false } = {}) {
@@ -63,7 +87,14 @@ export class Stage {
     this.draw(slide && last ? slides(last) : null);
   }
 
-  step(n) { return this.go(this.ply + n); }
+  step(n) {
+    const s = this.scene;
+    if (n > 0 && this.atEnd && s && s.canGoOn && s.canGoOn()) { s.goOn(); return true; }
+    return this.go(this.ply + n);
+  }
+
+  /** Back to the start of what the strip shows, and from there to the very first position. */
+  start() { const first = (this.scene && this.scene.first) || 0; return this.go(this.ply > first ? first : 0); }
 
   go(ply) {
     const s = this.scene;
@@ -114,19 +145,26 @@ export class Stage {
     const s = this.scene, x = this.ply ? s.line[this.ply - 1] : null;
     const note = x ? (x.t ? rich(x.t) : x.html || (this.atEnd ? "" : s.bare) || "") + (s.end && this.atEnd ? `<span class="lb-end">${s.end}</span>` : "") : s.note || "";
     const legend = s.plain ? "" : this.legend(x || s);
-    this.box.hidden = !(s.line.length || note || legend || s.boxed);
+    const corner = s.corner ?? this.corner, set = (el, html) => { if (el.drawn !== html) el.innerHTML = el.drawn = html; }; // (what's being pressed stays the same button)
+    this.box.hidden = !(s.line.length || note || legend || s.boxed || corner);
     if (this.box.hidden) return;
-    this.el.label.textContent = s.label || "";
+    set(this.el.label, s.head ?? esc(s.label || ""));
+    set(this.el.corner, corner);
+    // With nothing else to say in it, the first row has room for what the colours mean.
+    const row = legend && !s.head && !s.label && !s.line.length && !note ? this.el.head : this.box;
+    if (this.el.legend.parentElement !== row) { if (row === this.box) row.append(this.el.legend); else row.prepend(this.el.legend); }
     this.el.chances.innerHTML = s.numbers && x && x.cp !== null && x.cp !== undefined ? `your chances <b>${Math.round(chances(x.cp))}%</b>` : "";
     this.el.line.hidden = !s.line.length;
     let html = "";
+    const from = s.first && this.ply >= s.first ? s.first : 0;
     s.line.forEach((m, i) => {
+      if (i < from) return;
       const cls = [i + 1 === this.ply && "cur", m.t && "said", m.mark].filter(Boolean).join(" ");
       const move = `<button type="button" data-ply="${i + 1}"${cls ? ` class="${cls}"` : ""}>${esc(m.san)}${m.glyph ? `<span class="glyph ${m.mark || ""}">${esc(m.glyph)}</span>` : ""}</button>`;
       // A move stays with its number when the line wraps.
-      html += i === 0 || m.before.turn !== BLACK ? `<span class="nb"><span class="num">${moveNumber(m.before)}</span>${move}</span>` : move;
+      html += i === from || m.before.turn !== BLACK ? `<span class="nb"><span class="num">${moveNumber(m.before)}</span>${move}</span>` : move;
     });
-    this.el.moves.innerHTML = html;
+    set(this.el.moves, html);
     const cur = this.el.moves.querySelector(".cur");
     // Keep the move in view, scrolling only this strip.
     const strip = this.el.moves;
@@ -135,7 +173,7 @@ export class Stage {
       if (cur.offsetTop < strip.scrollTop || cur.offsetTop + cur.offsetHeight > strip.scrollTop + strip.clientHeight) strip.scrollTop = cur.offsetTop - strip.clientHeight / 2;
     } else { strip.scrollLeft = 0; strip.scrollTop = 0; }
     this.box.querySelector('[data-step="start"]').disabled = this.box.querySelector('[data-step="-1"]').disabled = this.ply === 0;
-    this.box.querySelector('[data-step="1"]').disabled = this.atEnd;
+    this.box.querySelector('[data-step="1"]').disabled = this.atEnd && !(s.canGoOn && s.canGoOn());
     this.el.note.innerHTML = note;
     // Room for the comments is kept while stepping through a line that has some, so that nothing jumps.
     this.el.note.hidden = !note && !(s.line.length && (!s.boxed || s.line.some((m) => m.t || m.html)));
@@ -182,7 +220,7 @@ export class Stage {
     if (s.onMove) { s.onMove(from, to, how); return; }
     const ply = this.ply, move = await this.pick(this.pos, from, to);
     if (this.scene !== s || this.ply !== ply) return;
-    if (move) s.onPlay(move, ply);
+    if (move) s.onPlay(move, ply, how);
     else this.draw();
   }
 

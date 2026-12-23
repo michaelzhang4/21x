@@ -1010,7 +1010,7 @@ const INFO_DEPTH = 14; // Stockfish, for evaluations on screen
 const MAX_PLIES = 200;
 const VERDICT_WORDS = { inaccuracy: "Inaccuracy", mistake: "Mistake", blunder: "Blunder" };
 
-let stockfish = null; // started when something needs it; the course's Explore board uses the same one
+let stockfish = null; // started when something needs it; the course's analysis uses the same one
 const theStockfish = () => (stockfish ||= new Stockfish());
 let ed = null; // the board (see openBoard)
 const edSf = new Map(); // Stockfish by the moves to a position: { best, score, depth, lines, book }
