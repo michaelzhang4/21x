@@ -78,3 +78,33 @@ test("Stockfish finds a mate in one and a quiet best move", async () => {
     if (worker) worker.proc.kill();
   }
 });
+
+test("Stockfish searches any position with whole lines; a newer search ends the one before, and analyses take turns with it", async () => {
+  let worker;
+  const sf = new Stockfish(STOCKFISH_URL, (u) => (worker = nodeWorker(u)));
+  const DRAGON = "r1bqk2r/pp1pppbp/2n2np1/8/3NP3/2N1B3/PPP2PPP/R2QKB1R w KQkq - 5 7";
+  try {
+    const heard = [];
+    const r = await sf.search({ fen: DRAGON, moves: ["f1c4"], depth: 8, multipv: 3, onInfo: (x) => heard.push(x) });
+    assert.equal(r.lines.length, 3);
+    for (const l of r.lines) assert.ok(l.uci === l.pv[0] && Number.isInteger(l.cp) && l.depth > 0, JSON.stringify(l));
+    assert.ok(heard.length > 1 && heard.at(-1).depth >= heard[0].depth, "it's heard as it deepens");
+    // A newer search ends the one that's running, and one that's still waiting isn't begun.
+    const long = sf.search({ fen: DRAGON, depth: 60, movetime: 60000, onInfo: () => { started(); } });
+    let started;
+    await new Promise((go) => { started = go; });
+    const waiting = sf.search({ fen: DRAGON, depth: 60, movetime: 60000 });
+    const mate = sf.search({ fen: "6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1", depth: 8, multipv: 1 });
+    const one = sf.analyse(["e2e4"], { depth: 8 }); // (the app's kind: it isn't ended, and it goes back to one line)
+    assert.ok((await long).lines.length >= 1, "what it had");
+    assert.equal(await waiting, null);
+    assert.deepEqual([(await mate).lines.length, (await mate).lines[0].uci, (await mate).lines[0].mate], [1, "a1a8", 1]);
+    assert.equal((await one).lines.length, 1);
+    // rest: the search that's running ends, and what was asked for after it goes on.
+    const last = sf.search({ fen: DRAGON, depth: 60, movetime: 60000, onInfo: () => sf.rest() });
+    assert.ok(await last);
+    assert.equal((await sf.analyse([], { depth: 6 })).depth, 6);
+  } finally {
+    if (worker) worker.proc.kill();
+  }
+});

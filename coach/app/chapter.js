@@ -18,8 +18,13 @@ export class ChapterView {
     if (!info) { app.notFound("That chapter isn't in the course."); return; }
     if (this.id !== id) { this.id = id; this.map = 0; this.line = 0; }
     this.info = info;
-    this.chapter = await app.course.chapter(id);
+    const wanted = app.wanted();
+    const guide = app.guides.forChapter(id), chapter = await app.course.chapter(id);
+    if (!wanted()) return;
+    Object.assign(this, { chapter, guide: null });
     this.draw();
+    // The lessons don't wait for the guide: its link is put in when it's known.
+    guide.then((g) => { if (g && wanted()) { this.guide = g; this.drawGuide(); } });
   }
 
   draw() {
@@ -50,19 +55,30 @@ export class ChapterView {
 
   /** The plan maps and the patterns, or what they are and the button to see them early. */
   summaryHtml() {
-    const { maps, patterns } = this.chapter;
+    const { chapter: { maps, patterns } } = this;
     const names = [maps.length && `plan map${maps.length > 1 ? "s" : ""}`, patterns.length && "patterns"].filter(Boolean);
-    if (!names.length) return "";
+    const read = `<div id="read">${this.guideHtml()}</div>`;
+    if (!names.length) return read;
     if (!this.open) {
       const [it, sums, gives, opens] = names.length === 1 && maps.length === 1 ? ["It", "sums", "gives", "opens"] : ["They", "sum", "give", "open"];
       return `<section class="later"><h2>The ${names.join(" and the ")}</h2>
         <p>${it} ${sums} the chapter up, so ${it.toLowerCase()} ${gives} its answers away. ${it} ${opens} when you've done the lessons.</p>
-        <button type="button" class="soft" data-act="show-map">Show the ${names[0]} now</button></section>`;
+        <button type="button" class="soft" data-act="show-map">Show the ${names[0]} now</button></section>
+        ${read}`;
     }
-    return `${maps.length ? `<div id="map"></div>` : ""}
+    return `${read}
+      ${maps.length ? `<div id="map"></div>` : ""}
       ${patterns.length ? `<h2>The patterns, in short</h2><div class="cheats">${patterns.map((x) => this.patternHtml(x)).join("")}</div>` : ""}
       ${this.done ? "" : `<button type="button" class="link away" data-act="hide-map">Fold this away until the lessons are done</button>`}`;
   }
+
+  /** The way to the chapter's guide, once it's known that there is one. */
+  guideHtml() {
+    const { guide } = this;
+    return guide ? `<h2>To look things up</h2><a class="guide-link" href="#/guide/${encodeURIComponent(guide.id)}"><b>${esc(guide.title)}</b><small>The guide: everything on it in one place, to look things up</small></a>` : "";
+  }
+
+  drawGuide() { document.getElementById("read").innerHTML = this.guideHtml(); }
 
   /** The moves of one of the opening lines the chapter comes from. */
   opening() { return readLine(Position.start(), sanTokens(this.chapter.lines[this.line])); }

@@ -65,7 +65,7 @@
             },
             {
               "m": "Rxc4",
-              "t": "A knight and a bishop have gone, and your rook stands on a square where nothing can chase it."
+              "t": "A knight and a bishop have gone, and your rook stands on a square where it's hard to chase: if White plays b3, the c3 pawn falls."
             },
             "Qf3",
             {

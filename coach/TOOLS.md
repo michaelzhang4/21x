@@ -295,6 +295,9 @@ What it holds you to (points are winning chances given up against the best move,
 unchanged lessons cost nothing. A lesson with errors stays out (or keeps its last good version), and the build says so. Several
 of you can build different chapters at the same time. `--out <folder>` writes somewhere else, to try things out.
 
+**After a build, run `npm run stamp`** in the app's folder: browsers keep the lessons for offline use and only fetch those whose
+version in `sw.js` has changed. (On this PC, at `localhost`, new lessons show without it.)
+
 What the build adds, so you needn't write it: scores after every move, a verdict and an answer for every legal move in each
 question and practice position, how many people play each move, how they score after each plan, results of real games, model
 games, the opponent's threat, and how often the player meets the chapter (from its `lines`).

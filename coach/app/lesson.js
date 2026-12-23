@@ -20,7 +20,9 @@ export class LessonView {
     let s = app.sessions.get(id);
     const fresh = !s;
     if (fresh) {
+      const wanted = app.wanted();
       const { chapter, lesson } = await app.course.lesson(id);
+      if (!wanted()) return;
       if (!lesson) { app.notFound("That lesson isn't in the course any more."); return; }
       const parts = lesson.steps.map((step) => ({ kind: step.type, step }));
       if (lesson.takeaway) parts.push({ kind: "takeaway" });

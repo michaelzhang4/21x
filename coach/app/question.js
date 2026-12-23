@@ -209,6 +209,7 @@ export class Question {
     try {
       const { analyst } = this.app;
       const before = await analyst.search({ fen: q.pos.fen(), depth: 14, movetime: 2500, multipv: 1 });
+      if (!this.app.isShowing(this)) throw new Error("interrupted"); // another screen has Stockfish now
       const next = q.pos.play(judged.move);
       let cp = next.inCheck() ? 99999 : 0, reply = []; // mate, or stalemate, when there's no answer
       if (next.legalMoves().length) {

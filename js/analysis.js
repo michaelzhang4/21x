@@ -2,6 +2,9 @@
 // vendor/stockfish/), run in its own worker. What it finds is stored by position in IndexedDB, so a
 // position is analysed once, ever; the opening library's own Stockfish results come first.
 //
+// The page has one Stockfish. The app analyses positions of a game with it (analyse), and the course's Explore board
+// asks it about any position, with whole lines, as they deepen (search). They take turns.
+//
 // Scores here are { cp } or { mate } from White's point of view unless a name says otherwise.
 
 export const STOCKFISH_URL = new URL("../vendor/stockfish/stockfish-19-lite-single.js", import.meta.url).href;
@@ -15,6 +18,9 @@ export class Stockfish {
     this.started = null;
     this.listener = null;
     this.queue = Promise.resolve();
+    this.multipv = 1;       // how many lines it's set to look for
+    this.latest = 0;        // the newest search
+    this.searching = false; // a search is running (not an analysis)
   }
 
   send(cmd) { this.worker.postMessage(cmd); }
@@ -24,6 +30,7 @@ export class Stockfish {
       this.started = new Promise((resolve, reject) => {
         const w = this.makeWorker(this.url);
         this.worker = w;
+        this.multipv = 1; // (a new one, after an error, starts with one line again)
         w.onmessage = (e) => { if (this.listener) this.listener(String(e.data)); };
         w.onerror = (e) => {
           if (e && e.preventDefault) e.preventDefault();
@@ -81,6 +88,52 @@ export class Stockfish {
 
   /** End the current search early (its result still arrives). */
   stop() { if (this.worker) this.send("stop"); }
+
+  /**
+   * The best `multipv` lines after `moves` from `fen`: { depth, lines: [{ uci, pv: [uci], cp or mate, depth }] }, scores
+   * from the side to move. A newer search ends this one: then it resolves with what it has, or null. onInfo hears
+   * the lines as they deepen.
+   */
+  search({ fen, moves = [], depth = 18, movetime = 4000, multipv = 3, onInfo = null }) {
+    const id = ++this.latest;
+    if (this.searching) this.stop();
+    const run = async () => {
+      if (id !== this.latest) return null;
+      await this.start();
+      if (id !== this.latest) return null;
+      this.searching = true;
+      if (this.multipv !== multipv) { this.send(`setoption name MultiPV value ${multipv}`); this.multipv = multipv; }
+      return new Promise((resolve) => {
+        const lines = [];
+        this.listener = (text) => {
+          if (text.startsWith("bestmove")) {
+            this.listener = null;
+            this.searching = false;
+            const found = lines.filter(Boolean);
+            resolve(found.length ? { depth: found[0].depth, lines: found } : null);
+            return;
+          }
+          const s = / score (cp|mate) (-?\d+)/.exec(text), pv = / pv (.+)$/.exec(text);
+          if (!text.startsWith("info ") || !s || !pv || /bound/.test(text)) return;
+          const n = Number((/ multipv (\d+)/.exec(text) || [0, 1])[1]);
+          const moves = pv[1].trim().split(/\s+/);
+          lines[n - 1] = { uci: moves[0], pv: moves, [s[1]]: Number(s[2]), depth: Number((/ depth (\d+)/.exec(text) || [0, 0])[1]) };
+          if (onInfo && id === this.latest && n === lines.length) onInfo({ depth: lines[n - 1].depth, lines: lines.filter(Boolean) });
+        };
+        this.send(`position fen ${fen}${moves.length ? ` moves ${moves.join(" ")}` : ""}`);
+        this.send(`go depth ${depth} movetime ${movetime}`);
+      });
+    };
+    const p = this.queue.then(run, run);
+    this.queue = p.catch(() => {});
+    return p;
+  }
+
+  /** Nothing more to look for: end the search that's running. */
+  rest() {
+    this.latest++;
+    if (this.searching) this.stop();
+  }
 }
 
 /** A side-to-move score as White's. */

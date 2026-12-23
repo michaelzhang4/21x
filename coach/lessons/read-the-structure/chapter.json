@@ -34,7 +34,7 @@
       "start": { "fen": "6k1/pp2pp1p/3p2p1/2p5/4P3/3P2P1/PPP2P1P/6K1 b - - 0 9" },
       "arrows": ["b7b5", "b5b4", "f7f5", "d6d5", "f2f4 red", "f4f5 red"],
       "squares": ["d4"],
-      "you": ["Break where his pawn stands: ...f5 and ...d5 hit a pawn on e4, ...b5 and ...d5 hit a pawn on c4", "...b5-b4 chases the knight from c3 and opens your g7-bishop's line", "A knight on d4. If c3 chases it, trade it and the c-file opens"],
+      "you": ["Break where his pawn stands: ...f5 and ...d5 hit a pawn on e4, ...b5 and ...d5 hit a pawn on c4", "...b5-b4 chases the knight from c3 and opens your g7-bishop's line", "A knight on d4. If he takes it, your c-pawn takes back and the c-file opens"],
       "them": ["f4-f5 with g4: everything at your king", "c3 and d4, if you leave d4 alone"],
       "trades": ["Good: his dark-squared bishop, which wants to come to h6", "Good: the knight on e2 or f3 for yours on d4"],
       "endgame": "You're further on the queenside, so the ending is usually yours."

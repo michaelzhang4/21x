@@ -1,4 +1,4 @@
-// What the course remembers about you, in this browser's local storage under its own keys (the app next door keeps
+// What the course remembers about you, in this browser's local storage under its own keys (the rest of the app keeps
 // "maia-offline/v1"): settings, where you are in each lesson, every question's record (see schedule.js), and the
 // game being played out. Whatever is stored, or comes in from a file, is checked field by field, so lost or odd
 // data costs at most itself. No DOM here, so the tests can run it in Node.
@@ -6,6 +6,7 @@ import { addDays, today } from "./schedule.js";
 
 export const PREFIX = "maia-coach/";
 const APP_KEY = "maia-offline/v1"; // the app's own store: only read, for its board colours and sounds
+const SHARED = ["theme", "dots", "sound", "style"]; // settings that are the app's, when it hands them over
 export const THEMES = ["wood", "green", "blue"];
 export const LEVELS = [1800, 1900, 2000, 2100, 2200, 2300, 2400, 2500];
 const DEFAULTS = { theme: "wood", dots: true, sound: true, full: false, level: 2000, style: "human" };
@@ -57,9 +58,14 @@ const cleanAll = (raw, clean) => Object.fromEntries(Object.entries(object(raw) |
 export const cleanProgress = (raw) => ({ lessons: cleanAll(raw && raw.lessons, cleanLesson), items: cleanAll(raw && raw.items, cleanItem) });
 
 export class Store {
-  /** storage: localStorage, or anything like it (or null: nothing is kept). sample: the sample lessons' own progress. */
-  constructor(storage, { sample = false } = {}) {
+  /**
+   * storage: localStorage, or anything like it (or null: nothing is kept). sample: the sample lessons' own progress.
+   * shared: the app's settings. The board's colours, the dots, the sounds and how Maia picks its moves are then the same
+   * in both: read from there and written there (the app keeps them).
+   */
+  constructor(storage, { sample = false, shared = null } = {}) {
     this.storage = storage;
+    this.shared = shared;
     this.key = `${PREFIX}${sample ? "sample/" : ""}v1`;
     this.load();
   }
@@ -77,6 +83,8 @@ export class Store {
     }
     const app = object(object(parse(this.get(APP_KEY)))?.settings) || {};
     this.settings = cleanSettings(raw && raw.settings, cleanSettings({ theme: app.theme, dots: app.dots, sound: app.sound, style: app.style }, DEFAULTS));
+    const { shared } = this;
+    if (shared) for (const key of SHARED) Object.defineProperty(this.settings, key, { enumerable: true, get: () => shared[key], set: (v) => { shared[key] = v; } });
     Object.assign(this, cleanProgress(raw));
     this.maps = [...new Set((raw && Array.isArray(raw.maps) ? raw.maps : []).map((id) => word(id)).filter(Boolean))].slice(0, 200); // chapters whose plan map they asked for early
     this.game = object(raw && raw.game); // checked when it's opened (see play.js)

@@ -200,7 +200,7 @@
         {
           "move": "e6",
           "tempting": "It prepares the break with the d-pawn, so that a pawn can take back on d5. Careful, logical, tidy.",
-          "why": "You're preparing something that already works, and the preparation has a price. The pawn no longer guards d6, and the bishop on e3 gets a target: after the trade on c6 it goes to c5 and hits your rook. The only good answer gives up the exchange. You get a centre for it, so it's no disaster. But a move ago the same break cost you nothing.",
+          "why": "You're preparing something that already works, and the preparation has a price. The pawn no longer guards d6, and the bishop on e3 gets a target: after the trade on c6 it goes to c5 and hits your rook. You have two good answers, and both cost something: ...Re8 lets White put a pawn on e5 and the bishop on d6, and ...d5 gives up a rook for that bishop. You get a centre for it, so it's no disaster. But a move ago the same break cost you nothing.",
           "line": [
             {
               "m": "e6",
@@ -214,7 +214,7 @@
             },
             {
               "m": "d5",
-              "t": "The best answer, and an expensive one."
+              "t": "As good as stepping aside with ...Re8, and expensive."
             },
             "Bxf8",
             {

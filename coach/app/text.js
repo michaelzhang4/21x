@@ -35,10 +35,27 @@ export function safeUrl(url) {
     return "";
   }
 }
+/** The explorer of Lichess gives a master's game as a file to download; this is Lichess's page with it on a board. */
+const onBoard = (href) => href.replace(/^https:\/\/explorer\.lichess\.ovh\/masters\/pgn\/(\w{8})$/, "https://lichess.org/import/master/$1/black");
+
 /** A link to another site, or just its text when the address is missing or odd. (`html` is already safe.) */
 export function link(url, html) {
-  const href = safeUrl(url);
+  const href = onBoard(safeUrl(url));
   return href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${html}</a>` : `<span>${html}</span>`;
+}
+
+/**
+ * A guide's text as HTML: **bold**, moves and squares as in rich(), and links, [words](https://...) out to the web or
+ * [words](#/lesson/...) to another screen.
+ */
+export function inline(text) {
+  let html = "", at = 0;
+  for (const m of String(text ?? "").matchAll(/\[([^\]]+)\]\(([^)\s]+)\)/g)) {
+    const label = rich(m[1]);
+    html += rich(text.slice(at, m.index)) + (m[2].startsWith("#/") ? `<a href="${esc(m[2])}">${label}</a>` : link(m[2], label));
+    at = m.index + m[0].length;
+  }
+  return html + rich(String(text ?? "").slice(at));
 }
 
 export const plural = (n, word, many = `${word}s`) => `${n} ${n === 1 ? word : many}`;

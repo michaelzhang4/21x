@@ -354,16 +354,18 @@ export class Course {
   }
 }
 
-/** A JSON file, tried a few times: a little server can drop a request, and a build may be writing the file right now. */
-async function getJson(url) {
+/** A file of the course, tried a few times: a little server can drop a request, and a build may be writing the file right now. */
+async function getFile(url, read) {
   for (let n = 1; ; n++) {
     try {
       const r = await fetch(url, { cache: "no-cache" }); // so a new build shows on the next load
       if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status}`), { status: r.status });
-      return await r.json();
+      return await read(r);
     } catch (err) {
       if (n >= 4 || (err.status >= 400 && err.status < 500)) throw err;
       await new Promise((resolve) => setTimeout(resolve, 250 * n));
     }
   }
 }
+export const getJson = (url) => getFile(url, (r) => r.json());
+export const getText = (url) => getFile(url, (r) => r.text());

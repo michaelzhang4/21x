@@ -18,7 +18,7 @@ or in the last section of each research file (qgd also has two drafts in `resear
 
 ## Not started
 
-trades, sacrifices-for-position, piece-play, what-they-get-wrong, converting, attack-the-king, defend-the-king,
+Lessons on trades, sacrifices-for-position and piece-play (each has a guide by now), what-they-get-wrong, converting, attack-the-king, defend-the-king,
 endgames-from-your-openings, endgames-to-know, model-games. Scope in `CHAPTERS.md`, how to write them in `THEMES.md`.
 
 ## Good to know
@@ -26,8 +26,18 @@ endgames-from-your-openings, endgames-to-know, model-games. Scope in `CHAPTERS.m
 - **Backup (23 December):** the user chose to put the course in the app's own, public GitHub repository: lessons, builds, player, tools and
   notes. `bin`, `data`, `tmp` and `.venv` stay on this PC (too big, can be made again, or other people's studies, which aren't ours to
   publish); `.git/info/exclude` keeps them out. To save new work, in the app's folder: `git add coach`, commit, push.
-- Start the course with `coach/start.cmd`, then http://localhost:8000/coach/. Only this PC can see that address.
-- After changing a lesson: `coach/ask check <chapter>`, then `coach/ask build <chapter>`, then `node --test coach/app/test/*.test.js`.
+- The course is the **Learn** tab of the app (since 23 December; before, it had a page of its own at `coach/`, which now leads there).
+  `coach/start.cmd` opens it on this PC, at http://localhost:8000/#/. On the web it's at https://michaelzhang4.github.io/21x/#/.
+- After changing a lesson: `coach/ask check <chapter>`, then `coach/ask build <chapter>`, then `npm run stamp` (without it, browsers that
+  have the course stored don't get the new lessons), then `node --test coach/app/test/*.test.js`.
+- **The guides** (Learn > Knowledge) are in `coach/knowledge/`: 18 of them, one for each chapter and three on themes that have no lessons yet
+  (`trades`, `sacrifices-for-position`, `piece-play`). How to write one is in `GUIDES.md`. After changing one: `npm run stamp`.
+- **Slips in our notes** that turned up while the guides were written. The guides and lessons have these right; the notes are unchanged:
+  `research/dragon-attack.md` gives the trainer one line in that chapter, but by way of 1.Nf3 and 5.Be3 it also has 7.Bc4 O-O 8.Bb3 with ...a5,
+  ...d5 and ...Re8. `DECISIONS.md` speaks of a trainer line against 6.Nb3; there isn't one. The trainer's 6...Nh6 in the English comes after
+  5...d6; after 5...Rb8 it has nothing. In the Morra after 5.Qd4 cxb2 it's ...Nc6 that hits the queen; ...Nf6 only shuts her line.
+  `research/human-ideas.md`: ...Bf5 against Qc2 in the London (idea 1) fails with your knight still on g8, and ...f5-f4 in the Carlsbad
+  (idea 6) does badly in our games.
 - For the user: `tmp/tactics-against-you` (33 MB) can be emptied; the writer was not allowed to.
 - Where lessons recommend something else than their trainer: English 6...d6 or 6...a6 (trainer 6...Nh6); Maroczy 6.Be3 d6 in every
    move order (the trainer plays 6...Qb6 after 3.c4 or 1.Nf3) and 10...Be6 after 8...Nf6; QGD after 5.e4 ...Be7 and ...c5 (trainer ...b5) and

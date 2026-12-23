@@ -141,7 +141,7 @@
             "Nxd4",
             {
               "m": "Bxd4",
-              "t": "The knight that blocked White's queen has gone, so she guards d5 now as well."
+              "t": "Now the pawn is safe: 10...Nxd5 11.Bxg7 Kxg7 12.Nxd5 costs you a piece."
             },
             {
               "m": "e6",

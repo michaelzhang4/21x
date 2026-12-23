@@ -4,8 +4,8 @@
   "type": "module",
   "description": "Play human-like Maia-3 chess bots rated 1000 to 2500 in the browser, offline.",
   "scripts": {
-    "test": "node --test",
-    "stamp": "node tools/stamp-sw.js",
+    "test": "node --test \"test/*.test.js\" \"coach/app/test/*.test.js\"",
+    "stamp": "node coach/tools/guides.js && node tools/stamp-sw.js",
     "serve": "python -m http.server 8000"
   },
   "license": "SEE LICENSE IN README.md"

@@ -2,6 +2,10 @@
 // board in board.js, Maia runs in engine-worker.js, the opening library is read in library.js and
 // Stockfish analyses games in analysis.js.
 //
+// The page has two halves, with one row of tabs: this app (Play, Openings) and the chess course (Learn), which lives in
+// coach/app/ and shares the engines, the settings, dialogs and tabs from here (see "The course" below). An address with
+// a # is one of the course's screens; without one the app is on show.
+//
 // A game is played in one of three modes: "play" (against Maia), or with a game from the opening
 // library, "train" (the app plays the game's moves for the other side and an arrow shows yours;
 // other moves aren't accepted) and "test" (you play from memory; the other side keeps to the game
@@ -28,27 +32,52 @@ const DEFAULT_SETTINGS = {
 
 // ---------- Saved state ----------
 
-function loadStore() {
-  try {
-    const s = JSON.parse(localStorage.getItem(STORE_KEY));
-    if (s && typeof s === "object") {
-      return {
-        settings: { ...DEFAULT_SETTINGS, ...s.settings }, stats: s.stats || {}, game: s.game || null,
-        progress: s.progress || {}, // opening library: "b:g012" -> { trained, tests, passed, streak, due, ... }
-        lines: s.lines || {},       // your names and changes, and your own games (see allGames in library.js)
-      };
-    }
-  } catch { /* fall through */ }
-  return { settings: { ...DEFAULT_SETTINGS }, stats: {}, game: null, progress: {}, lines: {} };
+/** The saved text as { settings, stats, ... }, with whatever is missing filled in; null if it's nothing of the kind. */
+function readStore(text) {
+  let s = null;
+  try { s = JSON.parse(text); } catch { /* damaged */ }
+  if (!s || typeof s !== "object") return null;
+  const settings = { ...DEFAULT_SETTINGS, ...s.settings };
+  if (!LEVELS.includes(settings.level)) settings.level = DEFAULT_SETTINGS.level;
+  if (!LEVELS.includes(settings.trainLevel)) settings.trainLevel = DEFAULT_SETTINGS.trainLevel;
+  if (!["w", "b"].includes(settings.trainSide)) settings.trainSide = DEFAULT_SETTINGS.trainSide;
+  return {
+    settings, stats: s.stats || {}, game: s.game || null,
+    progress: s.progress || {}, // opening library: "b:g012" -> { trained, tests, passed, streak, due, ... }
+    lines: s.lines || {},       // your names and changes, and your own games (see allGames in library.js)
+    sandbox: s.sandbox || [],   // the moves on the sandbox's board
+  };
 }
-const store = loadStore();
+const savedText = () => { try { return localStorage.getItem(STORE_KEY); } catch { return null; } }; // null: nothing yet, or blocked
+let kept = savedText(); // what's saved, as far as this tab knows; undefined: it couldn't save its own
+const store = readStore(kept) || readStore("{}");
 const settings = store.settings;
-if (!LEVELS.includes(settings.level)) settings.level = DEFAULT_SETTINGS.level;
-if (!LEVELS.includes(settings.trainLevel)) settings.trainLevel = DEFAULT_SETTINGS.trainLevel;
-if (!["w", "b"].includes(settings.trainSide)) settings.trainSide = DEFAULT_SETTINGS.trainSide;
 function save() {
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch { /* private mode or full */ }
+  const text = JSON.stringify(store);
+  try { localStorage.setItem(STORE_KEY, text); kept = text; } catch { kept = undefined; /* private mode or full */ }
 }
+
+/**
+ * Another tab has saved something (one may have the lessons open, and another a game): take it over, because the next
+ * save here writes everything, and would undo it.
+ */
+function catchUp() {
+  const text = savedText();
+  if (text === kept || kept === undefined) return;
+  const now = readStore(text);
+  if (!now) return;
+  kept = text;
+  const playedOn = !!now.game && JSON.stringify(now.game) !== JSON.stringify(store.game);
+  Object.assign(settings, now.settings);
+  Object.assign(store, now, { settings, game: playedOn ? now.game : store.game });
+  applySettings();
+  invalidateStudies();
+  if (playedOn) { cancelThinking(); rebuild(); }
+  if (!inCourse()) redraw();
+}
+window.addEventListener("storage", catchUp);
+window.addEventListener("pageshow", catchUp); // (a page that was put away doesn't hear of it)
+document.addEventListener("visibilitychange", catchUp);
 
 // ---------- Game state (positions and SAN are rebuilt from the saved moves) ----------
 
@@ -97,8 +126,33 @@ function rebuild() {
 
 // ---------- Maia ----------
 
-const engine = { status: "loading", loaded: 0, total: MODEL_BYTES, cached: false, error: "", model: "", threads: 1 };
-const worker = new Worker(new URL("./engine-worker.js", import.meta.url), { type: "module" });
+// One Maia for the whole page, the course included. It loads when something needs it: at once in the app, in the course
+// when you play or ask what people would play. status: off | loading | downloading | ready | error
+const engine = { status: "off", loaded: 0, total: MODEL_BYTES, cached: false, error: "", model: "", threads: 1 };
+const maiaListeners = new Set(); // the course hears what Maia says too
+let worker = null, helpers = [];
+
+function startWorker() {
+  if (worker) worker.terminate();
+  for (const h of helpers) h.terminate();
+  helpers = [];
+  worker = new Worker(new URL("./engine-worker.js", import.meta.url), { type: "module" });
+  const pass = (m) => { for (const hear of maiaListeners) hear(m); };
+  worker.onmessage = (e) => { hearMaia(e.data); pass(e.data); };
+  worker.onerror = (e) => {
+    engine.status = "error";
+    engine.error = e.message || "The engine stopped";
+    engine.stopped = true; // the next try needs a new one
+    if (pending && pending.asked) { // for its move in a game (a library game's own moves come without it)
+      cancelThinking();
+      toast("Maia stopped.", { label: "Try again", fn: maybeBotMove });
+    }
+    for (const resolve of maiaWaiters.values()) resolve(null);
+    maiaWaiters.clear();
+    renderMaia();
+    pass({ type: "error", message: engine.error });
+  };
+}
 
 // Helper threads, so Maia thinks on several cores: each holds a slice of the network and is
 // wired straight to the engine worker (see js/parts.js). Up to 3, if the device has the cores.
@@ -110,6 +164,7 @@ function startHelpers() {
       const helper = new Worker(new URL("./part-worker.js", import.meta.url), { type: "module" });
       const channel = new MessageChannel();
       helper.postMessage({ type: "port", port: channel.port1 }, [channel.port1]);
+      helpers.push(helper);
       ports.push(channel.port2);
     } catch {
       break; // the engine manages with fewer
@@ -117,24 +172,42 @@ function startHelpers() {
   }
   return ports;
 }
+
+/** Load Maia, if it isn't loaded or loading; after a failure it's tried again. */
+function loadMaia() {
+  if (engine.status !== "off" && engine.status !== "error") return;
+  let ports = [];
+  if (!worker || engine.stopped) {
+    engine.stopped = false;
+    startWorker();
+    ports = startHelpers();
+  }
+  engine.status = "loading";
+  worker.postMessage({ type: "load", ports }, ports);
+  renderEngineStatus();
+}
+
 // Moves asked for by the editor, by request id: resolve to the reply ({ uci, moves }) or null.
 const maiaWaiters = new Map();
 let maiaChain = Promise.resolve();
 
 /** Maia's most likely moves after `moves` (one request at a time, so none is dropped). */
 function askMaia(moves, elo = LIBRARY_ELO) {
-  const ask = () => new Promise((resolve) => {
-    const id = ++requestSeq;
-    maiaWaiters.set(id, resolve);
-    worker.postMessage({ type: "move", id, moves: moves.slice(), elo, style: "top" });
-  });
+  const ask = async () => {
+    await onShow; // (the course has the engines to itself meanwhile)
+    loadMaia();
+    return new Promise((resolve) => {
+      const id = ++requestSeq;
+      maiaWaiters.set(id, resolve);
+      worker.postMessage({ type: "move", id, moves: moves.slice(), elo, style: "top" });
+    });
+  };
   const p = maiaChain.then(ask, ask);
   maiaChain = p.catch(() => {});
   return p;
 }
 
-worker.onmessage = (e) => {
-  const m = e.data;
+function hearMaia(m) {
   if (m.id !== undefined && maiaWaiters.has(m.id)) {
     const resolve = maiaWaiters.get(m.id);
     maiaWaiters.delete(m.id);
@@ -171,19 +244,16 @@ worker.onmessage = (e) => {
   } else if (m.type === "move") {
     onBotMove(m);
   }
+  renderMaia();
+  if (m.type === "ready" && !$("editor").hidden) edLookup(); // what it was asked for while it couldn't be loaded
+}
+
+/** What Maia is doing, wherever the app shows it. */
+function renderMaia() {
   renderEngineStatus();
   if (!$("game").hidden) renderPlayers();
   if (ed && !$("editor").hidden) renderEdChips();
-};
-worker.onerror = (e) => {
-  engine.status = "error";
-  engine.error = e.message || "The engine stopped";
-  thinking = false;
-  pending = null;
-  renderEngineStatus();
-};
-const helperPorts = startHelpers();
-worker.postMessage({ type: "load", ports: helperPorts }, helperPorts);
+}
 
 /** The opponent's turn: the library game's move while on its line, else Maia's. */
 function maybeBotMove() {
@@ -205,6 +275,7 @@ function maybeBotMove() {
     }, g.mode === "train" ? 450 : 300);
   } else {
     // A short pause so replies don't land instantly; the network itself takes a fraction of a second.
+    loadMaia();
     pending = { id: ++requestSeq, asked: performance.now(), minDelay: 350 + Math.random() * 650 };
     worker.postMessage({ type: "move", id: pending.id, moves: g.moves.slice(), elo: g.level, style: settings.style });
   }
@@ -690,8 +761,13 @@ function renderTrainerCard() {
   el.innerHTML = `${icon}<span><b>${esc(library.name)}</b><small>${plural(all.length, "game")} · ${learned} learned${due ? ` · ${due} to review` : ""}</small></span>`;
 }
 
+const SCREENS = { home: "play", library: "openings", game: "", editor: "" }; // each with its tab, if it shows the tabs
+const setScreen = (id) => { for (const s of Object.keys(SCREENS)) $(s).hidden = s !== id; };
+
 function showScreen(id) {
-  for (const s of ["home", "library", "game", "editor"]) $(s).hidden = s !== id;
+  leaveCourse();
+  setScreen(id);
+  showTabs(SCREENS[id]);
 }
 
 function showLibrary() {
@@ -934,7 +1010,8 @@ const INFO_DEPTH = 14; // Stockfish, for evaluations on screen
 const MAX_PLIES = 200;
 const VERDICT_WORDS = { inaccuracy: "Inaccuracy", mistake: "Mistake", blunder: "Blunder" };
 
-let stockfish = null;
+let stockfish = null; // started when something needs it; the course's Explore board uses the same one
+const theStockfish = () => (stockfish ||= new Stockfish());
 let ed = null; // the board (see openBoard)
 const edSf = new Map(); // Stockfish by the moves to a position: { best, score, depth, lines, book }
 const edMaia = new Map(); // Maia's three most likely moves by the moves to a position: [{ uci, p }]
@@ -999,13 +1076,19 @@ const edOnSide = (ply = ed.ply) => !!ed.side && ply > ed.side.at; // reached thr
 const edMoveLabel = (i) => `${Math.floor(i / 2) + 1}${i % 2 ? "..." : "."}${ed.sans[i]}`;
 const edSaveSandbox = () => { if (ed && ed.mode === "sandbox") { store.sandbox = ed.main.slice(); save(); } };
 
-async function edBack() {
-  if (!ed) return;
+/** Done with the board; false if they'd rather stay, because of changes they haven't saved. */
+async function edLeave() {
   if (ed.filling) edStopFill();
-  if (edDirty() && !(await confirmDialog("Leave without saving your changes?", "Leave"))) return;
-  const { mode, key, from } = ed;
+  if (edDirty() && !(await confirmDialog("Leave without saving your changes?", "Leave"))) return false;
   if (stockfish) stockfish.stop();
   ed = null;
+  return true;
+}
+
+async function edBack() {
+  if (!ed) return;
+  const { mode, key, from } = ed;
+  if (!(await edLeave())) return;
   if (mode === "analysis") { showGame(); return; }
   if (from === "home") { showHome(); return; }
   showLibrary();
@@ -1126,8 +1209,8 @@ async function edStockfish(moves, pos, depth, multipv = 1) {
   }
   const s = await stored(pos.key());
   if (s && edEnough(s, depth, multipv, pos)) { edMerge(k, s); return edSf.get(k); }
-  stockfish ||= new Stockfish();
-  const r = await stockfish.analyse(moves, { depth, multipv, movetime: depth >= FILL_DEPTH ? 4000 : 2500 });
+  await onShow; // (the course has the engines to itself meanwhile)
+  const r = await theStockfish().analyse(moves, { depth, multipv, movetime: depth >= FILL_DEPTH ? 4000 : 2500 });
   if (!r) return edSf.get(k) || null;
   const black = pos.turn === BLACK;
   const v = { best: r.best, score: toWhite(r.score, black), depth: r.depth, lines: r.lines.map((l) => ({ uci: l.uci, score: toWhite(l.score, black) })) };
@@ -1161,26 +1244,33 @@ async function edReply() {
   else { renderEditor(); edLookup(); }
 }
 
+const edTried = new Set(); // what was asked for since they last did something: if it can't be had, that's it for now
+
 /** What's on screen needs: the position's evaluation and best moves, the one before it (to judge the move), Maia's moves. */
-async function edLookup() {
+async function edLookup(again = false) {
+  if (!again) edTried.clear();
   if (!ed || edLooking || ed.filling || ed.waiting) return;
   const pos = edPos(), k = edKey();
   if (!pos.legalMoves().length && !edSf.has(k)) {
     edSf.set(k, { score: { cp: pos.inCheck() ? (pos.turn === BLACK ? 100000 : -100000) : 0 }, depth: 99 });
   }
-  const snap = (ply) => ({ moves: ed.path.slice(0, ply), pos: ed.positions[ply] });
   const jobs = [];
+  const want = (kind, ply) => {
+    const id = `${kind} ${edKey(ply)}`;
+    if (!edTried.has(id)) jobs.push({ id, kind, moves: ed.path.slice(0, ply), pos: ed.positions[ply] });
+  };
   if (pos.legalMoves().length) {
-    if (!edEnough(edSf.get(k), INFO_DEPTH, 3, pos)) jobs.push({ kind: "sf3", ...snap(ed.ply) });
-    if (ed.mode !== "analysis" && !edMine(pos) && !edMaia.has(k)) jobs.push({ kind: "maia", ...snap(ed.ply) });
+    if (!edEnough(edSf.get(k), INFO_DEPTH, 3, pos)) want("sf3", ed.ply);
+    if (ed.mode !== "analysis" && !edMine(pos) && !edMaia.has(k)) want("maia", ed.ply);
   }
-  if (ed.ply > 0 && !edSf.has(edKey(ed.ply - 1))) jobs.push({ kind: "sf1", ...snap(ed.ply - 1) });
+  if (ed.ply > 0 && !edSf.has(edKey(ed.ply - 1))) want("sf1", ed.ply - 1);
   if (!jobs.length) return;
   edLooking = true;
   const token = ed;
   try {
     for (const job of jobs) {
       if (ed !== token) break;
+      edTried.add(job.id);
       if (job.kind === "maia") await edMaiaTop(job.moves);
       else await edStockfish(job.moves, job.pos, INFO_DEPTH, job.kind === "sf3" ? 3 : 1);
       if (ed === token && !$("editor").hidden) edRenderLight();
@@ -1188,7 +1278,7 @@ async function edLookup() {
   } catch { /* shown as not known */ }
   edLooking = false;
   if (ed !== token || $("editor").hidden) return;
-  edLookup(); // the position on screen may have changed meanwhile
+  edLookup(true); // the position on screen may have changed meanwhile
 }
 
 /** Analysis: every position of the game, in order, so every move gets judged. */
@@ -1425,7 +1515,7 @@ function renderEdChips() {
     if (ed.mode !== "analysis" && !edMine(pos)) {
       const top = edMaia.get(k);
       html += `<span class="muted">Maia ${LIBRARY_ELO}</span>` + (top ? top.map((t) => moveChip(pos, t.uci, pctText(t.p))).join("")
-        : `<span class="muted">${engine.status === "downloading" ? `loading ${Math.round((100 * engine.loaded) / engine.total)}%` : "…"}</span>`);
+        : `<span class="muted">${engine.status === "downloading" ? `loading ${Math.round((100 * engine.loaded) / engine.total)}%` : engine.status === "error" ? "couldn't be loaded" : "…"}</span>`);
     }
     const tried = ed.mode === "analysis" && !edOnSide() && ed.tried.get(ed.ply);
     if (tried) {
@@ -1578,7 +1668,7 @@ function renderEngineStatus() {
     const b = document.createElement("button");
     b.type = "button";
     b.textContent = "Retry";
-    b.onclick = () => { engine.status = "loading"; renderEngineStatus(); worker.postMessage({ type: "load" }); };
+    b.onclick = loadMaia;
     el.appendChild(b);
   } else {
     el.textContent = "Loading Maia…";
@@ -1724,11 +1814,16 @@ document.addEventListener("pointerdown", () => {
 // ---------- No zooming ----------
 // The viewport tag and touch-action in app.css switch zooming off, but Safari on iPhone still
 // zooms on a pinch, and can take tapping a piece and then a square for a double tap.
+// (The course is for reading: there you may zoom. Whoever comes back from it zoomed in can zoom out again.)
+const zoomed = () => !!window.visualViewport && window.visualViewport.scale > 1.01;
+const mayZoom = () => inCourse() || zoomed();
+if (window.visualViewport) window.visualViewport.addEventListener("resize", () => document.documentElement.classList.toggle("zoomed", zoomed()));
 for (const type of ["gesturestart", "gesturechange", "gestureend"]) {
-  document.addEventListener(type, (e) => e.preventDefault(), { passive: false });
+  document.addEventListener(type, (e) => { if (!mayZoom()) e.preventDefault(); }, { passive: false });
 }
 let lastTouchEnd = -Infinity;
 document.addEventListener("touchend", (e) => {
+  if (mayZoom()) return;
   const el = e.target instanceof Element ? e.target : e.target.parentElement;
   const quick = e.timeStamp - lastTouchEnd < 500;
   lastTouchEnd = e.timeStamp;
@@ -1739,6 +1834,121 @@ document.addEventListener("touchend", (e) => {
     e.preventDefault();
   }
 }, { passive: false });
+
+// ---------- The tabs, and the course ----------
+// Learn is the course in coach/app/: its lessons, and the knowledge behind them. It's loaded when it's first wanted. Its
+// screens go by the address after the #, so Back works there; what a page should have only one of, it gets from here.
+
+let half = "app";      // the half of the page on show: "app" or "course"
+let course = null;     // { show, hide } once it has started
+let starting = null;   // the promise of it
+let learnAt = "#/";    // where the Learn tab leads: to the lessons, or to the knowledge if they were there last
+let appScroll = 0;     // how far down the app was when the course took its place
+let onShow = Promise.resolve(), nowOnShow = () => {}; // for work that waits until the app is on show again
+const inCourse = () => half === "course";
+
+const courseHost = {
+  settings, // the board's colours, the dots, the sounds and how Maia picks its moves are the same everywhere
+  saveSettings() { applySettings(); save(); },
+  maia: { engine, load: loadMaia, post: (m) => worker.postMessage(m), listen: (fn) => maiaListeners.add(fn) },
+  stockfish: theStockfish,
+  confirm: confirmDialog,
+  toast: (text, ms) => toast(text, null, ms),
+  /** The course tells whether its screen has the tabs, and the address the Learn tab should lead back to. */
+  tabs(on, address) { showTabs(on ? "learn" : ""); if (on) learnAt = address; },
+};
+
+/** The tabs, with the current one marked; "" on the screens inside a tab (a game, a lesson), which need the room. */
+function showTabs(current) {
+  const root = document.documentElement;
+  if (current) root.dataset.tabs = current; else delete root.dataset.tabs;
+  $("tabs").hidden = !current;
+  for (const b of $("tabs").querySelectorAll("button")) {
+    if (b.dataset.tab === current) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  }
+}
+
+history.scrollRestoration = "manual"; // each half puts its screens back where they were (the browser would first move the one on show)
+const viewport = document.querySelector('meta[name="viewport"]');
+const VIEWPORTS = { app: viewport.content, course: "width=device-width, initial-scale=1, viewport-fit=cover" };
+
+/** Swap the halves. The course's styles only count while it's on show, so neither can upset the other's. */
+function setHalf(which) {
+  for (const d of document.querySelectorAll("dialog[open]")) d.close(); // (it belongs to the half that goes)
+  half = which;
+  document.documentElement.dataset.half = which;
+  $("coach-css").media = which === "course" ? "all" : "not all";
+  viewport.content = VIEWPORTS[which];
+}
+
+async function showCourse() {
+  if (!inCourse()) {
+    appScroll = window.scrollY;
+    cancelThinking(); // Maia's move in a game is asked for again when the app is back
+    if (ed && ed.filling) edStopFill();
+    onShow = new Promise((resolve) => { nowOnShow = resolve; });
+    setHalf("course");
+    showTabs("learn");
+  }
+  try {
+    starting ||= import("../coach/app/main.js").then((m) => m.start(courseHost));
+    course = await starting;
+    if (inCourse()) course.show();
+  } catch (err) {
+    console.warn(err);
+    starting = null;
+    if (!inCourse()) return;
+    $("page").innerHTML = `<section class="center"><h1>The course couldn't be loaded</h1><p class="muted">${esc((err && err.message) || err)}</p>
+      <div class="actions"><button type="button" class="primary" id="course-again">Try again</button></div></section>`;
+    $("course-again").onclick = () => location.reload();
+  }
+}
+
+const screenOnShow = () => Object.keys(SCREENS).find((id) => !$(id).hidden);
+
+/** Draw the app's screen again. */
+function redraw() {
+  ({ home: renderHome, library: renderLibrary, game: render, editor: renderEditor })[screenOnShow()]();
+}
+
+/** The app again, as it was left. */
+function showApp() {
+  if (!inCourse()) return;
+  if (course) course.hide();
+  setHalf("app");
+  document.title = "Maia Offline";
+  nowOnShow();
+  loadMaia(); // (not yet, if the page was opened at a lesson)
+  const screen = screenOnShow();
+  showTabs(SCREENS[screen]);
+  redraw();
+  if (screen === "game") maybeBotMove();
+  else if (screen === "editor") edLookup();
+  window.scrollTo(0, appScroll);
+}
+
+/** Out of the course by a tab. Its screen stays in the history, for Back. */
+function leaveCourse() {
+  if (!inCourse()) return;
+  history.pushState(null, "", location.pathname + location.search);
+  showApp();
+}
+
+window.addEventListener("hashchange", () => { if (location.hash.startsWith("#/")) showCourse(); else showApp(); });
+
+$("tabs").addEventListener("click", async (e) => {
+  const b = e.target.closest("button[data-tab]"), tab = b && b.dataset.tab;
+  if (!b) return;
+  if (e.detail > 0) b.blur(); // after a click with the mouse, Enter means "go on" in the lessons, not this tab again
+  if (tab === "learn") {
+    if (inCourse()) window.scrollTo(0, 0); else location.hash = learnAt;
+    return;
+  }
+  // A study with changes that aren't saved may be behind the lessons (they got there with Back).
+  if (inCourse() && edDirty()) { leaveCourse(); if (!(await edLeave())) return; }
+  if (tab === "play") showHome();
+  else { libraryError = ""; showLibrary(); }
+});
 
 // ---------- Wiring ----------
 
@@ -1773,7 +1983,6 @@ $("home-settings").addEventListener("click", openSettings);
 $("game-settings").addEventListener("click", openSettings);
 $("library-settings").addEventListener("click", openSettings);
 $("back").addEventListener("click", () => (training() ? showLibrary() : showHome()));
-$("library-back").addEventListener("click", showHome);
 $("undo").addEventListener("click", takeBack);
 $("flip").addEventListener("click", () => { flipped = !flipped; render(); });
 $("resign").addEventListener("click", resign);
@@ -1924,7 +2133,7 @@ $("moves").addEventListener("click", (e) => {
   render();
 });
 document.addEventListener("keydown", (e) => {
-  if (document.querySelector("dialog[open]")) return;
+  if (inCourse() || document.querySelector("dialog[open]")) return;
   if (!$("editor").hidden && !(e.target instanceof HTMLInputElement)) {
     if (e.key === "ArrowLeft") { edStep(-1); e.preventDefault(); }
     else if (e.key === "ArrowRight") { edStep(1); e.preventDefault(); }
@@ -1941,22 +2150,36 @@ document.addEventListener("keydown", (e) => {
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || ["localhost", "127.0.0.1"].includes(location.hostname))) {
   const hadController = !!navigator.serviceWorker.controller;
+  // The lessons and guides are stored for later as well: those that aren't yet, or have changed.
+  const keepCourse = () => { const sw = navigator.serviceWorker.controller; if (sw) sw.postMessage("keep the course"); };
   navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (hadController) toast("A new version is ready.", { label: "Reload", fn: () => location.reload() }, 0);
     renderEngineStatus();
+    keepCourse();
   });
+  keepCourse();
 }
 
 // ---------- Start ----------
 
 applySettings();
 if (game()) rebuild();
-if (game() && !game().result) {
-  showGame();
-  maybeBotMove();
+const unfinished = !!game() && !game().result;
+if (location.hash.startsWith("#/")) {
+  setScreen(unfinished ? "game" : "home"); // what's behind the course
+  showCourse();
 } else {
-  showHome();
+  loadMaia();
+  if (unfinished) {
+    showGame();
+    maybeBotMove();
+  } else {
+    showHome();
+  }
+  // The course's code comes along when nothing else is going on: then the tab opens at once, and it's of the same
+  // version as the rest even if the app is updated meanwhile.
+  (window.requestIdleCallback || ((fn) => setTimeout(fn, 3000)))(() => import("../coach/app/main.js").catch(() => {}));
 }
 ensureLibrary().then(() => {
   if (!$("home").hidden) renderTrainerCard();

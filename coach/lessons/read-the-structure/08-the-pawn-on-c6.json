@@ -63,7 +63,7 @@
             { "m": "cxd5", "t": "Now look at the middle: two black pawns and no white one.", "squares": ["d5", "e7"] },
             { "m": "Re1", "t": "White looks at e7." },
             { "m": "e5", "t": "This is how the game went. The two pawns stand side by side and nothing white can come to d4 or f4." },
-            { "m": "Nc3", "t": "He has to go for them with pieces, because he has no pawn left to hit them with." },
+            { "m": "Nc3", "t": "It attacks d5, and it walks straight into the next push." },
             { "m": "d4", "t": "They move on with gain of time: this one hits the knight. Your rooks come to d8 and e8 behind them. Black won.", "arrows": ["d4c3", "a8d8", "f8e8"], "squares": ["d4", "e5"] }
           ],
           "also": ["Rad8"],

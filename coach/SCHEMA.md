@@ -7,7 +7,7 @@ evaluations, percentages or game counts.
 ```
 coach/lessons/<chapter>/chapter.json      one per chapter
 coach/lessons/<chapter>/<nn>-<slug>.json  one per lesson (nn = order: 01, 02, ...)
-coach/build/index.json, coach/build/<chapter>.json   written by the build
+coach/build/index.json, coach/build/<chapter>.json   written by the build (then `npm run stamp`, see TOOLS.md)
 ```
 
 ## Shared pieces

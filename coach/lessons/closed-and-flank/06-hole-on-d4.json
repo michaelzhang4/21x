@@ -421,7 +421,7 @@
         {
           "move": "Nd4",
           "tempting": "White has castled and played d3, so nothing seems to stop the knight now.",
-          "why": "White simply takes it, and only the c-pawn can take back. Now your own pawn sits in your hole. Worse, c5 is empty and b5 has lost its neighbour, so White's knight goes round to b4 and the pawn on b5 is the one in trouble.",
+          "why": "White simply takes it. If your bishop takes back, Ne2 chases it and d4 comes. If the c-pawn takes back, your own pawn sits in your hole. Worse, c5 is empty and b5 has lost its neighbour, so White's knight goes round to b4 and the pawn on b5 is the one in trouble.",
           "line": [
             "Nd4",
             {

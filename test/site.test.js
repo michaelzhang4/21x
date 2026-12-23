@@ -1,10 +1,10 @@
 // Checks the pieces that make the app work offline fit together: everything the page loads is
-// cached by sw.js, sw.js's VERSION is current, and config.js matches the model files.
+// cached by sw.js, sw.js's versions are current, and config.js matches the model files.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { computeVersion, swFiles } from "../tools/stamp-sw.js";
+import { computeCourse, computeVersion, swCourse, swFiles } from "../tools/stamp-sw.js";
 import { MODEL_BYTES, MODEL_CACHE, MODEL_PARTS, MODEL_VERSION, LEVELS } from "../js/config.js";
 
 const root = new URL("../", import.meta.url);
@@ -17,6 +17,17 @@ test("sw.js VERSION is up to date (run: npm run stamp)", () => {
   assert.equal(stamped, computeVersion(sw));
 });
 
+test("sw.js has every lesson and guide, as they are now (run: npm run stamp)", () => {
+  const course = swCourse(sw);
+  assert.deepEqual(course, computeCourse());
+  assert.ok(course["coach/build/index.json"] && course["coach/knowledge/index.json"]);
+  const { chapters } = JSON.parse(read("coach/build/index.json"));
+  for (const c of chapters) assert.ok(course[`coach/build/${c.id}.json`], `the chapter ${c.id}`);
+  const { guides } = JSON.parse(read("coach/knowledge/index.json"));
+  for (const g of guides) assert.ok(course[`coach/knowledge/${g.id}.md`], `the guide ${g.id}`);
+  assert.ok(!files.some((f) => f in course), "a lesson or guide is kept in one place, not two");
+});
+
 test("every file the service worker caches exists", () => {
   for (const f of files) if (f !== "./") assert.ok(existsSync(new URL(f, root)), f);
 });
@@ -24,6 +35,8 @@ test("every file the service worker caches exists", () => {
 test("every app file is cached for offline use", () => {
   const app = ["index.html", "app.css", "pieces.css", "manifest.webmanifest",
     ...readdirSync(new URL("js/", root)).filter((f) => f.endsWith(".js")).map((f) => "js/" + f),
+    // The course's code (its lessons and guides are the test above), and the page it used to have.
+    ...readdirSync(new URL("coach/app/", root)).filter((f) => /\.(js|css)$/.test(f)).map((f) => "coach/app/" + f), "coach/", "coach/index.html",
     // Stockfish (analysis) and the opening library.
     ...readdirSync(new URL("vendor/stockfish/", root)).filter((f) => /\.(js|wasm)$/.test(f)).map((f) => "vendor/stockfish/" + f),
     ...readdirSync(new URL("library/", root)).filter((f) => f.endsWith(".json")).map((f) => "library/" + f)];

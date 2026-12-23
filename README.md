@@ -10,8 +10,11 @@ play leaves the device.
 
 It also has an **opening trainer** (a library of full games to memorise in the Hyperaccelerated
 Dragon, with Stockfish's best move for you at every turn against Maia 2500's most likely choices),
-**Stockfish analysis** of any game you finish, with your own ideas tried out as sidelines, and a
-**sandbox** to explore openings in and turn into new studies.
+a **course** on what to do after the opening (lessons on positions you really get, and guides to
+look the plans up in), **Stockfish analysis** of any game you finish, with your own ideas tried out
+as sidelines, and a **sandbox** to explore openings in and turn into new studies.
+
+The tabs are **Play**, **Openings** (the trainer) and **Learn** (the course).
 
 ## Playing
 
@@ -39,7 +42,7 @@ or chess.com's at the low end).
 
 ## Opening trainer
 
-**Opening trainer** on the home screen opens the library: full games to learn by heart, from the
+The **Openings** tab is the opening trainer's library: full games to learn by heart, from the
 first move to checkmate, in the Hyperaccelerated Dragon (1.e4 c5 2.Nf3 g6, and ...c5, ...g6,
 ...Bg7 against White's other first moves).
 
@@ -87,6 +90,31 @@ first move to checkmate, in the Hyperaccelerated Dragon (1.e4 c5 2.Nf3 g6, and .
   saves them as a file; **Restore a backup** merges one in, which is also how to move them to
   another device.
 
+## Learn
+
+The trainer teaches the moves; the **Learn** tab teaches what to do when they run out. It's written
+for this repertoire (the Dragon as Black, and the Queen's Gambit Declined set-ups against 1.d4),
+and has two parts.
+
+- **Lessons**: 124 short ones in 15 chapters, on the positions these openings lead to, on pawn
+  structures and breaks, on finding a plan, and on tactics. You get a position, play your move on
+  the board and say the idea in a few words. Then you see the plans a strong player would weigh up,
+  with their lines to step through, what the opponent wants, what goes wrong, and what players
+  rated 1800 to 2500 do there. Each lesson ends with new positions to try the idea on.
+- **Reviews**: you rate your answers, and the questions come back by the trainer's schedule, those
+  you missed first. **Mixed positions** takes them from every chapter, so that recognising the
+  idea is part of the task.
+- **Knowledge**, to look things up: a **guide** for each opening and each idea, with boards to step
+  through, the common mix-ups, where teachers disagree and games to play through; every
+  **pattern** of the course, with what gives it away and when it's wrong; and a **search** over
+  guides, patterns and lessons (`isolated pawn`, `...d5`, `exchange sacrifice`).
+- **Play it out** takes a position from a question, a plan or a guide into a game against Maia
+  (1800 to 2500), and **Check my moves** has Stockfish go over it. **Explore** is a free board
+  with Stockfish's best lines and what players of a rating would do.
+
+Progress is kept in this browser. **Settings** there saves it to a file, or adds one from another
+device.
+
 ## Analysis
 
 **Analyse**, on the card at the end of a game, opens it on the analysis board. Stockfish 19 (the
@@ -121,8 +149,8 @@ board; the sandbox keeps its moves until you change them.
 
 ## On your phone, offline
 
-Open the live link once with internet, preferably on Wi-Fi: the app and the 80 MB Maia network
-are saved on the device ("✓ Ready, works offline" at the bottom of the home screen). An
+Open the live link once with internet, preferably on Wi-Fi: the app, the course (3 MB) and the
+80 MB Maia network are saved on the device ("✓ Ready, works offline" at the bottom of the home screen). An
 interrupted download carries on where it stopped. Then add it to your home screen: **Share →
 Add to Home Screen** (iOS) or **⋮ → Install app** (Android). It opens full screen and works with
 no signal. (On iPhone, home-screen apps keep their own storage, so open it once from the home
@@ -157,16 +185,16 @@ JavaScript, about ten times slower.
 ## Privacy
 
 Nothing is sent anywhere. The page stores your settings, the game in progress, your
-win/draw/loss record, and your opening-trainer games, changes, names and progress in the browser's
-local storage, Stockfish's analysis in IndexedDB, and the app files and the model in its cache
-storage.
+win/draw/loss record, your opening-trainer games, changes, names and progress, and your answers and
+progress in the course in the browser's local storage, Stockfish's analysis in IndexedDB, and the
+app files, the course and the model in its cache storage.
 
 ## Repository layout
 
 | Path | What it is |
 | --- | --- |
 | `index.html`, `app.css`, `pieces.css` | The page, its styles, and the chess pieces as data URIs |
-| `js/app.js` | Screens, game flow (play, train, test), settings, saving |
+| `js/app.js` | Screens, game flow (play, train, test), the tabs, settings, saving |
 | `js/board.js` | The board: drawing, tapping and dragging, promotion picker |
 | `js/rules.js` | Chess rules: legal moves, SAN, FEN, how games end, PGN |
 | `js/maia3.js` | Maia-3: reads and splits the weights, runs the network, predicts moves |
@@ -175,6 +203,10 @@ storage.
 | `js/engine-worker.js` | Web Worker that downloads/caches the model and answers "your move" |
 | `js/library.js` | The opening library: reading it, your games and changes, browsing, search, review schedule |
 | `js/analysis.js` | Stockfish in a worker, move verdicts, the store of analysed positions |
+| `coach/app/` | The Learn tab: its screens, boards, review schedule, search and styles |
+| `coach/build/` | Its lessons as the app reads them, a JSON file for each chapter (made by `coach/ask build`) |
+| `coach/knowledge/` | Its guides, as text with boards in it ([coach/GUIDES.md](coach/GUIDES.md)), and the list of them |
+| `coach/lessons/`, `coach/research/`, `coach/tools/` | The lessons as they're written, the notes behind them, and the tools that check and build them ([coach/TOOLS.md](coach/TOOLS.md)) |
 | `library/hyperdragon.json` | The opening library: 169 games as a tree of moves (made by `tools/build-library.js`) |
 | `vendor/stockfish/` | Stockfish 19, lite single-threaded WebAssembly build of stockfish.js (GPL-3.0, `Copying.txt`) |
 | `js/config.js` | The model's parts, their sizes and checksums; the bot ratings |
@@ -192,10 +224,10 @@ do; service workers need `localhost` or https):
 npm run serve        # python -m http.server 8000, then open http://localhost:8000
 ```
 
-Tests need [Node.js](https://nodejs.org/) 20+ and nothing else:
+Tests need [Node.js](https://nodejs.org/) 22+ and nothing else:
 
 ```bash
-npm test             # rules, the Maia engine, threads, offline setup, opening library, analysis (about 75 s)
+npm test             # rules, the Maia engine, threads, offline setup, opening library, analysis, course (about 75 s)
 ```
 
 - **Rules**: perft node counts on the six standard test positions (to depth 4 or 5, up to
@@ -211,17 +243,22 @@ npm test             # rules, the Maia engine, threads, offline setup, opening l
   for awkward shapes and layouts.
 - **Threads**: a network split over real MessageChannels gives the same answers as one part,
   and a helper that fails or stops answering is noticed.
-- **Offline**: every file the page loads is cached by `sw.js`, `sw.js`'s version is current,
-  and `js/config.js` matches the model files.
+- **Offline**: every file the page loads is cached by `sw.js`, `sw.js`'s versions are current,
+  and `js/config.js` matches the model files. `sw.js` itself is run with stand-ins for the
+  browser's caches and the network: installing, updating single lessons, and no signal.
 - **Opening library**: browsing, numbering, your games and changes, search and the review
   schedule on a small made-up library;
   and the real one move by move: every move legal, every game ending as recorded, one reply for
   Black everywhere, the ...c5 / ...g6 / ...Bg7 set-up where it should be.
 - **Analysis**: scores and the ?! / ? / ?? thresholds, and the shipped Stockfish itself (run by
-  Node) finding a mate in one.
+  Node) finding a mate in one, and taking turns between the app and the course.
+- **Course** (`coach/app/test/`): reading lessons and guides whatever is missing or odd in them,
+  judging answers, the review schedule, saved progress and the search; every move on every board of
+  the guides is legal, and every link in them leads somewhere.
 
-After changing any app file, run `npm run stamp` to update the version in `sw.js` (the tests
-remind you); browsers then pick up the new files.
+After changing any app file, a lesson or a guide, run `npm run stamp` (the tests remind you). It
+checks the guides and updates the versions in `sw.js`; browsers then fetch what's new: the app's
+files together, a lesson chapter or a guide on its own.
 
 How well the shipped engine predicts real moves, on any Lichess PGN
 (e.g. from [database.lichess.org](https://database.lichess.org/)):

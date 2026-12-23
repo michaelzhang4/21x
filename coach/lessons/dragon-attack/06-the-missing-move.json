@@ -485,7 +485,7 @@
         {
           "move": "Ng4",
           "tempting": "Forward looks better than backward, and from g4 the knight can go to e3.",
-          "why": "White doesn't have to let it. After h3 it has only h6, on the edge of the board, and there it does nothing for a long time. Every rook that comes to the e-file makes e5 stronger.",
+          "why": "White doesn't have to let it. After h3 it has to go to h6, on the edge of the board, because on f6 it runs into e5. There it does nothing for a long time. Every rook that comes to the e-file makes e5 stronger.",
           "line": [
             "Ng4",
             {

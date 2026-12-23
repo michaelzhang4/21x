@@ -79,14 +79,14 @@ export class PlayView {
     const { app, g } = this;
     const goals = (Array.isArray(g.plans) ? g.plans : []).filter((p) => p && text(p.name)).slice(0, 6);
     app.panel.innerHTML = `<section class="play">
-      <p class="kicker">${youAre(g.side)}<label class="against">against <select id="level" aria-label="Maia's rating">${LEVELS.map((l) => `<option value="${l}"${l === g.level ? " selected" : ""}>Maia ${l}</option>`).join("")}</select></label></p>
+      <p class="kicker">${youAre(g.side)}<label class="against">against <select id="play-level" aria-label="Maia's rating">${LEVELS.map((l) => `<option value="${l}"${l === g.level ? " selected" : ""}>Maia ${l}</option>`).join("")}</select></label></p>
       <h1>${esc(text(g.title) || "Play it out")}</h1>
       ${text(g.goal) ? `<div class="part goal-box"><h2>Your goal</h2><p class="rule">${rich(g.goal)}</p></div>` : ""}
       ${text(g.idea) ? `<details class="idea-again"><summary>The idea</summary><div class="prose">${paragraphs(g.idea)}</div></details>` : ""}
       ${goals.length ? `<div class="part goal-box"><h2>${goals.length > 1 ? "Plans to choose from" : "The plan"}</h2>${bullets(goals.map((p) => (text(p.goal) ? `**${text(p.name)}.** ${text(p.goal)}` : text(p.name))))}</div>` : ""}
       <p id="status" class="status" aria-live="polite"></p>
       <div class="actions">
-        <button type="button" data-act="undo" id="undo">Take back</button>
+        <button type="button" data-act="undo" id="play-undo">Take back</button>
         <button type="button" data-act="restart" id="restart">Start again</button>
         <button type="button" data-act="check" id="check">Check my moves</button>
         <button type="button" data-act="explore">Explore</button>
@@ -106,7 +106,7 @@ export class PlayView {
     } else if (this.failed) el.innerHTML = `${esc(this.failed)} <button type="button" class="link" data-act="retry">Try again</button>`;
     else if (this.mine) el.textContent = "Your move.";
     else { el.textContent = maia.status === "ready" ? `Maia ${this.g.level} is thinking` : maia.statusText() || "Maia is thinking"; el.classList.add("thinking"); }
-    document.getElementById("undo").disabled = !this.line.some((x) => (x.before.turn === BLACK) === (this.g.side === "b"));
+    document.getElementById("play-undo").disabled = !this.line.some((x) => (x.before.turn === BLACK) === (this.g.side === "b"));
     document.getElementById("restart").disabled = !this.line.length;
     document.getElementById("check").disabled = !this.line.length || !!this.checking;
   }
@@ -232,7 +232,7 @@ export class PlayView {
   }
 
   change(el) {
-    if (el.id !== "level") return;
+    if (el.id !== "play-level") return;
     this.g.level = Number(el.value);
     this.app.store.settings.level = this.g.level; // and for the next game
     this.keep();

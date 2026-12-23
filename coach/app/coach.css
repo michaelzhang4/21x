@@ -1,4 +1,6 @@
-/* The coach. On top of the app's own app.css (colours, buttons, board, dialogs) and pieces.css.
+/* The course: the Learn half of the page. On top of the app's own app.css (colours, buttons, board, dialogs, tabs) and
+   pieces.css. It only counts while the course is on show (js/app.js switches the whole sheet), so it can restyle plain
+   elements without touching the rest of the app; but the tabs, the toast and the confirm dialog are shared, so mind them.
    One column by default (a phone); the board on the left and the words on the right where there's room. */
 :root {
   /* What a phone keeps for its clock, camera and rounded corners when a page has the whole screen. */
@@ -16,7 +18,7 @@
   --soft: #cfc9bf;        /* reading text a shade quieter than --text */
   --board: min(100vw, calc(100svh - var(--head) - 236px));
 }
-/* Zooming is fine here (this page is for reading); the board still handles its own touches. */
+/* Zooming is fine here (these screens are for reading); the board still handles its own touches. */
 * { touch-action: manipulation; }
 .board { touch-action: none; }
 .board.still { touch-action: pan-y pinch-zoom; }
@@ -60,9 +62,12 @@ button.inline:hover { background: none; color: #a4d06c; }
 .top .icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; color: var(--text); flex: none; }
 .top .icon:hover { background: var(--panel); }
 .top .icon svg { width: 22px; height: 22px; display: block; }
-.top nav { display: flex; margin-left: auto; flex: none; }
-.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 19px; letter-spacing: -0.2px; padding-left: 8px; }
-.brand .piece { position: static; width: 32px; height: 32px; background-color: #d9d3c8; border-radius: 8px; background-size: 88%; background-position: center; }
+.top .tools { display: flex; margin-left: auto; flex: none; }
+/* The two halves of Learn. */
+.halves { display: flex; gap: 2px; padding: 3px; margin-left: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.halves a { padding: 6px 15px; border-radius: 9px; font-size: 15px; line-height: 1.4; font-weight: 600; color: var(--muted); text-decoration: none; }
+.halves a:hover { color: var(--text); }
+.halves a[aria-current] { background: #46513a; color: #fff; }
 .top-title { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
 .top-title b, .top-title small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .top-title b { font-size: 16px; }
@@ -382,7 +387,7 @@ ul { margin: 0; padding-left: 20px; }
 
 /* ---------- Playing it out, exploring ---------- */
 .against { display: inline-flex; align-items: center; gap: 8px; }
-.against select { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; font-size: 15px; color: var(--text); }
+.against select { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; font-size: 16px; color: var(--text); } /* (smaller, and an iPhone zooms in on it) */
 .goal-box { margin-top: 18px; border-left-color: var(--accent); }
 .goal-box ul { padding-left: 18px; }
 .goal-box li { margin-top: 6px; }
@@ -403,9 +408,10 @@ ul { margin: 0; padding-left: 20px; }
 .person-move { background: var(--panel); padding: 7px 8px 7px 12px; font-size: 16px; display: flex; gap: 8px; align-items: center; }
 .person-move .bar { font-size: 14px; }
 
-/* ---------- Home, browse, results ---------- */
+/* ---------- The lists, results ---------- */
 .page {
-  max-width: 1080px; margin: 0 auto; padding: 8px max(16px, var(--right)) calc(40px + env(safe-area-inset-bottom, 0px)) max(16px, var(--left));
+  max-width: 1080px; margin: 0 auto;
+  padding: 8px max(16px, var(--right)) calc(40px + var(--toast-up, 0px) + env(safe-area-inset-bottom, 0px)) max(16px, var(--left)); /* clear of the tabs */
   font-size: 16px; line-height: 1.5;
 }
 .page h1 { font-size: 26px; letter-spacing: -0.3px; line-height: 1.25; }
@@ -451,7 +457,22 @@ ul { margin: 0; padding-left: 20px; }
 .wrap-up { max-width: 720px; margin: 0 auto; }
 .browse-page { max-width: 780px; margin: 0 auto; }
 .browse-page .chips { margin-top: 12px; }
+.chips-word { align-self: center; font-size: 14px; color: var(--muted); margin: 0 2px 0 8px; }
 .browse-page h2 { margin-top: 26px; }
+.browse-page .chips + #found > .intro { margin-top: 18px; }
+.browse-page section > .intro { margin: 0 0 10px; font-size: 16px; }
+.pattern-chapter { border-top: 1px solid var(--line); }
+.pattern-chapter:last-child { border-bottom: 1px solid var(--line); }
+.pattern-chapter > summary { display: flex; align-items: center; gap: 12px; padding: 12px 6px; cursor: pointer; list-style: none; line-height: 1.35; }
+.pattern-chapter > summary::-webkit-details-marker { display: none; }
+.pattern-chapter > summary:hover { background: var(--panel); }
+.pattern-chapter > summary b { font-weight: 600; flex: 1; }
+.pattern-chapter > summary small { flex: none; }
+.pattern-chapter > summary svg { flex: none; width: 20px; height: 20px; color: var(--muted); transition: transform 0.15s; }
+.pattern-chapter[open] > summary svg { transform: rotate(180deg); }
+.pattern-chapter > .pattern-row { margin-left: 14px; }
+.pattern-chapter > .pattern-row:last-child { margin-bottom: 14px; }
+.found-in { display: flex; flex-wrap: wrap; gap: 2px 18px; padding: 0 6px 12px; font-size: 15px; }
 .pattern-row { border-top: 1px solid var(--line); }
 .pattern-row summary { padding: 10px 6px; cursor: pointer; list-style: none; line-height: 1.4; }
 .pattern-row summary::-webkit-details-marker { display: none; }
@@ -461,10 +482,52 @@ ul { margin: 0; padding-left: 20px; }
 .pattern-row h4 { margin: 12px 0 2px; }
 .pattern-row .btn { margin-top: 12px; }
 
+/* ---------- A guide ---------- */
+.guide-card .blurb { -webkit-line-clamp: none; }
+.guide { max-width: 800px; margin: 0 auto; font-size: 17px; line-height: 1.6; }
+.guide h1 { font-size: 28px; }
+.guide h1 + .small { margin-top: 4px; }
+.guide .lead-in { margin-top: 12px; font-size: 18px; color: var(--soft); }
+.guide .names { margin-top: 10px; }
+.guide h2:focus { outline: none; } /* (where a link in the list of sections led) */
+.guide h2 { font-size: 22px; line-height: 1.3; text-transform: none; letter-spacing: -0.2px; color: var(--text); margin: 44px 0 12px; }
+.guide-text > section:first-child h2 { margin-top: 28px; }
+.guide h3 { font-size: 18px; line-height: 1.35; margin: 28px 0 8px; }
+.guide section > p + p, .guide section > ul + p { margin-top: 0.8em; }
+.guide section > p + ul { margin-top: 0.5em; }
+.guide section > ul:not(.lessons) > li + li { margin-top: 0.45em; }
+.guide b { font-weight: 650; }
+.heads-up { margin-top: 16px; padding: 10px 14px; border-radius: 10px; background: #3a3322; color: #f0dfb8; font-size: 15px; line-height: 1.5; }
+.heads-up a { color: inherit; }
+.guide-parts ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.guide-parts a { display: block; padding: 5px 12px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); color: var(--text); font-size: 14px; line-height: 1.45; text-decoration: none; }
+.guide-parts a:hover { background: var(--panel-2); }
+.guide-parts { margin-top: 20px; }
+.guide .mv[data-sq]:hover { background: none; box-shadow: none; } /* a square only shows where there's a board beside it: */
+.fig .mv[data-sq]:hover { background: rgba(255, 255, 255, 0.14); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.14); }
+/* A board with its words: under each other on a phone, side by side where there's room. */
+.fig { margin: 26px 0 30px; display: grid; gap: 12px 24px; }
+.fig figcaption > b { display: block; font-size: 18px; line-height: 1.35; }
+.fig figcaption p { margin-top: 6px; }
+.fig .board-wrap { width: 100%; max-width: 440px; min-width: 0; }
+.guide .fig .linebox { position: static; z-index: auto; margin: 0; padding: 8px 12px 10px; border: 1px solid var(--line); border-radius: 12px; box-shadow: none; }
+.guide .fig .lb-line { flex-wrap: wrap; }
+.guide .fig .lb-moves { flex: 1 1 100%; flex-wrap: wrap; white-space: normal; max-height: none; overflow: visible; order: 4; margin: 4px 0 0; padding: 0; }
+.guide .fig .lb-note { min-height: 0; padding-top: 6px; }
+.guide .fig .lb-note:empty { display: none; }
+.fig-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.fig-acts .soft { font-size: 14px; padding: 7px 12px; }
+.fig-acts .soft svg { width: 16px; height: 16px; }
+.guide-link {
+  display: block; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text); text-decoration: none; line-height: 1.4;
+}
+.guide-link:hover { background: var(--panel-2); }
+.guide-link b { display: block; font-weight: 600; }
+
 /* ---------- Dialogs ---------- */
 .settings-links { display: flex; flex-wrap: wrap; gap: 4px 18px; }
 /* "Done" stays in sight, however long the settings are for the screen. */
-#settings .dialog-actions { position: sticky; bottom: 0; margin: 0 -18px -14px; padding: 10px 18px 14px; background: var(--panel); border-top: 1px solid var(--line); }
+#coach-settings .dialog-actions { position: sticky; bottom: 0; margin: 0 -18px -14px; padding: 10px 18px 14px; background: var(--panel); border-top: 1px solid var(--line); }
 .keys-list dl { margin: 0; font-size: 15px; line-height: 1.4; }
 .keys-list dl div { display: grid; grid-template-columns: 84px 1fr; gap: 10px; padding: 3px 0; }
 .keys-list dd { margin: 0; color: var(--soft); }
@@ -475,6 +538,7 @@ ul { margin: 0; padding-left: 20px; }
 @media (min-width: 860px), (orientation: landscape) and (min-width: 600px) {
   :root, body[data-phase] { --board: min(calc(100dvh - var(--head) - 34px), calc(100vw - 460px), 900px); }
   .top { position: sticky; top: 0; padding-inline: max(16px, var(--left)) max(16px, var(--right)); border-bottom: 1px solid var(--line); }
+  :root[data-tabs] .top { padding-left: calc(var(--tabs-w) + var(--left)); } /* beside the tabs */
   .top:has(.steps) .top-title { margin-top: 0; }
   .steps { position: static; flex: 0 1 420px; margin-left: 24px; }
   .steps .step { max-width: 44px; }
@@ -500,13 +564,28 @@ ul { margin: 0; padding-left: 20px; }
   .results li > small { grid-column: auto; text-align: right; }
   .ratebar { position: sticky; bottom: 0; z-index: 9; padding: 12px 0 max(10px, env(safe-area-inset-bottom, 0px)); grid-template-columns: minmax(0, 330px) auto; justify-content: start; }
   .now { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
-  #settings { width: min(600px, 94vw); }
+  #coach-settings { width: min(600px, 94vw); }
   .keys-list dl { columns: 2; column-gap: 24px; }
   .keys-list dl div { break-inside: avoid; }
   .facts th, .facts td { padding-left: 12px; }
   .facts th small { display: inline; margin-left: 8px; }
   .sides { grid-template-columns: 1fr 1fr; }
   .page { padding-top: 28px; }
+  .fig { grid-template: "words board" auto "line board" 1fr / minmax(0, 1fr) minmax(0, 380px); gap: 14px 28px; }
+  .fig figcaption { grid-area: words; }
+  .fig .fig-board { grid-area: board; }
+  .fig .fig-line { grid-area: line; }
+}
+@media (min-width: 1020px) {
+  /* A guide's sections beside it. */
+  .guide { max-width: none; display: grid; grid-template: "parts head" auto "parts text" 1fr / 190px minmax(0, 800px); gap: 0 44px; justify-content: center; }
+  .guide-head { grid-area: head; }
+  .guide-text { grid-area: text; min-width: 0; }
+  .guide-text > section:first-child h2 { margin-top: 40px; }
+  .guide-parts { grid-area: parts; position: sticky; top: calc(var(--head) + 28px); align-self: start; max-height: calc(100dvh - var(--head) - 56px); overflow-y: auto; margin: 6px 0 0; }
+  .guide-parts ul { display: block; border-left: 1px solid var(--line); }
+  .guide-parts a { background: none; border: 0; border-radius: 0; padding: 6px 0 6px 14px; color: var(--muted); font-size: 15px; line-height: 1.35; }
+  .guide-parts a:hover { background: none; color: var(--text); }
 }
 @media (min-width: 1180px) {
   .beside { grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); }

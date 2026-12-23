@@ -17,9 +17,11 @@ export class PracticeView {
     let s = app.practice;
     const fresh = !s || s.over || s.wanted !== wanted;
     if (fresh) {
+      const still = app.wanted();
       s = { wanted, pattern, at: 0, results: [], question: null, over: false };
       s.queue = pattern ? await this.patternQueue(pattern) : mode === "mixed" ? await this.mixedQueue() : await this.dueQueue();
       if (!s.queue.length && !pattern && mode !== "mixed") s.queue = await this.mixedQueue();
+      if (!still()) return;
       s.queue = s.queue.map((x) => ({ ...x, q: onItsOwn(x.q) }));
       app.practice = s;
     }

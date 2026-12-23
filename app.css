@@ -16,8 +16,9 @@
   --sel: rgba(20, 85, 30, 0.45);
   --dest: rgba(20, 85, 30, 0.42);
   --radius: 12px;
-  /* What a screen can use: the viewport, less the notch and home-bar padding on #app. */
-  --screen-h: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  --tabs: 0px; /* the height of the tabs, on the screens that show them */
+  /* What a screen can use: the viewport, less the tabs and the notch and home-bar padding on #app. */
+  --screen-h: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - var(--tabs));
   color-scheme: dark;
 }
 body[data-theme="green"] { --light: #ebecd0; --dark: #739552; --last: rgba(255, 255, 51, 0.42); }
@@ -26,6 +27,7 @@ body[data-theme="blue"] { --light: #dee3e6; --dark: #8ca2ad; --last: rgba(155, 1
 * { box-sizing: border-box; }
 /* No zooming, by pinch or double tap: screens only scroll. (The board turns all gestures off.) */
 * { touch-action: pan-x pan-y; }
+.zoomed * { touch-action: pan-x pan-y pinch-zoom; } /* they zoomed in in the lessons: they can zoom out here (see js/app.js) */
 html, body { margin: 0; height: 100%; }
 body {
   background: var(--bg);
@@ -41,13 +43,58 @@ a { color: var(--accent); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .muted { color: var(--muted); }
 
+/* The page has two halves, this app and the course (coach/app/coach.css); js/app.js says which is on show. */
+:root[data-half="course"] #app, :root:not([data-half="course"]) #coach { display: none; }
+
 #app {
   max-width: 540px;
   margin: 0 auto;
   min-height: 100%;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + var(--tabs)) env(safe-area-inset-left);
 }
 .screen { display: flex; flex-direction: column; min-height: var(--screen-h); }
+
+/* ---------- The tabs: at the bottom, or at the top left where the window is wide ---------- */
+:root[data-tabs] { --tabs: 56px; --toast-up: 56px; }
+.tabs {
+  position: fixed; inset: auto 0 0; z-index: 30; display: flex; justify-content: center;
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: #262320; border-top: 1px solid var(--line);
+}
+.tabs button {
+  flex: 1; max-width: 200px; height: calc(var(--tabs) - 1px); padding: 2px 0 0; border-radius: 0; background: none; color: var(--muted);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-size: 12px; line-height: 1.2; font-weight: 600;
+}
+.tabs button:hover { background: none; color: var(--text); }
+.tabs button:active { transform: none; }
+.tabs button:focus-visible { outline-offset: -3px; border-radius: 10px; }
+.tabs button[aria-current] { color: #9ccb68; }
+.tabs svg { width: 24px; height: 24px; }
+@media (min-width: 860px), (orientation: landscape) and (min-width: 600px) {
+  :root[data-tabs] { --tabs: 52px; --toast-up: 0px; --tabs-w: 356px; } /* and their width: the course has more to put in that row */
+  :root[data-tabs] #app { padding-top: calc(env(safe-area-inset-top) + var(--tabs)); padding-bottom: env(safe-area-inset-bottom); }
+  /* The row across the page that they stand in. */
+  :root[data-tabs] body::before {
+    content: ""; position: fixed; inset: 0 0 auto; z-index: 15; height: calc(env(safe-area-inset-top) + var(--tabs));
+    background: var(--bg); border-bottom: 1px solid var(--line);
+  }
+  .tabs {
+    inset: 0 auto auto 0; align-items: center; gap: 2px; height: calc(env(safe-area-inset-top) + var(--tabs));
+    padding: env(safe-area-inset-top) 0 0 max(12px, env(safe-area-inset-left)); background: none; border: 0;
+  }
+  .tabs button { flex: none; flex-direction: row; gap: 8px; height: 38px; padding: 0 14px; border-radius: 10px; font-size: 15px; }
+  .tabs button:hover { background: var(--panel); }
+  .tabs button[aria-current] { background: var(--panel-2); color: var(--text); }
+  .tabs button[aria-current] svg { color: #9ccb68; }
+  .tabs svg { width: 21px; height: 21px; }
+}
+/* A phone on its side: a lower row, words only. */
+@media (max-height: 500px) and (orientation: landscape) and (min-width: 600px) {
+  :root[data-tabs] { --tabs: 44px; --tabs-w: 262px; }
+  .tabs button { height: 34px; padding: 0 12px; }
+  .tabs svg { display: none; }
+}
 
 /* ---------- Buttons ---------- */
 button {
@@ -135,6 +182,7 @@ button svg { width: 22px; height: 22px; display: block; }
 .engine-status button { margin-left: 6px; padding: 4px 10px; font-size: 13px; }
 
 /* ---------- Opening trainer ---------- */
+#library .topbar { padding-left: 50px; } /* as wide as the button on the right, so that the title is in the middle */
 .library-body { padding: 0 18px 18px; display: flex; flex-direction: column; gap: 8px; }
 .library-body h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 14px 0 0; font-weight: 600; }
 .library-summary { margin: 0 0 2px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -391,13 +439,14 @@ legend { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; col
 
 /* ---------- Toast ---------- */
 .toast {
-  position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom) + var(--toast-up, 0px)); /* clear of the tabs */ transform: translateX(-50%);
   background: #f2efe9; color: #1e1c19; padding: 10px 16px; border-radius: 10px; z-index: 100;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4); font-size: 15px; max-width: 90vw; display: flex; gap: 12px; align-items: center;
 }
 .toast button { background: #1e1c19; color: #fff; padding: 6px 12px; }
 
-@media (max-height: 660px) {
+/* (The home screen: what it can use is the window's height less 52 to 56 for the tabs.) */
+@media (max-height: 716px) {
   .hero-pieces { display: none; }
   .hero h1 { font-size: 24px; }
   #home h2 { margin: 9px 0 5px; }
@@ -406,7 +455,7 @@ legend { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; col
   .seg button { padding: 6px 4px; }
   .home-foot { padding-top: 10px; }
 }
-@media (max-height: 560px) {
+@media (max-height: 616px) {
   .hero { display: none; }
   .style-seg button { padding: 9px 4px; }
 }
