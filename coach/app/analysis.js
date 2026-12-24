@@ -112,7 +112,7 @@ export class AnalysisView {
     return {
       id: "analysis", side: from.side, place: { pos: moves.start, last: from.last || null }, arrows: [], squares: [],
       line: moves.line, first: moves.home, boxed: true, plain: true, head: "",
-      corner: `<button type="button" class="from-analysis" data-act="back">${icon("i-back")}Back to ${this.word}</button>`,
+      corner: `<button type="button" class="from-analysis" data-act="back">${icon("i-back")}Back<span class="to-where"> to ${this.word}</span></button>`,
       canMove: () => true, onPlay: (move, ply, how) => this.play(moveToUci(move), how),
       canGoOn: () => !this.hidden && this.known.lines(moves.pos).length > 0, goOn: () => this.follow(this.known.lines(moves.pos)[0].pv),
       onStep: (ply) => { moves.at = ply; this.look(); },
@@ -200,7 +200,9 @@ export class AnalysisView {
     const arrow = (p, uci) => { const m = uci && p.moveFromUci(uci); return m ? [{ from: m.from, to: m.to, color: p.turn === this.you ? "green" : "red" }] : []; };
     const holder = stage.ply ? moves.line[stage.ply - 1] : stage.scene;
     holder.arrows = [...arrow(pos, lines[0] && lines[0].uci), ...(threat && threat.first ? arrow(threat.pos, threat.first.uci) : [])];
+    const cp = hidden ? null : known.score(pos);
     stage.scene.head = this.headHtml();
+    stage.scene.now = cp === null || !pos.legalMoves().length ? "" : `${Math.round(this.yours(cp, pos))}%`;
     stage.refresh();
     if (!document.getElementById("said")) return;
     const tried = this.triedHtml();
@@ -217,9 +219,9 @@ export class AnalysisView {
   /** The top of the box beside the board: your chances. */
   headHtml() {
     const { pos } = this.moves;
-    if (this.hidden) return "Analysis";
+    if (this.hidden) return "<span>Analysis</span>";
     const cp = this.known.score(pos), over = !pos.legalMoves().length;
-    if (cp === null) return this.trouble ? "Stockfish couldn't start" : `<span class="muted">Stockfish is looking…</span>`;
+    if (cp === null) return this.trouble ? "<span>Stockfish couldn't start</span>" : `<span class="muted">Stockfish is looking…</span>`;
     const n = Math.round(this.yours(cp, pos));
     return `<span class="meter" aria-hidden="true"><i style="width:${n}%"></i></span><span>${over ? (pos.inCheck() ? "checkmate" : "stalemate") : `<i>your chances </i><b>${n}%</b>`}</span>`;
   }
@@ -266,7 +268,7 @@ export class AnalysisView {
   drawBest(lines) {
     const { known, you } = this, { pos } = this.moves;
     const depth = known.depth(pos), looking = !known.done(pos);
-    this.put("best-head", `${pos.turn === you ? "Your" : `${nameOf(pos.turn)}'s`} best moves<span class="depth">${this.trouble ? "" : lines.length ? `${this.pawns(lines[0].cp, pos)}${looking ? ", still looking" : ""}${depth ? `, depth ${depth}` : ""}` : "looking…"}</span>`);
+    this.put("best-head", `${pos.turn === you ? "Your" : `${nameOf(pos.turn)}'s`} best moves<span class="depth">${this.trouble ? (lines.length ? "" : "Stockfish couldn't start") : lines.length ? `${this.pawns(lines[0].cp, pos)}${looking ? ", still looking" : ""}${depth ? `, depth ${depth}` : ""}` : "looking…"}</span>`);
     this.app.panel.querySelectorAll(".sf-line").forEach((b, i) => {
       const l = lines[i], shown = l ? `${pos.key()} ${l.cp} ${l.pv.join(" ")}` : "";
       b.hidden = !l;

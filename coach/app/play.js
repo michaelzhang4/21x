@@ -73,7 +73,7 @@ export class PlayView {
     return {
       id: "play", side: this.g.side, place: { ...this.start, path: this.g.history, base: this.g.fen || null }, arrows: [], squares: [], line: this.line,
       boxed: true, numbers: !!this.checked,
-      label: this.line.length ? "The game" : "", note: this.line.length ? "" : `<span class="muted">The position you're playing from.</span>`,
+      label: "The game",
       canMove: (ply) => ply === this.line.length && this.mine && !this.result,
       onPlay: (move) => this.play(move),
     };

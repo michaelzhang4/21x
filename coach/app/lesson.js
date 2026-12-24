@@ -87,7 +87,6 @@ export class LessonView {
     const { app, s } = this;
     app.stage.show({
       id: `read:${s.at}`, side: step.side, place: step, arrows: step.arrows, squares: step.squares, line: step.line,
-      note: step.line.length ? `<span class="muted">Step through the moves with the arrows.</span>` : "",
       label: step.line.length ? step.title || "The moves" : "",
     }, { slide });
     const first = s.at === 0;
@@ -112,7 +111,6 @@ export class LessonView {
     return {
       id: `picture:${s.picture || 0}`, side: step.side, place: step, line: plan ? plan.line : [], label: plan ? plan.name : "",
       arrows: (plan || step).arrows || [], squares: (plan || step).squares || [],
-      note: plan && plan.line.length ? `<span class="muted">${this.pictures.length > 1 ? "Step through it with the arrows." : "The main plan once more."}</span>` : "",
     };
   }
 

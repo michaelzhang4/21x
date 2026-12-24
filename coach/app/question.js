@@ -478,30 +478,28 @@ export class Question {
     const glance = (what) => `<span class="muted">${what}</span>`;
     if (kind === "move" && j) {
       const line = this.lineOf(j);
-      const bare = line === j.line ? glance(j.checking ? "Checking your move…" : "Best play for both sides from here.") : j.mistake >= 0 ? glance("Step on to see what happens.") : "";
-      return { ...base, label: `Your move: ${moveName(q.pos, j.san)}`, line, bare, note: glance("The position in the question. Try any other move on the board.") };
+      return { ...base, label: `Your move: ${moveName(q.pos, j.san)}`, line, bare: line === j.line && j.checking ? glance("Checking your move…") : "" };
     }
     if (kind === "opponent") {
       const o = q.opponent || { arrows: [], squares: [], line: [] };
       const threat = this.threatLine();
-      if (o.line.length || !threat.length) return { ...base, label: `What ${this.them} wants`, arrows: o.arrows, squares: o.squares, line: o.line, note: o.line.length ? glance("If you do nothing about it…") : "" };
+      if (o.line.length || !threat.length) return { ...base, label: `What ${this.them} wants`, arrows: o.arrows, squares: o.squares, line: o.line };
       return { ...base, label: `What ${this.them} wants`, place: { pos: threat[0].before, last: q.last }, arrows: o.arrows, squares: o.squares, line: threat, canMove: null, note: glance(`If it were ${this.them}'s move…`) };
     }
     if (kind === "plan" && q.plans[n]) {
       const p = q.plans[n];
       return {
         ...base, label: `${q.plans.length > 1 ? `Plan ${Number(n) + 1}: ` : ""}${p.name}`, arrows: p.arrows, squares: p.squares, line: p.line,
-        note: glance(p.line.length ? "The plan at a glance. Step through it with the arrows." : "The plan at a glance."),
         end: `<button type="button" class="link" data-act="play" data-i="${n}">Play on from here against Maia</button>`,
       };
     }
     if (kind === "mistake" && q.mistakes[n]) {
       const m = q.mistakes[n];
-      return { ...base, label: `${moveName(q.pos, m.san)}?`, arrows: m.arrows, squares: m.squares, line: m.line, bare: glance("Step on to see what happens.") };
+      return { ...base, label: `${moveName(q.pos, m.san)}?`, arrows: m.arrows, squares: m.squares, line: m.line };
     }
-    if (kind === "answer") return { ...base, label: "The answer", arrows: q.arrows, squares: q.squares, line: q.line, note: glance("Step through it with the arrows.") };
+    if (kind === "answer") return { ...base, label: "The answer", arrows: q.arrows, squares: q.squares, line: q.line };
     if (kind === "try") return this.tryScene(n, base);
-    return { ...base, label: "The question", note: glance("Try any move on the board.") };
+    return { ...base, label: "The question" };
   }
 
   /** Put a part of the answer on the board. ply null: where it's best begun. */
@@ -539,7 +537,7 @@ export class Question {
     const words = j.answer ? "That's the move" : plan ? `It serves the same plan as ${plan.name}` : fine ? "A fine move" : j.cls ? CLASSES[j.cls].words : j.checking ? "Not in the notes: checking it…" : "This one isn't in the notes";
     const more = plan ? "" : (fine && fine.why) || this.reason(j);
     line[0].html = `<b>${esc(words)}${/…$/.test(words) ? "" : "."}</b>${more ? ` ${rich(more)}` : ""}${j.win !== null ? ` Your chances: ${Math.round(j.win)}%${j.best !== null && j.best - j.win >= 1 ? `, against ${Math.round(j.best)}% after the best move` : ""}.` : ""}`;
-    return { ...base, label: `You try ${moveName(q.pos, j.san)}`, line, bare: `<span class="muted">Best play for both sides from here.</span>`, note: `<span class="muted">Try any other move on the board.</span>` };
+    return { ...base, label: `You try ${moveName(q.pos, j.san)}`, line };
   }
 
   openPlan(i, ply = null) {

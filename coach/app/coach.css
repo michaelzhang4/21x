@@ -99,16 +99,16 @@ body:is([data-phase="play"], [data-phase="analysis"]) { --board: min(100vw, max(
 
 .linebox {
   position: sticky; top: calc(var(--head) + var(--board)); z-index: 11; background: var(--panel); border-bottom: 1px solid var(--line);
-  padding: 6px 10px 8px; box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.5);
+  padding: 5px 8px; box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.5);
 }
 body[data-phase="ask"] .linebox, body[data-phase="chapter"] .linebox { position: static; box-shadow: none; }
 body:is([data-phase="ask"], [data-phase="chapter"]) .desk-board { box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.5); } /* the words go straight under the board */
-.lb-head { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--muted); padding: 0 2px; }
-.lb-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; min-width: 0; flex: 0 1 auto; }
-.lb-label:empty, .lb-chances:empty, .lb-corner:empty { display: none; }
-.lb-chances { flex: none; font-variant-numeric: tabular-nums; }
-.lb-chances b { color: var(--text); }
-.lb-corner { flex: none; margin-left: auto; }
+/* One row, so that the words have the room: the moves, and the way to the analysis at the end of it. */
+.lb-corner { flex: none; margin-left: auto; padding-left: 6px; }
+.lb-corner:empty { display: none; }
+.lb-corner button { height: 38px; padding: 0 9px 0 7px; gap: 5px; font-size: 13px; }
+.to-where { display: none; }
+@media (max-width: 359px) { .lb-corner .to-analysis { font-size: 0; gap: 0; padding: 0 10px; } } /* just the picture */
 /* The way to the analysis, and the way back from it: at the same place beside the board. */
 .to-analysis, .from-analysis {
   display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px 5px 8px; border-radius: 8px; background: #46513a; color: var(--text);
@@ -117,9 +117,13 @@ body:is([data-phase="ask"], [data-phase="chapter"]) .desk-board { box-shadow: 0 
 .to-analysis::after, .from-analysis::after { content: ""; position: absolute; inset: -7px -4px; } /* (more to hit than there is to see) */
 .to-analysis:hover, .from-analysis:hover { background: #54623f; }
 .to-analysis svg, .from-analysis svg { width: 17px; height: 17px; flex: none; }
-.lb-line { display: flex; align-items: center; gap: 4px; margin: 2px 0; }
-.lb-btn { flex: none; width: 42px; height: 40px; padding: 0; display: grid; place-items: center; background: var(--panel-2); }
+.lb-line { display: flex; align-items: center; gap: 4px; }
+.lb-line > .lb-legend { flex: 1; min-width: 0; padding: 0 2px; }
+.lb-btn { flex: none; width: 38px; height: 38px; padding: 0; display: grid; place-items: center; background: var(--panel-2); }
+.lb-btn[data-step="start"] { width: 32px; }
+.lb-btn.next { width: 44px; }
 .lb-btn.next { order: 3; background: #46513a; }
+.lb-corner { order: 5; }
 .lb-btn.next:hover { background: #54623f; }
 .lb-btn.next:disabled { background: var(--panel-2); }
 .lb-btn svg { width: 20px; height: 20px; }
@@ -135,8 +139,9 @@ body:is([data-phase="ask"], [data-phase="chapter"]) .desk-board { box-shadow: 0 
 .lb-moves button:hover { background: var(--panel-2); }
 .lb-moves button.said { text-decoration: underline dotted 1.5px #8a8378; text-underline-offset: 5px; } /* it has a comment */
 .lb-moves button.cur { background: var(--text); color: #1e1c19; font-weight: 600; text-decoration: none; }
-.lb-note { font-size: 16px; line-height: 1.45; padding: 2px 2px 0; min-height: 2.9em; }
-:where(.linebox:not(.moved):has(> .lb-legend:not([hidden]))) .lb-note { min-height: 1.45em; } /* what the colours mean takes the other line, until there's a move */
+.lb-moves small { font-size: 12px; color: #5a544b; margin-left: 5px; }
+.lb-note { font-size: 16px; line-height: 1.45; padding: 4px 2px 0; }
+.lb-note:empty { display: none; }
 .lb-legend { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; color: var(--muted); padding: 4px 2px 0; }
 .lb-legend > span { display: inline-flex; align-items: center; gap: 6px; }
 .lb-legend svg { width: 24px; height: 11px; }
@@ -416,14 +421,14 @@ ul { margin: 0; padding-left: 20px; }
 #checked { margin-top: 14px; }
 .lb-moves .glyph { font-weight: 700; margin-left: 1px; }
 .lb-moves button.cur .glyph { color: inherit; }
-/* Your chances, at the top of the box: the filled part is yours. */
-[data-phase="analysis"] .lb-label { display: flex; align-items: center; gap: 9px; font-weight: 400; font-size: 14px; }
-.lb-label i { font-style: normal; }
-.lb-label b { color: var(--text); font-variant-numeric: tabular-nums; }
-.meter { flex: none; width: 64px; height: 8px; border-radius: 4px; background: #6b645a; overflow: hidden; }
+/* Your chances, at the top of the box: the filled part is yours. On a phone it's a thin bar along the board, with the number at the move. */
+.lb-head { position: absolute; inset: 0 0 auto; height: 4px; font-size: 14px; color: var(--muted); }
+.lb-head > :not(.meter) { display: none; }
+.lb-head i { font-style: normal; }
+.lb-head b { color: var(--text); font-variant-numeric: tabular-nums; }
+body[data-phase="analysis"] .linebox { padding-top: 9px; }
+.meter { display: block; height: 4px; background: #6b645a; overflow: hidden; }
 .meter i { display: block; height: 100%; background: var(--good); transition: width 0.25s; }
-@media (max-width: 380px) { .meter { width: 40px; } }
-@media (max-width: 345px) { [data-phase="analysis"] .lb-label > span > i { display: none; } }
 .explore > * + * { margin-top: 22px; }
 .explore > :empty { display: none; }
 #said .verdict > * + * { margin-top: 8px; }
@@ -586,10 +591,21 @@ ul { margin: 0; padding-left: 20px; }
     position: sticky; top: calc(var(--head) + 16px); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px 12px; margin-bottom: 22px;
     box-shadow: 0 -14px 0 8px var(--bg), 0 10px 18px -8px rgba(0, 0, 0, 0.55); z-index: 5; /* the first covers what scrolls by above it, corners too */
   }
-  .lb-moves { flex-wrap: wrap; max-height: 66px; overflow-y: auto; white-space: normal; order: 4; margin-left: 6px; }
+  body[data-phase="analysis"] .linebox { padding-top: 10px; }
+  .lb-head { position: static; height: auto; display: flex; align-items: center; gap: 9px; margin-bottom: 6px; }
+  .lb-head > :not(.meter) { display: inline; }
+  .meter { flex: none; width: 64px; height: 8px; border-radius: 4px; }
+  .lb-btn, .lb-btn[data-step="start"], .lb-btn.next { width: 42px; height: 40px; }
+  .lb-corner button { height: 40px; font-size: 14px; }
+  /* The moves go under the buttons, or between them where the column is wide enough. */
+  .lb-line { flex-wrap: wrap; container-type: inline-size; }
+  .lb-moves { flex: 1 1 100%; flex-wrap: wrap; max-height: 66px; overflow-y: auto; white-space: normal; order: 6; }
+  @container (min-width: 500px) { .lb-moves { flex: 1 1 0; order: 4; margin-left: 6px; } }
+  @container (min-width: 600px) { .to-where { display: inline; } }
   .lb-legend i { display: inline; }
   .linebox.moved .lb-legend { display: flex; }
-  .lb-note { min-height: 4.4em; padding-top: 6px; }
+  .lb-note { padding-top: 6px; }
+  :where(.linebox.moved) .lb-note, :where(.linebox.moved) .lb-note:empty { display: block; min-height: 4.4em; }
   body[data-phase="ask"] .desk-side { padding-top: 4px; }
   .panel { padding: 0 2px 28px; min-height: calc(100dvh - var(--head) - 40px); }
   body[data-phase="reveal"] .panel { padding-bottom: 0; }
@@ -632,13 +648,15 @@ ul { margin: 0; padding-left: 20px; }
   :root, body[data-phase] { --head: calc(44px + var(--notch)); --board: min(calc(100dvh - var(--head) - 8px), 50vw); }
   .desk { gap: 0 16px; padding: 4px max(10px, var(--right)) 0 max(10px, var(--left)); }
   body[data-phase] .desk-board { top: calc(var(--head) + 4px); }
-  body[data-phase] .linebox { position: static; box-shadow: none; margin-bottom: 12px; }
+  body[data-phase] .linebox { position: relative; box-shadow: none; margin-bottom: 12px; }
+  :where(.linebox.moved) .lb-note, :where(.linebox.moved) .lb-note:empty { min-height: 0; }
   .ratebar { position: static; }
 }
 /* Half a screen, and the like: too low for a board that stays and words beside it. */
 @media (max-height: 440px) and (max-width: 599px) {
   body[data-layout="desk"] .top { position: relative; } /* (its marks are placed in it) */
-  body[data-phase] .desk-board, body[data-phase] .linebox { position: static; }
+  body[data-phase] .desk-board { position: static; }
+  body[data-phase] .linebox { position: relative; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mymove.nudge, .play .status.thinking::after { animation: none; }
