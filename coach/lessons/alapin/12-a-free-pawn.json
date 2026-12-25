@@ -416,9 +416,10 @@
       "prompt": "Black to play. White has just taken a pawn on a7, and the pawn on a2 looks loose. What do you do?",
       "answers": ["Bd5", "b5"],
       "line": [
-        { "m": "Bd5", "t": "In front of the pawns on c3 and d4. They can't move, and your rooks have the files.", "arrows": ["d5a2 blue", "c7c3"], "squares": ["c4", "d5"] },
-        "Qa5",
-        { "m": "Qxa5", "t": "Without queens the pawns are weaker still." }
+        { "m": "Bd5", "t": "In front of the pawns on c3 and d4. The d-pawn can't move, and your rooks have the files.", "arrows": ["d5a2 blue", "c7c3"], "squares": ["c4", "d5"] },
+        "Qb6",
+        "Qxb6",
+        { "m": "Rxb6", "t": "Without queens the pawns are weaker still." }
       ],
       "why": "The pawn on a2 is bait. Your bishop would take it and never come back, because the rook hits it and there's no way out. Your extra pawn would cost you the piece that holds the whole position together. Look at what a piece is doing before you send it after a pawn: on c4 and d5 this bishop stops White's pawns.",
       "arrows": ["c4d5"],

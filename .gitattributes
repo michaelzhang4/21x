@@ -7,4 +7,5 @@ test/vectors/*.json linguist-generated=true
 pieces.css linguist-generated=true
 *.wasm binary
 library/*.json linguist-generated=true
+puzzles/build/*.json linguist-generated=true
 vendor/** linguist-vendored

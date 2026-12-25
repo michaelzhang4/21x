@@ -933,7 +933,7 @@
         {
           "move": "e6",
           "tempting": "The same shutter as before, and it still looks like the obvious move.",
-          "why": "And the same hole as before. The knight comes from c3 to b5 and heads for d6, and the knight on g5 is ready to go to e4 and help. You've stopped one threat and made two targets.",
+          "why": "And the same hole as before. The knight comes from c3 to b5 and heads for d6, and the bishop on c1 is ready to go to f4 and help. You've stopped one threat and made two targets.",
           "line": [
             "e6",
             {

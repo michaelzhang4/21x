@@ -22,3 +22,10 @@ tools/library-cache.json
 tools/library-cache.json.tmp
 tools/library-build.log
 tools/library-build.out
+
+# Puzzle sets (puzzles/tools/): what Stockfish found, kept so that a run can go on where it stopped
+puzzles/tools/cache/
+
+# The study of openings (research/ev): what can be made or fetched again
+research/ev/cache/
+research/ev/data/

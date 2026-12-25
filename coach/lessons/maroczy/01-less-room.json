@@ -742,7 +742,7 @@
       "start": {
         "fen": "r3k2r/2qbppbp/p1np2p1/1p1P4/3N4/1B2BQ2/PPP2PPP/R4RK1 b kq - 0 13"
       },
-      "prompt": "White has just pushed a pawn to d5, and your knight is attacked. Black to play.",
+      "prompt": "White has just taken on d5 with a pawn, and your knight is attacked. Black to play.",
       "answers": [
         "Nxd4"
       ],

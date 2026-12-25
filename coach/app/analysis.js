@@ -16,7 +16,7 @@ import { comesTo, nameOf, whatItDoes, why } from "./why.js";
 const KEY = "maia-coach/analysis"; // this tab's board, so that a reload keeps it
 const RATINGS = [1800, 2000, 2200, 2500];
 /** What "Back" leads to, by the first word of its address. */
-const PLACES = { lesson: "the lesson", practice: "practice", chapter: "the chapter", guide: "the guide", play: "your game" };
+const PLACES = { lesson: "the lesson", practice: "practice", chapter: "the chapter", guide: "the guide", play: "your game", puzzles: "the puzzle" };
 /** How long Stockfish looks: at the position on the board, and at one that's only needed to compare with. */
 const WELL = { depth: 18, movetime: 5000, multipv: 3 }, BRIEFLY = { depth: 14, movetime: 2000, multipv: 1 };
 
@@ -53,6 +53,7 @@ export class AnalysisView {
     from.side = from.side === "w" ? "w" : "b";
     from.url = /^#\/(?!analysis)/.test(from.url) ? from.url : "#/";
     app.exploring = from;
+    if (from.cover && !from.hidden && !from.answered) app.looked.add(from.cover); // (they had a look before a reload: that still counts)
     const [place] = from.url.slice(2).split(/[/?]/), moves = new Moves(from);
     Object.assign(this, { from, q, moves, leaving: false, you: from.side === "w" ? WHITE : BLACK, word: PLACES[place] || "the lessons" });
     from.origin ||= { ...moves.toJSON(), tried: null }; // for starting over
@@ -226,9 +227,10 @@ export class AnalysisView {
     return `<span class="meter" aria-hidden="true"><i style="width:${n}%"></i></span><span>${over ? (pos.inCheck() ? "checkmate" : "stalemate") : `<i>your chances </i><b>${n}%</b>`}</span>`;
   }
 
-  /** Before the question is answered. */
+  /** Before the question is answered, or the puzzle solved. */
   coverHtml() {
-    return `<section class="part cover"><p>${this.from.hidden === "soon" ? "There's a question about this position coming up" : "You haven't answered this one yet"}, so what Stockfish says stays covered. You can move the pieces as you like.</p>
+    const puzzle = this.from.url.startsWith("#/puzzles");
+    return `<section class="part cover"><p>${this.from.hidden === "soon" ? "There's a question about this position coming up" : `You haven't ${puzzle ? "solved" : "answered"} this one yet`}, so what Stockfish says stays covered. You can move the pieces as you like.</p>
       <div class="actions"><button type="button" class="soft" data-act="uncover">Show me anyway</button><span class="small">It counts like a hint.</span></div></section>`;
   }
 
@@ -365,7 +367,7 @@ export class AnalysisView {
       if (this.threat) app.bringUp(document.getElementById("threat")); // (what it says is below the button)
     }
     else if (name === "uncover") {
-      app.looked.add(from.ask.key);
+      app.looked.add(from.cover || from.ask.key); // (a board kept from before has only the question)
       from.hidden = "";
       this.look();
     } else if (name === "people") {

@@ -121,7 +121,7 @@ export class Stage {
     const last = x ? x.move : s.place.last;
     const legal = pos.legalMoves().length > 0;
     this.board.render({
-      board: pos.board,
+      pos,
       orientation: (s.side === "b") !== this.flipped ? "black" : "white",
       lastMove: last ? { from: last.from, to: last.to } : null,
       check: pos.inCheck() ? pos.kingSquare(pos.turn) : -1,

@@ -876,7 +876,7 @@
    "start": {
     "fen": "3rk2N/ppq2ppp/1np1pn2/8/3bP3/1BN2P1P/PP2Q1P1/R4R1K b - - 0 17"
    },
-   "prompt": "White's knight has just eaten your rook in the corner. What do you play?",
+   "prompt": "White's knight has eaten your rook in the corner. What do you play?",
    "answers": [
     "Nh5"
    ],

@@ -397,12 +397,12 @@
         {
           "move": "Bg5",
           "tempting": "White's queen and the bishop on c1 stand on the same line, so it looks like a skewer.",
-          "why": "Nobody guards g5. White takes with the queen. You can hit queen and knight with ...f6, but the queen steps back and guards the knight, so White comes out a pawn ahead with a strong centre.",
+          "why": "Only your queen guards g5, and White attacks it twice. White takes with the queen. You can hit queen and knight with ...f6, but the queen steps back and the pawn on d4 guards the knight, so White has the pawn back and a strong centre.",
           "line": [
             "Bg5",
-            { "m": "Qxg5", "t": "The bishop had no guard." },
+            { "m": "Qxg5", "t": "The bishop had two attackers and only one guard." },
             { "m": "f6", "t": "The fork you hoped for." },
-            { "m": "Qg4", "t": "But from here she guards e5 and looks at e6." },
+            { "m": "Qg4", "t": "But from here she looks at e6, and the pawn on d4 guards e5." },
             "fxe5",
             "dxe5"
           ]

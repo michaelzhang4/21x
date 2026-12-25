@@ -1,9 +1,26 @@
 // The board on screen: squares, pieces, highlights, and moving pieces by tapping or dragging.
-import { QUEEN, ROOK, BISHOP, KNIGHT } from "./rules.js";
+import { QUEEN, ROOK, BISHOP, KNIGHT, CASTLE } from "./rules.js";
 
 const LETTERS = " pnbrqk";
 /** CSS class of a piece code, e.g. 9 (black pawn) -> "bp". */
 export const pieceClass = (p) => (p & 8 ? "b" : "w") + LETTERS[p & 7];
+
+/**
+ * A king can also castle by going onto its rook, as on Lichess: the squares of the rooks that will do, each with the one the king
+ * lands on. pos: the position on the board; from: the king's square; dests: where it can go.
+ * It has to be castling by the rules; the squares alone don't tell. (In a lesson's question a move can be taken up again: a king that
+ * has just gone from f7 to e8 can then still go to g8, and tapping the rook picks up the rook.) Where a piece may be put anywhere, the
+ * rook's own square means what it says.
+ */
+export function castlingOnto(pos, from, dests) {
+  const onto = new Map();
+  for (const { from: king, to, flags } of pos.legalMoves()) {
+    if (king !== from || !(flags & CASTLE)) continue;
+    const rook = to > from ? from + 3 : from - 4;
+    if (dests.includes(to) && !dests.includes(rook)) onto.set(rook, to);
+  }
+  return onto;
+}
 
 export class BoardView {
   /**
@@ -21,6 +38,7 @@ export class BoardView {
     this.showDests = true;
     this.selected = -1;
     this.dests = [];
+    this.onto = new Map(); // of these, the rooks a king can castle with (see castlingOnto)
     this.drag = null;
     this.pieceEls = new Array(64).fill(null);
     this.squares = [];
@@ -98,8 +116,8 @@ export class BoardView {
   }
 
   /**
-   * Show a position. state: { board, orientation, lastMove: {from, to} | null, check (square or -1),
-   * interactive, showDests, animate: [{from, to}] pieces to slide (already at `to` in board),
+   * Show a position. state: { pos (a Position), orientation, lastMove: {from, to} | null, check (square or -1),
+   * interactive, showDests, animate: [{from, to}] pieces to slide (already at `to` in the position),
    * arrows: [{ from, to, kind }] }.
    */
   render(state) {
@@ -118,7 +136,7 @@ export class BoardView {
     this.pieceEls.forEach((p) => p && p.remove());
     this.pieceEls.fill(null);
     for (let sq = 0; sq < 64; sq++) {
-      const p = state.board[sq];
+      const p = state.pos.board[sq];
       if (!p) continue;
       const el = document.createElement("div");
       el.className = "piece " + pieceClass(p);
@@ -148,14 +166,15 @@ export class BoardView {
       d.classList.toggle("sel", sq === this.selected);
       const dest = this.showDests && this.dests.includes(sq);
       d.classList.toggle("dest", dest);
-      d.classList.toggle("capture", dest && !!s.board[sq]);
+      d.classList.toggle("capture", dest && !!s.pos.board[sq]);
       d.classList.remove("over");
     });
   }
 
   select(sq, dests) {
     this.selected = sq;
-    this.dests = dests;
+    this.onto = castlingOnto(this.boardState.pos, sq, dests);
+    this.dests = [...dests, ...this.onto.keys()];
     this.paint();
   }
 
@@ -173,7 +192,7 @@ export class BoardView {
     if (this.selected >= 0 && sq !== this.selected && this.dests.includes(sq)) {
       const from = this.selected;
       this.clearSelection();
-      this.onMove(from, sq, { dragged: false });
+      this.onMove(from, this.onto.get(sq) ?? sq, { dragged: false });
       return;
     }
     const dests = this.movesFrom(sq);
@@ -210,8 +229,8 @@ export class BoardView {
     if (d.over >= 0) this.squares[d.over].classList.remove("over");
     if (d.active) {
       d.el.classList.remove("drag");
-      const to = this.squareAt(e.clientX, e.clientY);
-      if (to >= 0 && to !== d.sq && this.dests.includes(to)) {
+      const over = this.squareAt(e.clientX, e.clientY), to = this.onto.get(over) ?? over;
+      if (over >= 0 && over !== d.sq && this.dests.includes(over)) {
         this.place(d.el, to);
         this.clearSelection();
         this.onMove(d.sq, to, { dragged: true });

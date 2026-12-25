@@ -2,9 +2,9 @@
 // board in board.js, Maia runs in engine-worker.js, the opening library is read in library.js and
 // Stockfish analyses games in analysis.js.
 //
-// The page has two halves, with one row of tabs: this app (Play, Openings) and the chess course (Learn), which lives in
-// coach/app/ and shares the engines, the settings, dialogs and tabs from here (see "The course" below). An address with
-// a # is one of the course's screens; without one the app is on show.
+// The page has two halves, with one row of tabs: this app (Play, Openings) and the chess course (Learn, and the Puzzles),
+// which lives in coach/app/ and puzzles/app/ and shares the engines, the settings, dialogs and tabs from here (see "The
+// course" below). An address with a # is one of the course's screens; without one the app is on show.
 //
 // A game is played in one of three modes: "play" (against Maia), or with a game from the opening
 // library, "train" (the app plays the game's moves for the other side and an arrow shows yours;
@@ -16,6 +16,7 @@ import {
 } from "./rules.js";
 import { BoardView, pieceClass } from "./board.js";
 import { LEVELS, MODEL_BYTES } from "./config.js";
+import { keepMaia } from "./kept.js";
 import {
   LIBRARY_URL, LIBRARY_ELO, readLibrary, choicesAt, parentBranch, formatLine, bookAnalysis, recordTest,
   recordTraining, isLearned, isDue, nextNew, dueGames, today, addDays, allGames, searchGames, lineEnd,
@@ -230,6 +231,7 @@ function hearMaia(m) {
     engine.model = m.model;
     engine.threads = m.threads;
     if (!m.cached && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    keepMaia(engine, loadMaia);
   } else if (m.type === "error") {
     if (m.id !== undefined) {
       if (pending && m.id === pending.id) {
@@ -487,7 +489,7 @@ function renderBoard(animate) {
   const arrows = [];
   if (mode() === "train" && viewPly === null && playerToMove() && bookMove()) arrows.push(arrow(bookMove(), "hint"));
   board.render({
-    board: pos.board,
+    pos,
     orientation: orientation(),
     lastMove: uci ? { from: parseSquare(uci.slice(0, 2)), to: parseSquare(uci.slice(2, 4)) } : null,
     check: pos.inCheck() ? pos.kingSquare(pos.turn) : -1,
@@ -1445,7 +1447,7 @@ function renderEditor(animate) {
   const last = ed.ply > 0 ? ed.path[ed.ply - 1] : null;
   const legal = pos.legalMoves().length > 0;
   edBoard.render({
-    board: pos.board,
+    pos,
     orientation: (ed.you === "b") !== ed.flipped ? "black" : "white",
     lastMove: last ? { from: parseSquare(last.slice(0, 2)), to: parseSquare(last.slice(2, 4)) } : null,
     check: pos.inCheck() ? pos.kingSquare(pos.turn) : -1,
@@ -1730,18 +1732,24 @@ $("settings").addEventListener("change", () => {
   if (!$("game").hidden) renderBoard();
 });
 
-function confirmDialog(text, okLabel = "OK") {
+/** A question: resolves true or false. otherLabel: a second thing that can be done, "other" then. */
+function confirmDialog(text, okLabel = "OK", otherLabel = "") {
   const d = $("confirm");
   $("confirm-text").textContent = text;
   $("confirm-ok").textContent = okLabel;
+  $("confirm-other").textContent = otherLabel;
+  $("confirm-other").hidden = !otherLabel;
   d.returnValue = "";
   d.showModal();
-  return new Promise((resolve) => d.addEventListener("close", () => resolve(d.returnValue === "ok"), { once: true }));
+  return new Promise((resolve) => d.addEventListener("close", () => resolve(d.returnValue === "other" ? "other" : d.returnValue === "ok"), { once: true }));
 }
 
 let toastTimer = 0;
 function toast(text, action, ms = action ? 8000 : 2500) {
-  const el = $("toast");
+  const el = $("toast"), dialog = [...document.querySelectorAll("dialog[open]")].pop();
+  // An open dialog lies over the whole page, and only what's in it can be seen and pressed. So that's where it's said, until it closes.
+  (dialog || document.body).append(el);
+  if (dialog) dialog.addEventListener("close", () => { if (el.parentNode === dialog) document.body.append(el); }, { once: true });
   el.textContent = text;
   if (action) {
     const b = document.createElement("button");
@@ -1750,7 +1758,7 @@ function toast(text, action, ms = action ? 8000 : 2500) {
     b.onclick = () => { el.hidden = true; action.fn(); };
     el.appendChild(b);
   }
-  el.hidden = false;
+  el.hidden = !text; // (no text takes it away)
   clearTimeout(toastTimer);
   if (ms) toastTimer = setTimeout(() => { el.hidden = true; }, ms);
 }
@@ -1836,26 +1844,32 @@ document.addEventListener("touchend", (e) => {
 }, { passive: false });
 
 // ---------- The tabs, and the course ----------
-// Learn is the course in coach/app/: its lessons, and the knowledge behind them. It's loaded when it's first wanted. Its
-// screens go by the address after the #, so Back works there; what a page should have only one of, it gets from here.
+// Learn is the course in coach/app/: its lessons, and the knowledge behind them. Puzzles (puzzles/app/) is a tab of its own
+// that lives with it, on the same board. They're loaded when they're first wanted. Their screens go by the address after the
+// #, so Back works there; what a page should have only one of, they get from here.
 
 let half = "app";      // the half of the page on show: "app" or "course"
 let course = null;     // { show, hide } once it has started
 let starting = null;   // the promise of it
-let learnAt = "#/";    // where the Learn tab leads: to the lessons, or to the knowledge if they were there last
+const leads = { learn: "#/", puzzles: "#/puzzles" }; // where the course's tabs lead: to the screen of theirs that was on show last
 let appScroll = 0;     // how far down the app was when the course took its place
 let onShow = Promise.resolve(), nowOnShow = () => {}; // for work that waits until the app is on show again
 const inCourse = () => half === "course";
 
+/** Fetch a part of the app that's wanted now. If it doesn't arrive, ask again: Python's little server turns callers away when many files are asked for at once. */
+const part = (get, tries = 3) => get().catch((err) => { if (tries < 2) throw err; return new Promise((go) => setTimeout(go, 400)).then(() => part(get, tries - 1)); });
+
 const courseHost = {
+  part,
   settings, // the board's colours, the dots, the sounds and how Maia picks its moves are the same everywhere
   saveSettings() { applySettings(); save(); },
   maia: { engine, load: loadMaia, post: (m) => worker.postMessage(m), listen: (fn) => maiaListeners.add(fn) },
   stockfish: theStockfish,
   confirm: confirmDialog,
+  ask: (title, value, ok) => askName({ title, value, actions: [["ok", ok]] }).then((r) => r && r.name),
   toast: (text, ms) => toast(text, null, ms),
-  /** The course tells whether its screen has the tabs, and the address the Learn tab should lead back to. */
-  tabs(on, address) { showTabs(on ? "learn" : ""); if (on) learnAt = address; },
+  /** The course tells which tab its screen belongs to ("" for one inside a tab, without them), and the address that tab should lead back to. */
+  tabs(tab, address) { showTabs(tab); if (tab) leads[tab] = address; },
 };
 
 /** The tabs, with the current one marked; "" on the screens inside a tab (a game, a lesson), which need the room. */
@@ -1877,7 +1891,7 @@ function setHalf(which) {
   for (const d of document.querySelectorAll("dialog[open]")) d.close(); // (it belongs to the half that goes)
   half = which;
   document.documentElement.dataset.half = which;
-  $("coach-css").media = which === "course" ? "all" : "not all";
+  for (const sheet of document.querySelectorAll(".course-css")) sheet.media = which === "course" ? "all" : "not all";
   viewport.content = VIEWPORTS[which];
 }
 
@@ -1888,10 +1902,10 @@ async function showCourse() {
     if (ed && ed.filling) edStopFill();
     onShow = new Promise((resolve) => { nowOnShow = resolve; });
     setHalf("course");
-    showTabs("learn");
+    showTabs(location.hash.startsWith("#/puzzles") ? "puzzles" : "learn");
   }
   try {
-    starting ||= import("../coach/app/main.js").then((m) => m.start(courseHost));
+    starting ||= part(() => import("../coach/app/main.js")).then((m) => m.start(courseHost));
     course = await starting;
     if (inCourse()) course.show();
   } catch (err) {
@@ -1940,8 +1954,8 @@ $("tabs").addEventListener("click", async (e) => {
   const b = e.target.closest("button[data-tab]"), tab = b && b.dataset.tab;
   if (!b) return;
   if (e.detail > 0) b.blur(); // after a click with the mouse, Enter means "go on" in the lessons, not this tab again
-  if (tab === "learn") {
-    if (inCourse()) window.scrollTo(0, 0); else location.hash = learnAt;
+  if (leads[tab]) {
+    if (document.documentElement.dataset.tabs === tab) window.scrollTo(0, 0); else location.hash = leads[tab];
     return;
   }
   // A study with changes that aren't saved may be behind the lessons (they got there with Back).
@@ -2150,7 +2164,7 @@ document.addEventListener("keydown", (e) => {
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || ["localhost", "127.0.0.1"].includes(location.hostname))) {
   const hadController = !!navigator.serviceWorker.controller;
-  // The lessons and guides are stored for later as well: those that aren't yet, or have changed.
+  // The lessons, guides and puzzles are stored for later as well: those that aren't yet, or have changed. And the app's own files, if they've gone.
   const keepCourse = () => { const sw = navigator.serviceWorker.controller; if (sw) sw.postMessage("keep the course"); };
   navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
   navigator.serviceWorker.addEventListener("controllerchange", () => {
@@ -2177,10 +2191,10 @@ if (location.hash.startsWith("#/")) {
   } else {
     showHome();
   }
-  // The course's code comes along when nothing else is going on: then the tab opens at once, and it's of the same
-  // version as the rest even if the app is updated meanwhile.
-  (window.requestIdleCallback || ((fn) => setTimeout(fn, 3000)))(() => import("../coach/app/main.js").catch(() => {}));
 }
+// The course's code comes along when nothing else is going on, and the puzzles' after it: then their tabs open at once, and
+// they're of the same version as the rest even if the app is updated meanwhile. Maia's network comes last, if it was here and has gone.
+(window.requestIdleCallback || ((fn) => setTimeout(fn, 3000)))(() => part(() => import("../coach/app/main.js")).then(() => part(() => import("../puzzles/app/main.js"))).catch(() => {}).then(() => keepMaia(engine, loadMaia)));
 ensureLibrary().then(() => {
   if (!$("home").hidden) renderTrainerCard();
   if (!$("library").hidden) renderLibrary();

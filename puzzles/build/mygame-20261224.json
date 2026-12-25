@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "id": "mygame-20261224",
+  "title": "Your game of 24 December",
+  "blurb": "Three moments from your attack against Maia 1700: the finish you found, and two you can learn.",
+  "group": "games",
+  "kind": "tactics",
+  "order": 2,
+  "side": "b",
+  "chapter": "",
+  "source": {"name":"Your own game in this app"},
+  "puzzles": [
+    {"id":"mygame_20261224_56","fen":"2k3rr/p1p5/1p1p4/3Q3q/3N1B2/4n3/PPP1P1B1/R4RK1 w - - 1 28","moves":"d5h5 g8g2 g1h1 h8h5 f4h2 h5h2","setup":1,"miss":0.23,"themes":["mate","mateIn3","intermezzo","kingsideAttack","middlegame"],"from":"Your game against Maia 1700, 24 December 2026","prompt":"White has just taken your queen. What now?","why":"Don't take back yet. First the rook checks on g2, where the knight on e3 protects it. The king has to go to h1, and then the other rook takes the queen with check and mates on the h-file. You found this in the game."},
+    {"id":"mygame_20261224_40","fen":"r3k1nr/pbp5/1p1p4/3Pn3/4P2q/1N2B3/PPP1PKB1/R2Q1R2 w kq - 0 20","moves":"f2g1 h4h2 g1f2 e5g4 f2e1 g4e3 d1d3 e3f1","setup":1,"ask":1,"fine":["g8f6"],"miss":0.69,"themes":["exposedKing","kingsideAttack","fork","middlegame"],"from":"Your game against Maia 1700, 24 December 2026","prompt":"White's king has slipped back to g1. How do you go on?","why":"The queen's check comes first: the king has to step out to f2, and now the knight arrives on g4 with check. After Ke1 the knight takes on e3 and hits queen, rook and bishop at once. After Kf3 the rook gives itself up on h3 and it's mate, as it was three moves earlier. In the game you played ...Ng4 straight away, and that gave White a move to defend with Bf4."},
+    {"id":"mygame_20261224_34","fen":"r3kbnr/pbp5/1p1p4/3Pn3/4P3/1N2B3/PPP1P1Bq/R2QNRK1 w kq - 3 17","moves":"g1f2 e5g4 f2f3 h8h3 f3g4 h2g3 g4f5 b7c8","setup":1,"ask":2,"fine":["f8e7","g8f6","h2h4"],"miss":0.92,"themes":["mate","mateIn4","sacrifice","attraction","exposedKing","kingsideAttack","middlegame"],"from":"Your game against Maia 1700, 24 December 2026","prompt":"White's king has just been forced out to f2. There's a mate in four.","why":"The knight's check leaves the king one square, f3. Then the rook gives itself up on h3. If the king takes the knight, the queen checks on g3 and the bishop mates from c8. If the bishop takes the rook, the knight goes back to e5 and that's mate. In the game you played ...Be7, which still wins but lets him out of the net."}
+  ]
+}

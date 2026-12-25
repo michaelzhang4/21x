@@ -726,7 +726,7 @@
    "start": {
     "fen": "r1bqr1k1/pppnppbp/3p1np1/8/2BP1B2/2N1PN1P/PPP2PP1/R2QK2R w KQ - 0 8"
    },
-   "prompt": "You have White in a quiet London position. Black has castled and just moved the rook to e8. What do you play?",
+   "prompt": "You have White in a quiet London position. Black has castled and moved the rook to e8. What do you play?",
    "answers": [
     "Bxf7+"
    ],

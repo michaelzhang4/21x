@@ -11,16 +11,18 @@ play leaves the device.
 It also has an **opening trainer** (a library of full games to memorise in the Hyperaccelerated
 Dragon, with Stockfish's best move for you at every turn against Maia 2500's most likely choices),
 a **course** on what to do after the opening (lessons on positions you really get, and guides to
-look the plans up in), **Stockfish analysis** of any game you finish, with your own ideas tried out
-as sidelines, and a **sandbox** to explore openings in and turn into new studies.
+look the plans up in), **puzzles** from your openings, the lessons and your own games, **Stockfish
+analysis** of any game you finish, with your own ideas tried out as sidelines, and a **sandbox** to
+explore openings in and turn into new studies.
 
-The tabs are **Play**, **Openings** (the trainer) and **Learn** (the course).
+The tabs are **Play**, **Openings** (the trainer), **Learn** (the course) and **Puzzles**.
 
 ## Playing
 
 - Pick an opponent from the list, **Maia 1000, 1100, … 2500** (sixteen bots, 100 points apart),
   and your colour (White, Black or random). Your record against the chosen bot shows beside it.
-- Move by tapping a piece and then a square, or by dragging. Legal moves are shown as dots.
+- Move by tapping a piece and then a square, or by dragging. Legal moves are shown as dots. To
+  castle, move the king two squares or put it on its rook, on every board of the app.
 - **Take back** undoes your last move (and Maia's reply). **◀ ▶** (or the arrow keys) step
   through the game; tap any move in the list to see that position. **Flip** turns the board.
 - Games end by checkmate, stalemate, resignation, insufficient material, threefold repetition or
@@ -121,6 +123,45 @@ and has two parts.
 Progress is kept in this browser. **Settings** there saves it to a file, or adds one from another
 device.
 
+## Puzzles
+
+Positions to solve, on the same board as the lessons: a few now and then, or one set over and over
+until you just see the moves. It grew out of an app of its own,
+[Chessbird](https://github.com/michaelzhang4/Chessbird), and takes over its sets and its training.
+
+- **The sets.** *Your openings*: tactics from Lichess's puzzle database, picked by where the pawns
+  and pieces stand in the positions these openings lead to; a set for each opening chapter of the
+  course, and one with White's tricks against them. And White's slips in the trainer's games, for
+  you to punish. *From the lessons*: the course's questions by themselves, and the lessons' natural
+  mistakes seen from the other side. *The Woodpecker Method*: positions from the two books of that
+  name, combinations in the first and quieter moves in the second. *Opening lines*: lines to know by
+  heart, from the first move. *Your own games*: chances you had in them.
+- **Solving.** The other side's last move slides in, and you play the best answer, and the moves
+  after it. A wrong move goes back, and if it loses something you're told what. A sound one that
+  isn't the point goes back too, but costs nothing. There are hints, and the solution. Then you can
+  step through the line; a lesson's position also says why it works, and leads into its lesson.
+- **Analyse** (the button by the board, or `E`) opens any puzzle in the analysis, and **Back** returns
+  to it as it was. Until you've solved it, what Stockfish says stays covered until you ask for it.
+  **Play on** takes the position into a game against Maia.
+- **Mixed practice**: ten puzzles, or up to fifty, from the sets and at the level you choose. Those
+  you miss are asked again at the end, and stay on a list until you get them right first time on
+  another day. If you start something else before you're through, you're asked first.
+- **The Woodpecker Method**: the same puzzles in four rounds of 7, 4, 2 and 1 days, faster each
+  time, with a share for every day and a day off between the rounds. What you don't get to is spread
+  over the days that are left. When that's too much for a day, or the time is over, you can give
+  yourself more days, and it says how often you did. A program can have a name of its own, be set
+  aside and taken up again. A set's page has a check whether it's the right level for it.
+- **Progress**: what you did each day, how fast and how often right first time from round to round,
+  the themes and sets you miss most, and the puzzles that stay stubborn.
+- **Sets of your own**: paste positions with their moves, or open a file (one from Lichess's puzzle
+  database works as it is). What can't be read is listed, with the reason. They can be renamed,
+  saved to a file and deleted.
+- **From Chessbird**: if you've used it in this browser, the Puzzles tab offers to bring over what
+  you did there. **Settings** loads a backup file of it.
+
+This is kept in the browser too. **Settings** saves it to a file, and loads one: added to what's
+there, or in its place.
+
 ## Analysis
 
 **Analyse**, on the card at the end of a game, opens it on the analysis board. Stockfish 19 (the
@@ -155,12 +196,16 @@ board; the sandbox keeps its moves until you change them.
 
 ## On your phone, offline
 
-Open the live link once with internet, preferably on Wi-Fi: the app, the course (3 MB) and the
-80 MB Maia network are saved on the device ("✓ Ready, works offline" at the bottom of the home screen). An
+Open the live link once with internet, preferably on Wi-Fi: the app, the course and the puzzles
+(3 MB) and the 80 MB Maia network are saved on the device ("✓ Ready, works offline" at the bottom of the home screen). An
 interrupted download carries on where it stopped. Then add it to your home screen: **Share →
 Add to Home Screen** (iOS) or **⋮ → Install app** (Android). It opens full screen and works with
 no signal. (On iPhone, home-screen apps keep their own storage, so open it once from the home
 screen while online too.)
+
+What's saved can get lost: a browser that's short of room throws it away, and so can another app at
+the same address. The next time you open this one with internet, it fetches what's missing. It leaves
+what other apps have saved alone.
 
 ## How the bot works
 
@@ -191,9 +236,10 @@ JavaScript, about ten times slower.
 ## Privacy
 
 Nothing is sent anywhere. The page stores your settings, the game in progress, your
-win/draw/loss record, your opening-trainer games, changes, names and progress, and your answers and
-progress in the course in the browser's local storage, Stockfish's analysis in IndexedDB, and the
-app files, the course and the model in its cache storage.
+win/draw/loss record, your opening-trainer games, changes, names and progress, your answers and
+progress in the course, and how the puzzles went and your own sets of them in the browser's local
+storage, Stockfish's analysis in IndexedDB, and the app files, the course, the puzzles and the model
+in its cache storage.
 
 ## Repository layout
 
@@ -207,12 +253,16 @@ app files, the course and the model in its cache storage.
 | `js/kernels.js` | Matrix multiplies: WebAssembly SIMD (assembled at load time) and a JavaScript fallback |
 | `js/parts.js`, `js/part-worker.js` | Helper threads that each run a slice of the network |
 | `js/engine-worker.js` | Web Worker that downloads/caches the model and answers "your move" |
+| `js/kept.js` | Whether the browser still has the model, and having it fetched again if not |
 | `js/library.js` | The opening library: reading it, your games and changes, browsing, search, review schedule |
 | `js/analysis.js` | Stockfish in a worker, move verdicts, the store of analysed positions |
 | `coach/app/` | The Learn tab: its screens, boards, review schedule, search and styles |
 | `coach/build/` | Its lessons as the app reads them, a JSON file for each chapter (made by `coach/ask build`) |
 | `coach/knowledge/` | Its guides, as text with boards in it ([coach/GUIDES.md](coach/GUIDES.md)), and the list of them |
 | `coach/lessons/`, `coach/research/`, `coach/tools/` | The lessons as they're written, the notes behind them, and the tools that check and build them ([coach/TOOLS.md](coach/TOOLS.md)) |
+| `puzzles/app/` | The Puzzles tab: its screens, the rules of solving, the Woodpecker Method, saved progress |
+| `puzzles/build/` | Its sets, a JSON file for each, and the list of them ([puzzles/SCHEMA.md](puzzles/SCHEMA.md) says what's in them) |
+| `puzzles/tools/` | What makes the sets, from Lichess's puzzle database, the lessons, the opening library and Chessbird |
 | `library/hyperdragon.json` | The opening library: 169 games as a tree of moves (made by `tools/build-library.js`) |
 | `vendor/stockfish/` | Stockfish 19, lite single-threaded WebAssembly build of stockfish.js (GPL-3.0, `Copying.txt`) |
 | `js/config.js` | The model's parts, their sizes and checksums; the bot ratings |
@@ -233,7 +283,7 @@ npm run serve        # python -m http.server 8000, then open http://localhost:80
 Tests need [Node.js](https://nodejs.org/) 22+ and nothing else:
 
 ```bash
-npm test             # rules, the Maia engine, threads, offline setup, opening library, analysis, course (about 75 s)
+npm test             # rules, the Maia engine, threads, offline setup, board, opening library, analysis, course, puzzles (about 75 s)
 ```
 
 - **Rules**: perft node counts on the six standard test positions (to depth 4 or 5, up to
@@ -249,9 +299,13 @@ npm test             # rules, the Maia engine, threads, offline setup, opening l
   for awkward shapes and layouts.
 - **Threads**: a network split over real MessageChannels gives the same answers as one part,
   and a helper that fails or stops answering is noticed.
-- **Offline**: every file the page loads is cached by `sw.js`, `sw.js`'s versions are current,
-  and `js/config.js` matches the model files. `sw.js` itself is run with stand-ins for the
-  browser's caches and the network: installing, updating single lessons, and no signal.
+- **Offline**: every file the page loads is cached by `sw.js`, `sw.js`'s versions and hashes are
+  current, and `js/config.js` matches the model files. `sw.js` itself is run with stand-ins for the
+  browser's caches and the network: installing, a server that still sends old files, updating single
+  lessons, no signal, files that have gone, and other apps at the same address. And when the model is
+  fetched again: once if it has gone, and not at every visit if there's no room for it.
+- **Board**: castling by putting the king on its rook, by tapping and by dragging, in a lesson's
+  question too.
 - **Opening library**: browsing, numbering, your games and changes, search and the review
   schedule on a small made-up library;
   and the real one move by move: every move legal, every game ending as recorded, one reply for
@@ -261,10 +315,18 @@ npm test             # rules, the Maia engine, threads, offline setup, opening l
 - **Course** (`coach/app/test/`): reading lessons and guides whatever is missing or odd in them,
   judging answers, the review schedule, saved progress and the search; every move on every board of
   the guides is legal, and every link in them leads somewhere.
+- **Puzzles** (`puzzles/test/`): every puzzle of every set can be played, and the lessons' questions
+  are as the lessons have them now; judging moves, practices, the Woodpecker Method's rounds and
+  days, saved progress, reading sets of your own, and what comes over from Chessbird; and the
+  screens, on a stand-in for the page: two tabs, a button pressed twice, midnight in the middle of a
+  practice, a file in the place of what's there.
 
-After changing any app file, a lesson or a guide, run `npm run stamp` (the tests remind you). It
-checks the guides and updates the versions in `sw.js`; browsers then fetch what's new: the app's
-files together, a lesson chapter or a guide on its own.
+After changing any app file, a lesson, a guide or a puzzle set, run `npm run stamp` (the tests remind
+you). It checks the guides and writes a hash of every file into `sw.js`; browsers then fetch what's
+new: the app's files together, a lesson chapter, a guide or a puzzle set on its own. They keep nothing
+that doesn't match its hash. So while a server still sends some of the old files, the old version stays
+as it is; and an app file that goes online without its stamp, or the stamp without the file, holds up
+the whole update.
 
 How well the shipped engine predicts real moves, on any Lichess PGN
 (e.g. from [database.lichess.org](https://database.lichess.org/)):
@@ -296,6 +358,24 @@ would keep all of Maia's top three moves (241 games). Every result goes into
 a bigger `--branch` or another `--tolerance` or `--min-p` only works out what's new. It runs at
 below-normal priority. See the top of the file for the options. After a new library, run
 `npm run stamp`.
+
+### Building the puzzle sets
+
+The sets in `puzzles/build/` come from the tools in `puzzles/tools/`, which use the app's own
+Stockfish and Maia in Node. What they find is kept in `puzzles/tools/cache/` (not in git), so a run
+can be stopped and goes on where it was:
+
+```bash
+node puzzles/tools/lessons.js                             # from the lessons (half an hour the first time)
+node puzzles/tools/lines.js                               # from the games of the opening trainer
+node puzzles/tools/games.js                               # from your own games (picked by hand, in games.js itself)
+node puzzles/tools/chessbird.js path/to/Chessbird         # Chessbird's sets (an hour the first time)
+node puzzles/tools/openings.js lichess_db_puzzle.csv.zst  # from Lichess's puzzle database (after chessbird.js)
+node puzzles/tools/index.js                               # the list of the sets: after any of these
+npm run stamp
+```
+
+To leave a set out, delete its file and run the last two.
 
 ### Regenerating the model and test data
 
@@ -344,6 +424,9 @@ first version of Maia Offline (commit `66def0d`) used Maia3-5M (10 MB) in plain 
   and Chess.com ([github.com/nmrugg/stockfish.js](https://github.com/nmrugg/stockfish.js), v19.0.2),
   GPL-3.0, in `vendor/stockfish/` with the license text; its source is at those links. The
   opening library's moves for Black were worked out with the native Stockfish 19.
+- **Puzzles**: the [Lichess puzzle database](https://database.lichess.org/#puzzles) (CC0), and the
+  Lichess studies that each set's page links to. *The Woodpecker Method* and its second volume are
+  books by Axel Smith and Hans Tikkanen.
 - **Pieces**: Colin M.L. Burnett ("Cburnett"),
   [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces), used under
   the BSD license.

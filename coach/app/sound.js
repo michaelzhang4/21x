@@ -20,6 +20,7 @@ export function sound(kind) {
     };
     if (kind === "move") knock(t0, 440, 0.2, 0.07);
     else if (kind === "capture") { knock(t0, 330, 0.26, 0.08); knock(t0 + 0.045, 250, 0.18, 0.08); }
+    else if (kind === "wrong") knock(t0, 175, 0.2, 0.16);
     else if (kind === "end") [523, 659, 784].forEach((f, i) => knock(t0 + i * 0.1, f, 0.1, 0.4));
   } catch { /* no audio */ }
 }

@@ -576,7 +576,7 @@
     {
       "type": "ask",
       "at": "dxc6 Bd4",
-      "prompt": "White doesn't grab the knight. The bishop comes to d4, attacks your queen and looks through her at the rook on h8. Your knight on e4 is still under attack as well. What now?",
+      "prompt": "White doesn't grab the knight. The bishop comes to d4 and attacks your queen on one side and the rook on h8 on the other. Your knight on e4 is still under attack as well. What now?",
       "hints": [
         "If the queen walks away, the rook goes. First check how bad it really is: what happens if White takes the queen on c3?",
         "One piece attacks two of yours along one line. Is there a move that shuts the line and attacks that piece at the same time?"
@@ -675,7 +675,7 @@
         {
           "move": "Qb4",
           "tempting": "The queen is attacked, so she moves, and from b4 she attacks the bishop on d4 and guards e4.",
-          "why": "The rook behind her goes. You can shut the bishop in on h8 with ...f6, but it has already eaten a rook, and White's queen steps off the dangerous diagonal with an offer to trade.",
+          "why": "The bishop takes the rook on h8. You can shut it in there with ...f6, but it has already eaten a rook, and White's queen steps off the dangerous diagonal with an offer to trade.",
           "line": [
             "Qb4",
             {

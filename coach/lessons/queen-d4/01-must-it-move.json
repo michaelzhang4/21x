@@ -643,7 +643,7 @@
       "start": {
         "fen": "r1b1kb1r/ppqp1pp1/2n1p3/2p4p/2B1P1n1/2N2N1P/PPPPQPP1/R1B1R1K1 b kq - 0 8"
       },
-      "prompt": "White has just attacked your knight on g4 with the h-pawn. Black to play.",
+      "prompt": "White has attacked your knight on g4 with the h-pawn. Black to play.",
       "answers": [
         "Nd4"
       ],

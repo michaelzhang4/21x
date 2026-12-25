@@ -1,12 +1,14 @@
-// The course: the Learn tab of Maia Offline (see coach/BRIEF.md), with its lessons and the knowledge behind them. The app
-// (js/app.js) starts it when it's first wanted and shows it whenever the address has a # in it; this module draws the screen
-// for that address and passes on clicks and keys. What the page has only one of comes from the app ("the host"): Maia and
-// Stockfish, the board's colours and sounds, the tabs, the toast and the confirm dialog.
+// The course: the Learn tab of Maia Offline (see coach/BRIEF.md), with its lessons and the knowledge behind them, and the
+// Puzzles tab (puzzles/app/, fetched when it's first wanted), which shares its board, analysis and settings. The app (js/app.js)
+// starts it when it's first wanted and shows it whenever the address has a # in it; this module draws the screen for that
+// address and passes on clicks and keys. What the page has only one of comes from the app ("the host"): Maia and Stockfish, the
+// board's colours and sounds, the tabs, the toast and the confirm dialog.
 //
 //   #/                    the lessons     (home.js)      #/chapter/<id>   a chapter   (chapter.js)
 //   #/lesson/<id>         a lesson        (lesson.js)    #/practice       reviews     (practice.js)
 //   #/knowledge           guides, search  (knowledge.js) #/guide/<id>     a guide     (guides.js)
 //   #/play          a game against Maia (play.js)       #/analysis       any position on a free board (analysis.js)
+//   #/puzzles, #/puzzles/<screen>, #/puzzles/<screen>/<id>    the puzzles' screens (puzzles/app/main.js)
 //
 // ?fixtures shows the sample lessons in app/fixtures/ (they also show while there's no coach/build/index.json).
 import { AnalysisView } from "./analysis.js";
@@ -30,6 +32,11 @@ const PLACES = { build: new URL("../build/", import.meta.url), fixtures: new URL
 
 const storage = (() => { try { return window.localStorage; } catch { return null; } })(); // blocked: nothing is kept
 
+/** The tabs that lead here, each with its screens to choose from at the top: [its name, address, words]. (The puzzles' come with them.) */
+const HALVES = {
+  learn: { label: "Learn", screens: [["lessons", "#/", "Lessons"], ["knowledge", "#/knowledge", "Knowledge"]] },
+};
+
 let host = null; // the app around the course: see courseHost in js/app.js
 let on = false;  // the course is on show
 
@@ -42,6 +49,7 @@ const app = {
   page: $("page"), panel: $("panel"),
   course: null, guides: null, store: null, stage: null,
   maia: null, analyst: null, // the engines: people's moves, and Stockfish
+  puzzles: null,       // what the puzzles' screens share, once there are any: their store, the sets, the session (see open in puzzles/app/main.js)
   sessions: new Map(), // lessons as they were left, by id
   practice: null,      // the practice session
   exploring: null,     // the analysis: where it started and what's on its board (see analysis.js)
@@ -61,30 +69,39 @@ const app = {
   },
 
   /**
-   * The bar at the top. half: the screens the Learn tab leads to ("lessons" or "knowledge"), which have the tabs; the others
-   * have a way back (act: the screen's own action for that). steps: [{ mark, open, label }], how far along a lesson or a
-   * practice session is.
+   * The bar at the top. half: a screen that a tab leads to (see HALVES), which has the tabs; the others have a way back (act:
+   * the screen's own action for that). steps: [{ mark, open, label }], how far along a lesson or a practice session is; or
+   * share (0-1), where that would be too many. search: whether the guides and lessons can be searched from here.
    */
-  header({ title = "", sub = "", back = null, act = "", half = "", steps = null, at = 0 }) {
+  header({ title = "", sub = "", back = null, act = "", half = "", steps = null, at = 0, share = null, search = half !== "knowledge" }) {
     if (!on) return; // (something finished loading after the app took the page back)
     const up = /^#\//.test(back || "") ? back : "#/"; // (some come from what was stored)
     document.title = `${title} · Maia Offline`;
     app.title = title;
-    host.tabs(!!half, half === "knowledge" ? "#/knowledge" : "#/");
-    const halves = [["lessons", "#/", "Lessons"], ["knowledge", "#/knowledge", "Knowledge"]];
-    $("coach-top").innerHTML = `${half ? `<nav class="halves" aria-label="Learn">${halves.map(([h, to, name]) => `<a href="${to}"${h === half ? ' aria-current="page"' : ""}>${name}</a>`).join("")}</nav>`
+    const tab = half ? Object.keys(HALVES).find((t) => HALVES[t].screens.some(([h]) => h === half)) : "", { label, screens } = HALVES[tab] || { screens: [] };
+    host.tabs(tab, (screens.find(([h]) => h === half) || [])[1]);
+    $("coach-top").innerHTML = `${half ? `<nav class="halves" aria-label="${label}">${screens.map(([h, to, name]) => `<a href="${to}"${h === half ? ' aria-current="page"' : ""}>${name}</a>`).join("")}</nav>`
       : `<a class="icon" href="${esc(up)}"${act ? ` data-act="${act}"` : ""} aria-label="Back"><svg><use href="#i-prev"/></svg></a><div class="top-title"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</div>`}
       ${steps ? `<div class="steps" role="list" aria-label="Step ${at + 1} of ${steps.length}">${steps.map((s, i) =>
     `<button type="button" role="listitem" class="step ${s.mark}${i === at ? " at" : ""}" data-act="step" data-i="${i}"${s.open ? "" : " disabled"} title="${esc(s.label)}" aria-label="${esc(s.label)}"${i === at ? ' aria-current="step"' : ""}></button>`).join("")}</div>` : ""}
-      <nav class="tools">${half === "knowledge" ? "" : `<a class="icon" href="#/knowledge?find=1" aria-label="Search guides, patterns and lessons" title="Search"><svg><use href="#i-search"/></svg></a>`}
+      ${share === null ? "" : `<div class="steps share" role="img" aria-label="${Math.round(100 * share)}% done"><span class="progress"><i style="width:${100 * share}%"></i></span></div>`}
+      <nav class="tools">${!search ? "" : `<a class="icon" href="#/knowledge?find=1" aria-label="Search guides, patterns and lessons" title="Search"><svg><use href="#i-search"/></svg></a>`}
         <button type="button" class="icon" data-act="settings" aria-label="Settings" title="Settings"><svg><use href="#i-gear"/></svg></button></nav>`;
   },
 
   isShowing(x) { return app.showing === x; },
   /** For a screen that has to wait for something, asked before it waits: () => whether it's still the one to show then. */
   wanted() { const mine = turn; return () => mine === turn; },
+  /** What a promise brings, or something else if it takes longer than that many milliseconds. */
+  within: (ms, promise, instead) => Promise.race([promise, new Promise((go) => setTimeout(go, ms, instead))]),
   settings: () => app.store.settings,
-  save() { if (!app.store.save() && !app.warned) { app.warned = true; host.toast("This browser isn't keeping your progress. Save it to a file in Settings.", 6000); } },
+  save() { if (!app.store.save()) app.warn(); },
+  /** Something couldn't be kept: say so, once. */
+  warn() { if (!app.warned) { app.warned = true; host.toast("This browser isn't keeping your progress. Save it to a file in Settings.", 6000); } },
+  /** A word at the bottom of the screen; a question with yes or no (a promise; "other" for a second thing that can be done); one for a name (a promise of it, or null). */
+  toast: (text, ms) => host.toast(text, ms), // (without words: take it away)
+  confirm: (text, ok, other) => host.confirm(text, ok, other),
+  ask: (title, value, ok) => host.ask(title, value, ok),
 
   /** The records of questions that are still in the course. */
   dueItems() { return Object.fromEntries(Object.entries(app.store.items).filter(([, e]) => app.course.lessonInfo.has(e.le))); },
@@ -102,24 +119,25 @@ const app = {
   /**
    * Open the analysis at the position on the board. What the screen knows beyond that: ask (the question it belongs to, for
    * the lesson's own numbers), answered (then for its words too), hidden ("now": it isn't answered yet; "soon": it's still to
-   * come; Stockfish's view waits to be asked for then), question (its snapshot, in case the page is dropped meanwhile).
+   * come; Stockfish's view waits to be asked for then), cover (what app.looked calls it, if that's not the question's key),
+   * question (its snapshot, in case the page is dropped meanwhile).
    */
-  analyse({ stage = app.stage, ask = null, answered = false, hidden = "", question = null } = {}) {
+  analyse({ stage = app.stage, ask = null, answered = false, hidden = "", cover = ask ? ask.key : "", question = null } = {}) {
     if (!stage.scene) return;
     const url = location.hash || "#/", { scene } = stage;
     app.exploring = {
       ...stage.trail, last: scene.place.path ? null : scene.place.last, side: scene.side, flipped: stage.flipped, notes: stage.notes, tried: app.tried.get(url),
-      title: app.title, url, ask: ask && { lesson: ask.lesson.id, key: ask.key }, answered, hidden: ask && !app.looked.has(ask.key) ? hidden : "", question,
+      title: app.title, url, ask: ask && { lesson: ask.lesson.id, key: ask.key }, answered, cover, hidden: cover && !app.looked.has(cover) ? hidden : "", question,
       under: url === "#/play" ? app.exploring : null, // (the game may have come from an analysis itself)
     };
     location.hash = "#/analysis";
     history.replaceState({ back: url }, ""); // (the screen before this one is the one to go back to)
   },
 
-  notFound(text) {
+  notFound(text, { to = "#/", label = "The lessons" } = {}) {
     app.layout("page");
-    app.header({ title: "Not found", back: "#/" });
-    app.page.innerHTML = `<section class="center"><h1>${esc(text)}</h1><div class="actions"><a class="btn primary" href="#/">The lessons</a></div></section>`;
+    app.header({ title: "Not found", back: to });
+    app.page.innerHTML = `<section class="center"><h1>${esc(text)}</h1><div class="actions"><a class="btn primary" href="${to}">${label}</a></div></section>`;
   },
 
   /** How much of the top of the window the board and its line cover, for scrolling to things. */
@@ -160,13 +178,23 @@ const app = {
 
 // ---------- Moving between screens ----------
 
-const VIEWS = {
-  "": HomeView, chapter: ChapterView, lesson: LessonView, practice: PracticeView, knowledge: KnowledgeView, guide: GuideView, play: PlayView, analysis: AnalysisView,
-};
+const VIEWS = { "": HomeView, chapter: ChapterView, lesson: LessonView, practice: PracticeView, knowledge: KnowledgeView, guide: GuideView, play: PlayView, analysis: AnalysisView };
 const MOVED = { browse: "knowledge", explore: "analysis" }; // screens that had another name, for old links
 const views = {};
 const places = new Map(); // where each screen was, for coming back to it: { y, scene, ply, flipped } (how far down, and its board)
 let turn = 0, shown = null;
+
+let puzzles = null; // the puzzles' part of the app (puzzles/app/main.js), once it's here
+/** Fetch it, the first time it's wanted. (The lessons get on without it.) */
+async function loadPuzzles() {
+  const part = await host.part(() => import("../../puzzles/app/main.js"));
+  if (!puzzles) {
+    puzzles = part;
+    app.puzzles = part.open(storage);
+    HALVES.puzzles = part.HALVES;
+    Object.assign(VIEWS, part.VIEWS); // (these have two words to their name: "puzzles/set")
+  }
+}
 
 /** Remember where the screen on show is: how far down, and at which move its board. */
 function notePlace() {
@@ -187,28 +215,30 @@ async function route() {
   on = true;
   keepPlace();
   const [path, search = ""] = location.hash.replace(/^#\/?/, "").split("?");
-  const [first, id = ""] = path.split("/"), name = MOVED[first] || first;
+  const words = path.split("/"), [first] = words, long = first === "puzzles" && words.length > 1 ? 2 : 1;
+  const name = long > 1 ? words.slice(0, long).join("/") : MOVED[first] || first, id = words[long] || "";
   if (app.view && app.view.leave) app.view.leave();
   app.showing = null;
   if (app.stage) app.stage.flipped = false;
-  const View = VIEWS[name];
-  if (!View) { location.replace("#/"); return; } // (in the history too, or Back would lead here again)
-  const view = (views[name] ||= new View(app));
-  app.view = view;
   const was = places.get(location.hash) || { y: 0 };
   let fresh = false; // a screen that starts anew says so, and begins at the top; or it says how far down to begin
-  const slow = setTimeout(() => { if (mine === turn) { app.layout("page"); app.page.innerHTML = `<p class="center muted">Loading…</p>`; } }, 400);
+  const slow = setTimeout(() => { if (mine === turn && !app.showing) { app.layout("page"); app.page.innerHTML = `<p class="center muted">Loading…</p>`; } }, 400);
   try {
+    if (first === "puzzles" && !puzzles) { app.view = null; await loadPuzzles(); if (mine !== turn) return; }
+    const View = VIEWS[name];
+    if (!View) { location.replace(first === "puzzles" ? "#/puzzles" : "#/"); return; } // (in the history too, or Back would lead here again)
+    app.view = (views[name] ||= new View(app));
     let key = id;
     try { key = decodeURIComponent(id); } catch { /* as it is */ }
-    fresh = await view.mount({ id: key, ...Object.fromEntries(new URLSearchParams(search)) });
+    fresh = await app.view.mount({ id: key, ...Object.fromEntries(new URLSearchParams(search)) });
   } catch (err) {
     if (mine !== turn) return;
     console.warn(err);
+    const [to, label] = first === "puzzles" ? ["#/puzzles", "The puzzles"] : ["#/", "The lessons"];
     app.layout("page");
-    app.header({ title: "Couldn't load this", back: "#/" });
+    app.header({ title: "Couldn't load this", back: to });
     app.page.innerHTML = `<section class="center"><h1>Couldn't load this</h1><p class="muted">${esc(err.message)}</p>
-      <div class="actions"><button type="button" class="primary" data-act="reload">Try again</button><a class="btn" href="#/">The lessons</a></div></section>`;
+      <div class="actions"><button type="button" class="primary" data-act="reload">Try again</button><a class="btn" href="${to}">${label}</a></div></section>`;
   } finally {
     clearTimeout(slow);
   }
@@ -250,6 +280,8 @@ function openSettings() {
   field("level").value = String(settings.level);
   field("style").value = settings.style;
   const n = Object.keys(items).length, done = Object.values(lessons).filter((l) => l.done).length;
+  $("puzzles-note").textContent = "";
+  withPuzzles(() => { $("puzzles-note").textContent = puzzles.progressWords(app.puzzles); }, "They couldn't be loaded. Are you online?");
   $("progress-note").textContent = n || done ? `${plural(done, "lesson")} done, ${plural(n, "question")} answered. It's kept in this browser only.` : "Nothing yet. It will be kept in this browser only.";
   const built = app.course.index.built;
   $("built").textContent = app.course.sample ? "Showing the sample lessons." : built ? `Course built ${/^\d{4}-\d\d-\d\d/.test(built) ? built.slice(0, 16).replace("T", " ") : built}.` : "";
@@ -257,7 +289,7 @@ function openSettings() {
 }
 
 $("coach-settings").addEventListener("change", (e) => {
-  if (e.target.id === "import-file") return;
+  if (e.target.type === "file") return;
   const s = app.store.settings; // (the board's colours, dots, sounds and Maia's style are the app's own)
   s.theme = field("theme").value;
   s.dots = field("dots").checked;
@@ -298,6 +330,25 @@ $("import-file").addEventListener("change", async () => {
   route();
 });
 
+/** Do something with the puzzles' part, from the settings: it may not be here yet, or not to be had (sorry: what the settings say then). */
+const withPuzzles = (fn, sorry) => loadPuzzles().then(fn, (err) => { console.warn(err); if (sorry) $("puzzles-note").textContent = sorry; });
+
+$("puzzles-file").addEventListener("change", () => {
+  const [file] = $("puzzles-file").files;
+  $("puzzles-file").value = "";
+  if (file) withPuzzles(async () => {
+    if (!(await puzzles.loadProgress(app, await file.text().catch(() => "")))) return;
+    $("coach-settings").close();
+    if (location.hash === "#/puzzles/solve" && !app.puzzles.session) app.go("#/puzzles"); else route(); // (in the place of what was here, that puzzle too)
+  });
+});
+
+async function forgetPuzzles() {
+  if (!(await puzzles.forgetProgress(app))) return;
+  $("coach-settings").close();
+  if (location.hash.startsWith("#/puzzles")) app.go("#/puzzles");
+}
+
 async function forget() {
   if (!(await host.confirm("Forget every answer and every finished lesson? You could save them to a file first.", "Forget it all"))) return;
   app.store.clearProgress();
@@ -312,6 +363,7 @@ async function forget() {
 
 const OWN = {
   settings: openSettings, export: exportProgress, import: () => $("import-file").click(), forget, reload: route,
+  "puzzles-export": () => withPuzzles(() => puzzles.saveProgress(app)), "puzzles-import": () => $("puzzles-file").click(), "puzzles-forget": () => withPuzzles(forgetPuzzles),
 };
 
 /** The screen on show, for what they press or type. While the next one loads there's none: it isn't meant for the last one. */
@@ -338,7 +390,7 @@ for (const type of ["input", "change"]) root.addEventListener(type, (e) => { con
 
 document.addEventListener("keydown", (e) => {
   const view = ready();
-  if (!on || !view || e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]")) return;
+  if (!on || !view || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]")) return; // (the name dialog closes with the same Enter)
   const target = e.target instanceof Element ? e.target : document.body;
   if (e.key === "Enter" && target.closest("button, a, summary")) return; // it presses that
   if (view.key && view.key(e)) { e.preventDefault(); return; }
@@ -392,13 +444,20 @@ window.addEventListener("pagehide", () => { if (app.store) keepOpen(); if (app.v
 window.addEventListener("pageshow", (e) => {
   if (!e.persisted || !app.store) return;
   if (!app.warned && app.store.get(app.store.key)) app.store.load();
+  if (app.puzzles) puzzles.reread(app.puzzles);
   if (on) route();
 });
 // Another tab answered something: take it over, so this one doesn't write over it.
 window.addEventListener("storage", (e) => {
-  if (!app.store || e.key !== app.store.key) return;
-  app.store.load();
-  if (app.view === views[""]) app.view.mount();
+  if (!app.store) return;
+  if (e.key === app.store.key) {
+    app.store.load();
+    if (app.view === views[""]) app.view.mount();
+  } else if (app.puzzles && e.key === app.puzzles.store.key) {
+    const { session } = app.puzzles, overtaken = puzzles.reread(app.puzzles);
+    if (app.view === views.puzzles) app.view.mount();
+    else if (overtaken && app.view && app.view.session === session) route(); // (it's on the board here too: on from where the other tab is)
+  }
 });
 
 // ---------- Start ----------
@@ -406,6 +465,7 @@ window.addEventListener("storage", (e) => {
 /** Load the course: { show (draw the screen for the address), hide }. It fails if the course can't be loaded. */
 export async function start(theApp) {
   host = theApp;
+  if (location.hash.startsWith("#/puzzles")) loadPuzzles().catch(() => {}); // (wanted right away: they needn't wait for the course. If it fails, route sees to that)
   const sample = new URLSearchParams(location.search).has("fixtures");
   app.course = await Course.open({ ...PLACES, sample });
   app.guides = new Guides(PLACES.knowledge);

@@ -251,7 +251,7 @@
       "start": {
         "moves": "1.e4 c5 2.Nc3 g6 3.g3 Bg7 4.Bg2 Nc6 5.d3 d6 6.Be3 Rb8 7.Qd2 b5 8.Nge2 Nd4 9.O-O b4 10.Nd1 a5 11.c3 Nxe2+ 12.Qxe2 Ba6 13.Re1 Nf6 14.f4 O-O 15.Nf2 a4 16.c4 Nd7 17.Rab1"
       },
-      "prompt": "Yudasin - Gelfand, Munich 1991. Your pawns have come a long way, and White has just blocked the queenside with c4. What do you do with them now?",
+      "prompt": "Yudasin - Gelfand, Munich 1991. Your pawns have come a long way, and White has blocked the queenside with c4. What do you do with them now?",
       "hints": [
         "Which of White's pawns can your a- or b-pawn still touch?",
         "White wants to play on the kingside, and needs time for it. Would you rather have the queenside open, or locked for good? Look at both answers to your push."

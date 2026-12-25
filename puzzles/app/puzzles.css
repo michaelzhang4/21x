@@ -1,0 +1,174 @@
+/* The puzzles' screens. They're shown in the course's half of the page, so nearly all of their looks come from
+   coach/app/coach.css; here is only what they have of their own. (js/app.js switches the two sheets together, so this one is
+   there for the lessons as well: a rule for a class that the course has too says which screen it's for.) */
+
+/* ---------- Solving ---------- */
+/* On a phone the board is as large as leaves room for the words and the buttons, and it's the same size before and after the
+   puzzle is solved: nothing jumps. (Where there's room beside it, coach.css has the size.) */
+@media (max-width: 599.98px), (max-width: 859.98px) and (orientation: portrait) {
+  body[data-phase="puzzle"] { --board: min(100vw, max(var(--half), calc(100svh - var(--head) - 250px))); }
+  .puzzle h1.long { font-size: 18px; line-height: 1.4; }
+}
+.puzzle .clock { margin-left: auto; font-variant-numeric: tabular-nums; }
+/* What was said about the last move, and beside it the button that goes on: it's always at the same place. */
+.puzzle-head { display: flex; align-items: flex-start; gap: 16px; }
+.puzzle-head > [data-part="said"] { flex: 1; min-width: 0; }
+.puzzle-head > [data-part="next"]:empty { display: none; }
+.puzzle .said { padding-left: 13px; border-left: 3px solid var(--line); font-size: 18px; line-height: 1.4; text-wrap: pretty; }
+.puzzle .said b { font-weight: 650; }
+.puzzle .said small { white-space: nowrap; margin-left: 5px; }
+.puzzle .good > .said, .puzzle .said.good { border-left-color: var(--good); }
+.puzzle .fair > .said, .puzzle .said.fair { border-left-color: var(--fair); }
+.puzzle .bad > .said, .puzzle .said.bad { border-left-color: var(--bad); }
+.puzzle .said + .small, .puzzle .said + .small + .small { margin-top: 6px; }
+.puzzle .prompt.again { margin-top: 10px; font-size: 15px; line-height: 1.4; color: var(--muted); } /* (they've just read it, but may want to look again) */
+.puzzle [data-part="rest"] > .prose, .puzzle [data-part="rest"] > .part, .puzzle [data-part="rest"] > .head { margin-top: 18px; }
+.puzzle [data-part="rest"] > .head + .prose { margin-top: 4px; }
+.puzzle .head b { font-weight: 650; }
+.puzzle [data-part="rest"] > .small { margin-top: 12px; }
+.puzzle .onward { margin-top: 18px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.tags span { padding: 3px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); font-size: 14px; line-height: 1.45; color: var(--soft); }
+.typed { width: 150px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 16px; margin-left: auto; }
+.typed::placeholder { color: #928b80; font-size: 14px; }
+@media (hover: none) { .typed:not(:focus) { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); } } /* (a finger taps the board; a screen reader still finds it) */
+/* Too many puzzles for a mark each at the top: one bar. */
+.steps.share { pointer-events: none; align-items: center; height: 14px; }
+.steps.share .progress { flex: 1; height: 4px; margin: 0; }
+
+/* ---------- The front page ---------- */
+button.now-card { width: 100%; text-align: left; font: inherit; }
+button.now-card:active { transform: none; }
+.now-mix { display: flex; flex-direction: column; }
+.now-mix > .now-card { flex: 1; }
+.mix > summary { display: flex; align-items: center; gap: 6px; padding: 8px 4px 6px 16px; list-style: none; cursor: pointer; font-size: 14px; color: var(--muted); }
+.mix > summary::-webkit-details-marker { display: none; }
+.mix > summary:hover { color: var(--text); }
+.mix > summary svg, .some > summary svg { width: 18px; height: 18px; transition: transform 0.15s; }
+.mix[open] > summary svg, .some[open] > summary svg { transform: rotate(180deg); }
+.mix[open] { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.pick { display: flex; align-items: baseline; gap: 6px 14px; margin-top: 12px; }
+.pick > span { flex: none; width: 76px; font-size: 14px; color: var(--muted); }
+.mix-sets { margin-top: 14px; }
+.mix-group { position: relative; margin: 0; padding: 0; border: 0; border-top: 1px solid var(--line); }
+.mix-group > .tick { padding: 9px 48px 9px 0; }
+.mix-group b { font-weight: 600; }
+.some > summary { position: absolute; top: 0; right: 0; width: 44px; height: 42px; display: grid; place-items: center; list-style: none; cursor: pointer; color: var(--muted); border-radius: 8px; }
+.some > summary::-webkit-details-marker { display: none; }
+.some > summary:hover { background: var(--panel); }
+.some > .tick { padding: 6px 0 6px 34px; font-size: 15px; }
+.some > .tick:last-child { padding-bottom: 14px; }
+.set-group > summary .what { flex: 1; min-width: 0; }
+.set-group > summary .what b, .set-group > summary .what small { display: block; }
+.set-group > .small { padding: 0 6px 10px; max-width: 62ch; }
+.set-group > .lessons { margin-bottom: 12px; }
+.set-row.started .state { background: conic-gradient(var(--accent) var(--p), transparent 0); }
+.offer .actions { margin-top: 10px; }
+.offer .link { color: inherit; }
+
+/* ---------- A set, the Woodpecker Method ---------- */
+.set-page, .program-page, .add-page { max-width: 780px; margin: 0 auto; }
+.far { margin-top: 16px; }
+.far .progress { margin: 0 0 6px; }
+.far small { display: block; }
+.peek { display: grid; grid-template-columns: minmax(0, 210px) minmax(0, 1fr); gap: 18px; align-items: center; }
+.peek .board-wrap { width: 100%; min-width: 0; }
+.peek .coord { display: none; }
+.inside .lines { margin: 0; padding: 0 0 14px 34px; font-size: 15px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.inside .lines li { color: var(--muted); }
+.inside .lines a { display: block; padding: 7px 0; color: var(--soft); text-decoration: none; }
+.inside .lines a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.inside > .fold { margin-top: 26px; }
+.set-page .tags { margin-top: 0; }
+.add-page > .fold { margin-top: 18px; }
+.set-page .from { margin-top: 18px; }
+.own { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-top: 26px; font-size: 15px; }
+.own a { color: var(--muted); text-underline-offset: 3px; padding: 6px 0; }
+.own .link, .puzzles-home .foot .link { padding: 6px 0; }
+.how-it-goes { max-width: 62ch; margin-top: 10px; color: var(--soft); }
+.choose { margin-top: 10px; }
+.choose .tick { padding: 7px 6px; }
+.choose .tick:last-child { margin-bottom: 10px; }
+.plan-words { margin-top: 14px; color: var(--soft); }
+.plan-words b { color: var(--text); font-variant-numeric: tabular-nums; }
+.round { display: flex; align-items: center; gap: 12px; padding: 10px 6px; border-top: 1px solid var(--line); line-height: 1.35; }
+.round .what { flex: 1; min-width: 0; }
+.round .what b, .round .what small { display: block; }
+.round .what b { font-weight: 600; }
+.round .state { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #6b645a; display: grid; place-items: center; }
+.round.started .state { background: conic-gradient(var(--accent) var(--p), transparent 0); border-color: var(--accent); }
+.round.done .state { background: var(--accent-2); border-color: var(--accent-2); }
+.round.done .state::before { content: "✓"; font-size: 12px; font-weight: 800; color: #fff; }
+.rounds + .small { margin-top: 12px; }
+
+/* ---------- A set of your own ---------- */
+.puzzle-text { font: 14px/1.5 ui-monospace, Consolas, Menlo, monospace; min-height: 120px; }
+.add-page .tick { padding: 12px 0 0; }
+.add-page h2 + .small { margin: 0; }
+.readable { list-style: none; padding: 0; font-variant-numeric: tabular-nums; }
+.readable li { padding: 6px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
+.readable b { color: var(--text); font-weight: 600; }
+#read > .small { margin-top: 8px; }
+#read .heads-up ul { margin-top: 4px; }
+
+/* ---------- How it's going ---------- */
+.progress-page { max-width: 860px; margin: 0 auto; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 16px; }
+.tile { padding: 12px 16px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+.tile b { display: block; font-size: 26px; line-height: 1.25; font-weight: 650; }
+.tile span { font-size: 14px; color: var(--muted); }
+/* A column for each day, right first time at the bottom. */
+.days-chart { position: relative; padding: 0 0 24px 30px; }
+.days { display: flex; align-items: flex-end; gap: 2px; height: 128px; border-top: 1px solid var(--line); border-bottom: 1px solid #6b645a; }
+.days:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
+.day { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; border-radius: 4px 4px 0 0; cursor: pointer; }
+.day.on, .day:hover { background: var(--panel); }
+.day i { display: block; width: 100%; max-width: 22px; }
+.day i:first-child, .day i[style="height:0%"] + i { border-radius: 4px 4px 0 0; }
+.day i[style="height:0%"] { display: none; }
+.top-value { position: absolute; left: 0; top: -9px; width: 24px; text-align: right; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.days-axis { position: relative; height: 0; }
+.days-axis span { position: absolute; top: 5px; transform: translateX(-50%); font-size: 13px; color: var(--muted); white-space: nowrap; }
+i.right { background: var(--accent); }
+i.rest { background: #7a7266; }
+.readout { min-height: 1.5em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 4px; font-size: 14px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.legend i { width: 11px; height: 11px; border-radius: 3px; }
+.progress-page .against { display: flex; }
+.progress-page .against select { min-width: 0; max-width: 100%; text-overflow: ellipsis; } /* (a program's name can be longer than the phone is wide) */
+.as-table { margin-top: 16px; }
+.bars { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 9px; }
+.bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; align-items: baseline; font-size: 15px; line-height: 1.35; }
+.bars .name a { color: var(--text); text-decoration-color: #6b645a; text-underline-offset: 3px; }
+.bars .name a, .results a[href^="#/puzzles/"] { display: inline-block; padding: 8px 14px 8px 0; margin: -8px 0; } /* (a thumb finds them) */
+.bars .track { grid-column: 1 / -1; grid-row: 2; height: 8px; border-radius: 0 4px 4px 0; background: var(--panel-2); overflow: hidden; }
+.bars .track i { display: block; height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; }
+.bars b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.bars + .fold { margin-top: 14px; }
+.two-charts { display: grid; gap: 20px 40px; margin-top: 12px; }
+.progress-page h3 { margin: 22px 0 0; font-size: 16px; font-weight: 650; }
+.progress-page .two-charts h3 { margin: 0; }
+.small-intro { font-size: 16px; margin: 0 0 14px; }
+.numbers { display: flex; flex-wrap: wrap; gap: 4px 26px; margin-top: 12px; color: var(--muted); font-size: 15px; }
+.numbers b { font-size: 20px; color: var(--text); margin-right: 4px; }
+
+@media (min-width: 860px), (orientation: landscape) and (min-width: 600px) {
+  /* Room for the moves before there are any, so that nothing jumps when the first one is made. */
+  body[data-phase="puzzle"] .lb-moves { min-height: 34px; }
+  body[data-phase="puzzle"] .lb-moves[hidden] { display: flex !important; }
+  .puzzles-home .now { align-items: start; grid-auto-flow: dense; }
+  .now-mix:has(.mix[open]) { grid-column: 1 / -1; }
+  .mix[open] .mix-sets { columns: 2; column-gap: 32px; }
+  .mix-group { break-inside: avoid; }
+  .set-group > .lessons { columns: 2; column-gap: 32px; }
+  .set-group > .lessons > li { break-inside: avoid; }
+  .two-charts { grid-template-columns: 1fr 1fr; }
+  .bars li { grid-template-columns: minmax(0, 260px) minmax(0, 1fr) 52px; align-items: center; }
+  .bars .track { grid-column: auto; grid-row: auto; height: 12px; }
+  .bars b { text-align: right; }
+  .two-charts .bars li { grid-template-columns: 76px minmax(0, 1fr) 84px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mix > summary svg, .some > summary svg { transition: none; }
+}

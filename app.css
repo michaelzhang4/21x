@@ -72,7 +72,7 @@ a { color: var(--accent); }
 .tabs button[aria-current] { color: #9ccb68; }
 .tabs svg { width: 24px; height: 24px; }
 @media (min-width: 860px), (orientation: landscape) and (min-width: 600px) {
-  :root[data-tabs] { --tabs: 52px; --toast-up: 0px; --tabs-w: 356px; } /* and their width: the course has more to put in that row */
+  :root[data-tabs] { --tabs: 52px; --toast-up: 0px; --tabs-w: 462px; } /* and their width: the course has more to put in that row */
   :root[data-tabs] #app { padding-top: calc(env(safe-area-inset-top) + var(--tabs)); padding-bottom: env(safe-area-inset-bottom); }
   /* The row across the page that they stand in. */
   :root[data-tabs] body::before {
@@ -91,8 +91,8 @@ a { color: var(--accent); }
 }
 /* A phone on its side: a lower row, words only. */
 @media (max-height: 500px) and (orientation: landscape) and (min-width: 600px) {
-  :root[data-tabs] { --tabs: 44px; --tabs-w: 262px; }
-  .tabs button { height: 34px; padding: 0 12px; }
+  :root[data-tabs] { --tabs: 44px; --tabs-w: 290px; }
+  .tabs button { height: 34px; padding: 0 9px; }
   .tabs svg { display: none; }
 }
 
@@ -436,6 +436,7 @@ legend { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; col
 .about summary { cursor: pointer; color: var(--text); padding: 4px 0; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
 #confirm p { margin: 4px 0 16px; font-size: 17px; }
+#confirm .dialog-actions { flex-wrap: wrap; } /* (three of them can be too many for one row on a phone) */
 
 /* ---------- Toast ---------- */
 .toast {

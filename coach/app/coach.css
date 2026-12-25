@@ -648,7 +648,7 @@ body[data-phase="analysis"] .linebox { padding-top: 9px; }
   :root, body[data-phase] { --head: calc(44px + var(--notch)); --board: min(calc(100dvh - var(--head) - 8px), 50vw); }
   .desk { gap: 0 16px; padding: 4px max(10px, var(--right)) 0 max(10px, var(--left)); }
   body[data-phase] .desk-board { top: calc(var(--head) + 4px); }
-  body[data-phase] .linebox { position: relative; box-shadow: none; margin-bottom: 12px; }
+  body[data-phase] .linebox { position: relative; top: auto; box-shadow: none; margin-bottom: 12px; }
   :where(.linebox.moved) .lb-note, :where(.linebox.moved) .lb-note:empty { min-height: 0; }
   .ratebar { position: static; }
 }

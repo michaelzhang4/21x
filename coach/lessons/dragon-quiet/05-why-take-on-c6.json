@@ -678,7 +678,7 @@
       "start": {
         "fen": "rn1qkb1r/pb2pp1p/1p1p1np1/2p5/2P1P3/2NP1B2/PP3PPP/R1BQK1NR w KQkq - 0 7"
       },
-      "prompt": "Now you're White, in another opening. Both sides have put a bishop on the long light-squared diagonal, and Black has just developed the knight to f6. White to play. What do you do?",
+      "prompt": "Now you're White, in another opening. Both sides have put a bishop on the long light-squared diagonal, and Black has developed the knight to f6. White to play. What do you do?",
       "answers": [
         "e5"
       ],

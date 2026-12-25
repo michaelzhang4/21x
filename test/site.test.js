@@ -4,20 +4,27 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { computeCourse, computeVersion, swCourse, swFiles } from "../tools/stamp-sw.js";
+import { computeCourse, computeFiles, computeVersion, hashOf, swCourse, swFiles } from "../tools/stamp-sw.js";
 import { MODEL_BYTES, MODEL_CACHE, MODEL_PARTS, MODEL_VERSION, LEVELS } from "../js/config.js";
 
 const root = new URL("../", import.meta.url);
 const read = (f) => readFileSync(new URL(f, root));
 const sw = read("sw.js").toString();
-const files = swFiles(sw);
+const files = Object.keys(swFiles(sw));
 
-test("sw.js VERSION is up to date (run: npm run stamp)", () => {
-  const stamped = sw.match(/const VERSION = "([^"]*)";/)[1];
-  assert.equal(stamped, computeVersion(sw));
+test("sw.js has the hash of every app file as it is now, and VERSION goes with them (run: npm run stamp)", () => {
+  assert.deepEqual(swFiles(sw), computeFiles(sw));
+  assert.equal(sw.match(/const VERSION = "([^"]*)";/)[1], computeVersion(swFiles(sw)));
+  assert.equal(swFiles(sw)["./"], swFiles(sw)["index.html"], "the address itself is the page");
 });
 
-test("sw.js has every lesson and guide, as they are now (run: npm run stamp)", () => {
+test("a file that the site would serve with other line endings than it has here isn't stamped: no browser would take it", () => {
+  assert.throws(() => hashOf("js/app.js", Buffer.from("one\r\ntwo\r\n")), /js\/app\.js has Windows line endings/);
+  assert.equal(hashOf("js/app.js", Buffer.from("one\ntwo\n")), createHash("sha256").update("one\ntwo\n").digest("hex").slice(0, 12));
+  assert.match(hashOf("icon-180.png", Buffer.from("\x89PNG\r\n\x1a\n", "latin1")), /^[0-9a-f]{12}$/, "a picture may have those bytes in it");
+});
+
+test("sw.js has every lesson, guide and puzzle set, as they are now (run: npm run stamp)", () => {
   const course = swCourse(sw);
   assert.deepEqual(course, computeCourse());
   assert.ok(course["coach/build/index.json"] && course["coach/knowledge/index.json"]);
@@ -25,7 +32,10 @@ test("sw.js has every lesson and guide, as they are now (run: npm run stamp)", (
   for (const c of chapters) assert.ok(course[`coach/build/${c.id}.json`], `the chapter ${c.id}`);
   const { guides } = JSON.parse(read("coach/knowledge/index.json"));
   for (const g of guides) assert.ok(course[`coach/knowledge/${g.id}.md`], `the guide ${g.id}`);
-  assert.ok(!files.some((f) => f in course), "a lesson or guide is kept in one place, not two");
+  const { sets } = JSON.parse(read("puzzles/build/index.json"));
+  for (const s of sets) assert.ok(course[`puzzles/build/${s.id}.json`], `the puzzles in ${s.id}`);
+  assert.equal(Object.keys(course).filter((f) => f.startsWith("puzzles/build/")).length, sets.length + 1, "a set that isn't in the list (run: node puzzles/tools/index.js)");
+  assert.ok(!files.some((f) => f in course), "what's kept is in one place, not two");
 });
 
 test("every file the service worker caches exists", () => {
@@ -37,6 +47,8 @@ test("every app file is cached for offline use", () => {
     ...readdirSync(new URL("js/", root)).filter((f) => f.endsWith(".js")).map((f) => "js/" + f),
     // The course's code (its lessons and guides are the test above), and the page it used to have.
     ...readdirSync(new URL("coach/app/", root)).filter((f) => /\.(js|css)$/.test(f)).map((f) => "coach/app/" + f), "coach/", "coach/index.html",
+    // The puzzles' code (their sets are the test above too).
+    ...readdirSync(new URL("puzzles/app/", root)).filter((f) => /\.(js|css)$/.test(f)).map((f) => "puzzles/app/" + f),
     // Stockfish (analysis) and the opening library.
     ...readdirSync(new URL("vendor/stockfish/", root)).filter((f) => /\.(js|wasm)$/.test(f)).map((f) => "vendor/stockfish/" + f),
     ...readdirSync(new URL("library/", root)).filter((f) => f.endsWith(".json")).map((f) => "library/" + f)];

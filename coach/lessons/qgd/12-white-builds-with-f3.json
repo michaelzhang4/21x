@@ -897,7 +897,7 @@
         "Kxg3",
         "fxe6"
       ],
-      "why": "Almost everybody takes the bishop on e6, because it's there. But the same thing is true as in the lesson: with your bishop on e7, the f6 knight isn't pinned to anything, and White's bishop on g5 has no guard. When something hangs and can't run, look for the capture that can't wait.",
+      "why": "Almost everybody takes the bishop on e6, because it's there. But the same thing is true as in the lesson: with your bishop on e7, the f6 knight isn't pinned to anything. And White's bishop on g5 has only the rook on g3 to guard it. The knight takes on e4 and hits both of them. When something hangs and can't run, look for the capture that can't wait.",
       "arrows": [
         "f6e4",
         "e7g5 blue",
