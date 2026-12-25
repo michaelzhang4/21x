@@ -2,7 +2,7 @@
   "v": 1,
   "id": "attack-w-e4-c5",
   "title": "White against the Sicilian: the Wing Gambit",
-  "blurb": "You give the b-pawn to lure Black's c-pawn away. Then the middle is yours, and your bishop gets a long diagonal. This comes up in 35 of 100 games as White. The study expects 3.3 ± 0.5 points more than usual from 100 of them, 2.3 of those on Maia's word alone. In real games 2.b4 by itself scores about average (-0.5 ± 0.4, 3,119 games); the few who played on like this got +6.4 ± 5.2, but that's only 21 games.",
+  "blurb": "You give the b-pawn to lure Black's c-pawn away. Then the middle is yours, and your bishop gets a long diagonal. This comes up in 35 of 100 games as White. The study expects 3.3 ± 0.5 points more than usual from 100 of them, 2.3 of those on Maia's word alone. In real games 2.b4 by itself brought no clear gain (-0.5 ± 0.4 in 3,119); with at least one more move as here, and no other, +7.4 ± 4.8 in 28: too few to be sure.",
   "group": "attack",
   "kind": "moves",
   "order": 1,

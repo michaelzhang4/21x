@@ -2,7 +2,7 @@
   "v": 1,
   "id": "attack-w-e4-d5",
   "title": "White against 1...d5: the Blackmar-Diemer Gambit",
-  "blurb": "You leave the e-pawn to Black and bring out a knight and a bishop at once. While he holds on to it, you get open lines. This comes up in 6.1 of 100 games as White. The study expects 3.9 ± 0.6 points more than usual from 100 of them. In real games 2.d4 by itself scores about average (+0.1 ± 0.5, 3,040 games); those who played on like this got +5.5 ± 1.7 (196 games).",
+  "blurb": "You leave the e-pawn to Black and bring out a knight and a bishop at once. While he holds on to it, you get open lines. This comes up in 6.1 of 100 games as White. The study expects 3.9 ± 0.6 points more than usual from 100 of them. In real games 2.d4 by itself brought no clear gain (+0.1 ± 0.5 in 3,040); with at least one more move as here, and no other, +4.1 ± 1.1 in 454: a clear gain.",
   "group": "attack",
   "kind": "moves",
   "order": 5,

@@ -2,7 +2,7 @@
   "v": 1,
   "id": "attack-w-e4-e5",
   "title": "White against 1...e5: the Bishop's Opening",
-  "blurb": "Your bishop looks at f7 first. Then you give the d-pawn, and queen and e-pawn chase his knight. This comes up in 19 of 100 games as White. The study expects 3.8 ± 0.6 points more than usual from 100 of them, 2.6 of those on Maia's word alone, mostly for 4.Qe2. In real games 2.Bc4 by itself scores about average (0.0 ± 0.3, 6,037 games); the few who played on like this got +10.8 ± 2.8, but that's only 67 games.",
+  "blurb": "Your bishop looks at f7 first. Then you give the d-pawn, and queen and e-pawn chase his knight. This comes up in 19 of 100 games as White. The study expects 3.8 ± 0.6 points more than usual from 100 of them, 2.6 of those on Maia's word alone, mostly for 4.Qe2. In real games 2.Bc4 by itself brought no clear gain (0.0 ± 0.3 in 6,037); with at least one more move as here, and no other, +6.3 ± 1.7 in 178: a clear gain.",
   "group": "attack",
   "kind": "moves",
   "order": 2,

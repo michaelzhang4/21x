@@ -984,12 +984,12 @@ function renderOpenings(lib) {
 const pointsText = ({ brings, error }) => (error === null ? `about ${signed(brings)}` : `${signed(brings)} ± ${error.toFixed(1)}`);
 
 /** What an opening is about, what it's worth, and what that rests on. */
-function aboutOpening({ name, idea, often, brings, error, guess, real }, side) {
+function aboutOpening({ name, moves, idea, often, brings, error, guess, real }, side) {
   const points = `${Math.abs(brings).toFixed(1)} points ${brings < 0 ? "less" : "more"} per 100 of them than ordinary moves`;
   return `<p><b>${esc(name)}</b> ${esc(idea)}</p><p class="muted">It comes up in ${often < 10 ? often.toFixed(1) : Math.round(often)} of 100 games as ${colour(side)} and brings ${points}${
     error === null ? " (a first forecast: it hasn't been played out yet)" : `, give or take ${error.toFixed(1)}`}.${error !== null && Math.abs(brings) < error ? " It could be nothing at all." : ""}${
     guess >= 0.25 && brings > 0 ? ` ${guess > 0.95 ? "All" : `About ${Math.round(10 * guess) * 10}%`} of that rests on Maia's forecast alone: moves that hardly anybody has been seen to play.` : ""}</p>${
-    real ? `<p class="muted">${realWords(real)}</p>` : ""}`;
+    real ? `<p class="muted">${realWords({ moves, real })}</p>` : ""}`;
 }
 
 function renderGameList() {

@@ -2,7 +2,7 @@
   "v": 1,
   "id": "attack-b-e4",
   "title": "Black against 1.e4: the Elephant Gambit",
-  "blurb": "You leave your e-pawn and offer the d-pawn as well. If the pawn takes, yours runs at the knight; if the knight takes, your pieces come out with threats. All this comes up in 42 of 100 games as Black. The study expects 3.5 ± 0.3 points more than usual from 100 of them. In real games these openings by themselves score better than average (+1.9 ± 0.4, 3,837 games); those who played on like this got +7.0 ± 1.4 (307 games).",
+  "blurb": "You leave your e-pawn and offer the d-pawn as well. If the pawn takes, yours runs at the knight; if the knight takes, your pieces come out with threats. All this comes up in 42 of 100 games as Black. The study expects 3.5 ± 0.3 points more than usual from 100 of them. In real games these openings brought a clear gain (+1.9 ± 0.4 in 3,837); with at least one more move as here, and no other, +5.9 ± 1.2 in 405: a clear gain.",
   "group": "attack",
   "kind": "moves",
   "order": 7,

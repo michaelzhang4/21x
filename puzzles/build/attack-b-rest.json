@@ -2,7 +2,7 @@
   "v": 1,
   "id": "attack-b-rest",
   "title": "Black against 1.Nf3, 1.c4 and the rest",
-  "blurb": "Against 1.Nf3 a knight gets ...e5 ready. Against 1.c4 you offer the d-pawn at once, and then the c-pawn. All this comes up in 14 of 100 games as Black. The study expects 2.2 ± 0.3 points more than usual from 100 of them, 0.8 of those on Maia's word alone. In real games these openings by themselves score about average (-0.2 ± 0.3, 4,892 games); the few who played on like this got +6.6 ± 3.2, but that's only 61 games.",
+  "blurb": "Against 1.Nf3 a knight gets ...e5 ready. Against 1.c4 you offer the d-pawn at once, and then the c-pawn. All this comes up in 14 of 100 games as Black. The study expects 2.2 ± 0.3 points more than usual from 100 of them, 0.8 of those on Maia's word alone. In real games these openings brought no clear gain (-0.2 ± 0.3 in 4,892); with at least one more move as here, and no other, +2.6 ± 1.8 in 172: no clear gain.",
   "group": "attack",
   "kind": "moves",
   "order": 9,

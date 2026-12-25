@@ -13,6 +13,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, readdirSync, realpathSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { PLAYED, verdict } from "../../js/library.js";
 import { BLACK, CAPTURE, EN_PASSANT, Position } from "../../js/rules.js";
 import { buildLine, lineText, moveName, moveNumber, passed, sanTokens } from "../../coach/app/chess.js";
 import { effects, hanging, nameOf, whatItDoes } from "../../coach/app/why.js";
@@ -38,7 +39,6 @@ const FEW = 6;          // an opening with fewer puzzles goes to the rest
 const RARE = 10;        // in a hundred games: as Black, a first move of White's that comes up less often does so too
 const TRICK = 5;        // in a hundred, by Maia's odds: a trick that fewer fall for isn't worth learning
 const FRONT = 430;      // letters on the front page of a set, at most
-const PLAYED = 100;     // real games: with fewer, what people got in them says next to nothing
 const A_GOOD_PART = 0.25; // of what an opening brings: when so much of it has no real games behind it, its page says so
 
 const SOURCE = { name: "Games from the Lichess database, and Maia's forecasts", url: "https://database.lichess.org/" };
@@ -340,23 +340,27 @@ function unplayed(own, all) {
   return { share: Math.max(0, Math.min(1, guessed / sum([...own.values()].filter((s) => all.has(s.key)).map(part)))) || 0, most: much > guessed / 2 && most.line.length < 8 ? most : null }; // ("8.Kf1" alone would tell nobody anything)
 }
 
-/** What people got in the real games with some openings, taken together: { n (games), points (a hundred of them, above what their ratings promise), error }; null when there are none. what: whose games. */
+/** What people got in the real games with some openings, taken together: [games, points (a hundred of them, above what their ratings promise), error]; null when there are none. what: whose games. */
 function gotIn(parts, what) {
-  const rows = parts.map((o) => (o["real games"] || {})[what]).filter(Boolean), n = rows.reduce((sum, r) => sum + r[0], 0);
-  return n ? { n, points: rows.reduce((sum, r) => sum + r[0] * r[1], 0) / n, error: Math.sqrt(rows.reduce((sum, r) => sum + (r[0] * r[2]) ** 2, 0)) / n } : null;
+  const rows = parts.map((o) => o["real games"]).filter(Boolean).map((got) => got[what]);
+  if (rows.includes(undefined)) throw new Error(`The study doesn't say what those got in real games ${what}`);
+  const played = rows.filter(Boolean), n = played.reduce((sum, r) => sum + r[0], 0);
+  return n ? [n, played.reduce((sum, r) => sum + r[0] * r[1], 0) / n, Math.sqrt(played.reduce((sum, r) => sum + (r[0] * r[2]) ** 2, 0)) / n] : null;
 }
-const plusMinus = ({ points: x, error }) => `${Math.abs(x) < 0.05 ? "" : x > 0 ? "+" : "-"}${tenths(Math.abs(x))} \u00b1 ${tenths(error)}`; // "+6.4 (plus or minus) 5.2"
-const gamesOf = (n) => `${thousands(n)} ${n === 1 ? "game" : "games"}`;
+const plusMinus = ([, x, error]) => `${Math.abs(x) < 0.05 ? "" : x > 0 ? "+" : "-"}${tenths(Math.abs(x))} \u00b1 ${tenths(error)}`; // "+6.3 (plus or minus) 1.7"
+const inGames = (got) => `${plusMinus(got)} in ${thousands(got[0])}`; // "+6.3 (plus or minus) 1.7 in 178"
 
-/** What the promise rests on, in a sentence: what everybody got in real games who played these openings, and those who then played on like the set (two moves of it or more). */
+/**
+ * What the promise rests on, in a sentence: what everybody got in real games who played these openings, and those who then played at least
+ * one more move as the set does, and no other. The Openings tab says the same of each opening, in the same words (js/library.js).
+ */
 function realWords(parts) {
-  const all = gotIn(parts, "all who played it"), kept = gotIn(parts, "who then kept to the set for two moves or more"), one = parts.length < 2, name = one ? numbered(parts[0].move) : "these openings";
   if (!parts.some((o) => o["real games"])) return "";
+  const all = gotIn(parts, "all who played it"), kept = gotIn(parts, "who then kept to the set for one move or more"), one = parts.length < 2, name = one ? numbered(parts[0].move) : "these openings";
   if (!all) return ` Nobody has been seen to play ${name} in real games.`;
-  const score = all.points >= 2 * all.error ? "better than average" : all.points <= -2 * all.error ? "worse than average" : "about average";
-  const then = !kept ? "nobody has been seen to play on like this." : kept.n < PLAYED ? `the few who played on like this got ${plusMinus(kept)}, but that's only ${gamesOf(kept.n)}.` : `those who played on like this got ${plusMinus(kept)} (${gamesOf(kept.n)}).`;
-  return all.n < PLAYED ? ` There ${all.n === 1 ? "is" : "are"} only ${all.n} real ${all.n === 1 ? "game" : "games"} with ${name} (${plusMinus(all)}); ${then}`
-    : ` In real games ${name} by ${one ? "itself scores" : "themselves score"} ${score} (${plusMinus(all)}, ${gamesOf(all.n)}); ${then}`;
+  const then = kept ? `with at least one more move as here, and no other, ${inGames(kept)}: ${verdict(kept)}.` : "nobody has been seen to play on as here.";
+  return all[0] < PLAYED ? ` There ${all[0] === 1 ? "is only 1 real game" : `are only ${all[0]} real games`} with ${name} (${plusMinus(all)}); ${then}`
+    : ` In real games ${name}${one ? " by itself" : ""} brought ${verdict(all)} (${inGames(all)}); ${then}`;
 }
 
 /** What a group of openings brings, in a few sentences: no more than the study says. (Its points are a forecast for a 1900 against 2200 to 2500; that's said once, over all the sets, in index.js.) */

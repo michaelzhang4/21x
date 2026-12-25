@@ -2,7 +2,7 @@
   "v": 1,
   "id": "attack-b-d4",
   "title": "Black against 1.d4: the Englund Gambit",
-  "blurb": "You give the e-pawn on move one and open lines with ...f6. Then ...d5 and ...d4 chase White's pieces. All this comes up in 29 of 100 games as Black. The study expects 5.1 ± 0.6 points more than usual from 100 of them, 3.8 of those on Maia's word alone. In real games these openings by themselves score about average (+1.3 ± 0.6, 1,409 games); those who played on like this got +5.2 ± 2.1 (119 games).",
+  "blurb": "You give the e-pawn on move one and open lines with ...f6. Then ...d5 and ...d4 chase White's pieces. All this comes up in 29 of 100 games as Black. The study expects 5.1 ± 0.6 points more than usual from 100 of them, 3.8 of those on Maia's word alone. In real games these openings brought no clear gain (+1.3 ± 0.6 in 1,409); with at least one more move as here, and no other, +3.0 ± 1.7 in 192: no clear gain.",
   "group": "attack",
   "kind": "moves",
   "order": 8,

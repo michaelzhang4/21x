@@ -2,7 +2,7 @@
 // from the library that was there first (js/library.js), and the file itself (library/attack.json), move by move.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { attackLibrary } from "../tools/build-attack.js";
 import { IDEAS, MORE } from "../tools/attack-words.js";
 import { MOVES } from "../puzzles/tools/attack-words.js";
@@ -31,7 +31,7 @@ const study = () => ({
     openings: [
       { name: null, moves: ["e2e4", "d7d6", "d2d4"], "comes up": 10.04, brings: 0.26 },
       { name: "Sicilian: Wing Gambit, with the bishop", moves: ["e2e4", "c7c5", "b2b4"], "comes up": 40, brings: 3.26, error: 0.51,
-        "real games": { "all who played it": [3119, -0.5, 0.4], "who then kept to the set for two moves or more": [21, 6.4, 5.2] } },
+        "real games": { "all who played it": [3119, -0.5, 0.4], "who then kept to the set for one move or more": [28, 7.4, 4.8] } },
     ],
     tree: mine("e4", "e2e4", 100, 0, null, [
       his("c5", "c7c5", 40, mine("b4", "b2b4", 40, 2, 1, [
@@ -97,7 +97,7 @@ test("odds, words, and what rests on Maia's word alone", () => {
 });
 
 test("the trainer's own words are short, and for moves that can be played", () => {
-  attackLibrary(study()); // (it stops at a move that can't be played, in its own words and in the puzzles')
+  attackLibrary(study()); // (it stops at a move that can't be played, in these words and in the puzzles')
   for (const [text, most] of [...MORE.map(([, w]) => [w, 200]), ...IDEAS.map((o) => [o.idea, 160])]) {
     assert.ok(text.length <= most && /^[A-Z][^<>*_!]*\.$/.test(text), text); // (as much as there's room for under the board)
   }
@@ -108,7 +108,7 @@ test("the trainer's own words are short, and for moves that can be played", () =
 test("an opening says how often it comes up and what it brings", () => {
   const { w } = readAttack(make().library);
   assert.deepEqual(w.openings, [
-    { name: "Sicilian: Wing Gambit, with the bishop", moves: ["e2e4", "c7c5", "b2b4"], often: 40, brings: 3.3, error: 0.5, guess: 0.23, idea: "Lure the c-pawn away.", real: { all: [3119, -0.5, 0.4], kept: [21, 6.4, 5.2] } },
+    { name: "Sicilian: Wing Gambit, with the bishop", moves: ["e2e4", "c7c5", "b2b4"], often: 40, brings: 3.3, error: 0.5, guess: 0.23, idea: "Lure the c-pawn away.", real: { all: [3119, -0.5, 0.4], kept: [28, 7.4, 4.8] } },
     { name: "1.e4 d6 2.d4", moves: ["e2e4", "d7d6", "d2d4"], often: 10, brings: 0.3, error: null, guess: 0, idea: "" },
   ]);
   assert.equal(openingOf(w, ["e2e4", "c7c5", "b2b4", "e7e5"]).idea, "Lure the c-pawn away.");
@@ -116,20 +116,20 @@ test("an opening says how often it comes up and what it brings", () => {
   assert.deepEqual(w.games.map((g) => g.opening && g.opening.name), ["Sicilian: Wing Gambit, with the bishop", null, "1.e4 d6 2.d4"]);
 });
 
-test("what real games say of an opening, and no more than they say", () => {
-  const say = (all, kept) => realWords({ all, kept });
-  assert.equal(say([3119, -0.5, 0.4], [21, 6.4, 5.2]), "By itself the opening brought no clear gain in 3,119 real games (−0.5 ± 0.4 points per 100). " +
-    "What counts is what follows: the few who played two or more of the next moves as here got +6.4 ± 5.2, in 21 games, which is too few to be sure.");
-  assert.match(say([6037, -0.02, 0.3], [67, 10.8, 2.8]), /\(0\.0 ± 0\.3 points per 100\)\. What counts is what follows: the few .* got \+10\.8 ± 2\.8, in 67 games\.$/);
-  assert.match(say([7725, -0.3, 0.3], [11, 21.6, 7]), /in 11 games, which is too few to be sure\.$/, "however high the figure is");
-  assert.match(say([3040, 0.1, 0.5], [196, 5.5, 1.7]), /: those who played .* in 196 games\.$/);
-  assert.match(say([3040, 0.1, 0.5], [196, 1.5, 1.7]), /in 196 games: no clear gain\.$/);
-  assert.match(say([3097, 2, 0.5], [120, 6, 2]), /^Real games point the same way: \+2\.0 ± 0\.5 points per 100, over 3,097 of them\. Those who played/);
-  assert.match(say([3097, 2, 0.5], [120, -6, 2]), /of them\. But those who played .* got −6\.0 ± 2\.0, in 120 games\.$/);
-  assert.match(say([900, -2, 0.5], [4, 40, 12]), /brought less than usual in 900 real games.* In only 4 of them were two or more of the next moves played as here\.$/);
-  assert.match(say([900, -2, 0.5], null), /In none of them were two or more of the next moves played as here\.$/);
+test("what real games say of an opening, and no more than they say: a loss as plainly as a gain", () => {
+  const say = (all, kept) => realWords({ moves: ["e2e4", "c7c6", "b1c3"], real: { all, kept } }), then = (kept) => say([3000, 0.1, 0.5], kept).replace(/^.*?\)\. /, "");
+  assert.equal(say([7725, -0.3, 0.3], [147, -3, 1.9]), "By itself 2.Nc3 brought no clear gain in 7,725 real games (−0.3 ± 0.3 points per 100). " +
+    "Those who then played at least one more move as here, and no other, got −3.0 ± 1.9, in 147 games: no clear gain.");
+  assert.match(say([1076, 1.8, 0.8], null), /^By itself 2\.Nc3 brought a clear gain in 1,076 real games \(\+1\.8 ± 0\.8 points per 100\)\. None of them went on with at least one more move as here, and no other\.$/);
+  assert.match(say([900, -2, 0.5], null), /^By itself 2\.Nc3 brought a clear loss in 900 real games \(−2\.0 ± 0\.5 points per 100\)\. /);
+  assert.match(then([178, 6.3, 1.7]), /got \+6\.3 ± 1\.7, in 178 games: a clear gain\.$/);
+  assert.match(then([120, -6, 2]), /got −6\.0 ± 2\.0, in 120 games: a clear loss\.$/);
+  assert.match(then([62, 1.7, 3.1]), /in 62 games: no clear gain\.$/);
+  assert.match(then([28, 21.6, 7]), /got \+21\.6 ± 7\.0, in 28 games: too few to be sure\.$/, "however high the figure is");
+  assert.equal(then([2, -23.9, 16]), "Only 2 of them went on with at least one more move as here, and no other.");
   assert.equal(say([18, 2.6, 5.4], null), "There are hardly any real games to go by (18).");
-  assert.deepEqual([realWords(undefined), say(null, null)], ["", ""]);
+  assert.deepEqual([realWords({ moves: ["d2d4", "e7e5"] }), say(null, null)], ["", ""]);
+  assert.match(realWords({ moves: ["d2d4", "e7e5"], real: { all: [500, 1, 1], kept: null } }), /^By itself 1\.\.\.e5 brought/);
 });
 
 test("a line keeps its key when the study's figures change, so its progress isn't lost", () => {
@@ -151,6 +151,9 @@ test("the tool stops at moves that can't be right", () => {
   assert.throws(() => make(illegal), /b2b5 can't be played after 1\.e4 c5/);
   two.sets[0].tree.replies[1].then.replies[0].then.uci = "g1e2";
   assert.throws(() => make(two), /Two moves for one position/);
+  const old = study(); // (one from before the figure was in it: that nobody has counted mustn't read as if nobody had played on)
+  delete old.sets[0].openings[1]["real games"]["who then kept to the set for one move or more"];
+  assert.throws(() => make(old), /doesn't say what those got in real games who went on like it for one move or more: Sicilian/);
 });
 
 // ---------- in the trainer ----------
@@ -269,3 +272,12 @@ for (const [side, lib] of Object.entries(readAttack(file))) {
     }
   });
 }
+
+test("the puzzles' front pages say the same of real games as the openings' own pages", () => {
+  const folder = new URL("../puzzles/build/", import.meta.url), { w } = readAttack(file), claims = (text) => text.replaceAll("−", "-").match(/\d+\.[a-zA-Z]\w+|[-+]?\d+\.\d ± \d+\.\d|(no|a) clear (gain|loss)|too few to be sure/g).sort().join(", ");
+  const pages = readdirSync(folder).filter((f) => /^attack-w-e4-/.test(f)).map((f) => JSON.parse(readFileSync(new URL(f, folder), "utf8")));
+  assert.equal(pages.length, w.openings.length); // (as White there's a set for each opening; Black's openings share theirs, by his first move)
+  for (const own of w.openings.filter((o) => o.real.all[0] >= 100).map((o) => claims(realWords(o)))) { // ("-0.3 ± 0.3, -3.0 ± 1.9, 2.Nc3, no clear gain, no clear gain")
+    assert.equal(pages.filter((p) => claims(p.blurb.replace(/^.* In real games/, "")) === own).length, 1, own);
+  }
+});

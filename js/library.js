@@ -26,25 +26,30 @@ const startsWith = (moves, prefix) => prefix.every((m, i) => moves[i] === m);
 
 export const signed = (x) => (Math.abs(x) < 0.05 ? "0.0" : `${x < 0 ? "−" : "+"}${Math.abs(x).toFixed(1)}`);
 
-const PLAYED = 100; // real games: fewer of them say next to nothing (as in puzzles/tools/attack.js, whose words these are)
-const SOME = 30; // from here on, a figure of twice its error counts
+export const PLAYED = 100; // real games of an opening: fewer of them say next to nothing
+const SOME = 30; // those of them that went on as the lines do: from here on, a figure of twice its error counts
 const FEW = 10; // under that there's no point in giving one
+
 /**
- * What real games say of an attacking opening, in a sentence or two; "" if nobody has counted. real: { all, kept } as the tool has it:
- * [games, points, error] for all who played it, and for those who then played two or more of the next moves, and no others than these.
+ * What [games, points, error] from real games comes to: a loss is said as plainly as a gain, and what could be chance is neither. The
+ * puzzle sets' front pages (puzzles/tools/attack.js) say it in the same words.
  */
-export function realWords(real) {
+export const verdict = ([games, points, error]) =>
+  (games < SOME ? "too few to be sure" : Math.abs(points) < 2 * error ? "no clear gain" : points > 0 ? "a clear gain" : "a clear loss");
+
+/**
+ * What real games say of an attacking opening (one of a library's `openings`), in two sentences; "" if nobody has counted. real:
+ * { all, kept } as the tool has it: [games, points, error] for all who played it, and for those who then played at least one more move as
+ * the lines do, and no other. They're counted from the opening's own last move, and its page may stand further on, so that move is named.
+ */
+export function realWords({ moves, real }) {
   if (!real || !real.all) return "";
-  const { all, kept } = real, number = (n) => n.toLocaleString("en-GB"), figure = ([, brought, error]) => `${signed(brought)} ± ${error.toFixed(1)}`;
+  const { all, kept } = real, number = (n) => n.toLocaleString("en-GB"), figure = ([, points, error]) => `${signed(points)} ± ${error.toFixed(1)}`;
   if (all[0] < PLAYED) return `There are hardly any real games to go by (${all[0]}).`;
-  const isGood = all[1] >= 2 * all[2];
-  const first = isGood ? `Real games point the same way: ${figure(all)} points per 100, over ${number(all[0])} of them.`
-    : `By itself the opening brought ${all[1] <= -2 * all[2] ? "less than usual" : "no clear gain"} in ${number(all[0])} real games (${figure(all)} points per 100).`;
-  if (!kept || kept[0] < FEW) return `${first} In ${kept ? `only ${kept[0]}` : "none"} of them were two or more of the next moves played as here.`;
-  const [games, brought, error] = kept, few = games < PLAYED, sure = games >= SOME && Math.abs(brought) >= 2 * error;
-  const second = `${few ? "the few" : "those"} who played two or more of the next moves as here got ${figure(kept)}, in ${number(games)} games${
-    sure ? "" : few ? ", which is too few to be sure" : ": no clear gain"}.`;
-  return `${first} ${brought <= 0 ? "But " : isGood ? "" : "What counts is what follows: "}${brought > 0 && isGood ? second.charAt(0).toUpperCase() + second.slice(1) : second}`;
+  const more = "at least one more move as here, and no other";
+  return `By itself ${formatLine(moves, moves.length - 1)} brought ${verdict(all)} in ${number(all[0])} real games (${figure(all)} points per 100). ${
+    !kept || kept[0] < FEW ? `${kept ? `Only ${kept[0]}` : "None"} of them went on with ${more}.`
+      : `Those who then played ${more}, got ${figure(kept)}, in ${number(kept[0])} games: ${verdict(kept)}.`}`;
 }
 
 /** The opening of a library (one of its `openings`) that a line belongs to: the one that goes with it longest; or null. */

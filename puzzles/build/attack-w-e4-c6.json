@@ -2,7 +2,7 @@
   "v": 1,
   "id": "attack-w-e4-c6",
   "title": "White against the Caro-Kann: the von Hennig Gambit",
-  "blurb": "You let Black take on e4 and don't take back: your bishop comes to c4, and f3 opens a file towards f7. This comes up in 12 of 100 games as White. The study expects 3.8 ± 0.5 points more than usual from 100 of them, 1.5 of those on Maia's word alone. In real games 2.Nc3 by itself scores about average (-0.3 ± 0.3, 7,725 games); the few who played on like this got +21.6 ± 7.0, but that's only 11 games.",
+  "blurb": "You let Black take on e4 and don't take back: your bishop comes to c4, and f3 opens a file towards f7. This comes up in 12 of 100 games as White. The study expects 3.8 ± 0.5 points more than usual from 100 of them, 1.5 of those on Maia's word alone. In real games 2.Nc3 by itself brought no clear gain (-0.3 ± 0.3 in 7,725); with at least one more move as here, and no other, -3.0 ± 1.9 in 147: no clear gain.",
   "group": "attack",
   "kind": "moves",
   "order": 3,

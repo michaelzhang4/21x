@@ -172,17 +172,23 @@ test("as Black it's his first move that makes a set, and the rare ones go togeth
 test("a front page says what people got in real games, with the opening and with the set's next moves, and what rests on a forecast alone", () => {
   const page = (...got) => {
     const x = study();
-    x.sets[0].openings.forEach((o, i) => { if (got[i]) o["real games"] = { "all who played it": got[i][0], "who then kept to the set for two moves or more": got[i][1] || null }; });
+    x.sets[0].openings.forEach((o, i) => { if (got[i]) o["real games"] = { "all who played it": got[i][0], "who then kept to the set for one move or more": got[i][1] || null }; });
     return setsOf(x, got.length > 1 ? undefined : 3).sets.find((s) => got.length > 1 || s.id === "attack-w-e4-c5").blurb;
   };
-  assert.match(page([[3119, -0.5, 0.4], [21, 6.4, 5.2]]), /In real games 2\.b4 by itself scores about average \(-0\.5 \u00b1 0\.4, 3,119 games\); the few who played on like this got \+6\.4 \u00b1 5\.2, but that's only 21 games\.$/);
-  assert.match(page([[3000, 1.8, 0.6], [196, 5.5, 1.7]]), /better than average \(\+1\.8 \u00b1 0\.6, 3,000 games\); those who played on like this got \+5\.5 \u00b1 1\.7 \(196 games\)\.$/);
-  assert.match(page([[3000, -2, 0.5]]), /worse than average \(-2\.0 \u00b1 0\.5, 3,000 games\); nobody has been seen to play on like this\.$/);
+  assert.match(page([[3119, -0.5, 0.4], [28, 7.4, 4.8]]), / In real games 2\.b4 by itself brought no clear gain \(-0\.5 \u00b1 0\.4 in 3,119\); with at least one more move as here, and no other, \+7\.4 \u00b1 4\.8 in 28: too few to be sure\.$/);
+  assert.match(page([[3000, 1.8, 0.6], [178, 6.3, 1.7]]), /brought a clear gain \(\+1\.8 \u00b1 0\.6 in 3,000\); with .*, \+6\.3 \u00b1 1\.7 in 178: a clear gain\.$/);
+  assert.match(page([[3000, 0.1, 0.6], [147, -3, 1.9]]), /, -3\.0 \u00b1 1\.9 in 147: no clear gain\.$/);
+  assert.match(page([[3000, 0.1, 0.6], [147, -6, 2]]), /, -6\.0 \u00b1 2\.0 in 147: a clear loss\.$/); // (said as plainly as a gain)
+  assert.match(page([[3000, -2, 0.5]]), /brought a clear loss \(-2\.0 \u00b1 0\.5 in 3,000\); nobody has been seen to play on as here\.$/);
   assert.match(page([[18, 0.04, 5.4]]), /There are only 18 real games with 2\.b4 \(0\.0 \u00b1 5\.4\); nobody has been seen/);
+  assert.match(page([[1, 3, 5]]), /There is only 1 real game with 2\.b4 \(/);
   assert.match(page([null]), /Nobody has been seen to play 2\.b4 in real games\.$/);
   assert.doesNotMatch(page(null), /real games/); // (nobody has counted them)
   // The games of several openings are taken together: 500 x 3 and 700 x -2 make 0.1 for each of the 1,200.
-  assert.match(page([[500, 3, 0.4], [10, 4, 6]], [[700, -2, 0.4], [30, 8, 2]]), /these openings by themselves score about average \(\+0\.1 \u00b1 0\.3, 1,200 games\); the few who played on like this got \+7\.0 \u00b1 2\.1, but that's only 40 games\.$/);
+  assert.match(page([[500, 3, 0.4], [10, 4, 6]], [[700, -2, 0.4], [30, 8, 2]]), /In real games these openings brought no clear gain \(\+0\.1 \u00b1 0\.3 in 1,200\); with .*, \+7\.0 \u00b1 2\.1 in 40: a clear gain\.$/);
+  const old = study(); // (one from before the figure was in it: that nobody has counted mustn't read as if nobody had played on)
+  old.sets[0].openings[0]["real games"] = { "all who played it": [3000, 1, 1] };
+  assert.throws(() => setsOf(old, 3), /doesn't say what those got in real games who then kept to the set for one move or more/);
   const half = study({ a3: { guessed: true } }), [, wing] = setsOf(half, 3).sets;
   assert.match(wing.blurb, /, \d\.\d of those on Maia's word alone, mostly for 3\.a3\./);
 });

@@ -20,7 +20,8 @@
 // openings: [{ name, moves, often (in a hundred games), brings, error (null: not played out), guess (the part of it that rests on Maia's
 // word alone, 0 to 1), idea, real? }].
 // real: { all, kept }, what real games against 2150 to 2600s say: [games, points in a hundred of them over what the ratings promise, its
-// error] for all who played the opening, and for those of them who then played nothing but the study's moves, two or more (null: nobody).
+// error] for all who played the opening, and for those of them who then played at least one more of the study's moves, and no other
+// (null: nobody).
 // In the tree his moves have p (how likely a 2350 is to play them), yours w (why, in words) and f (1: next to no real games with it).
 // A line ends with end: { id, no, name, joins? (the id of the line it runs into) }.
 import { createHash } from "node:crypto";
@@ -143,6 +144,12 @@ function byPlace(list, movesOf, wordsOf) {
   }));
 }
 
+/** What real games say of an opening: { all, kept } (see the top). */
+function realOf({ "all who played it": all, "who then kept to the set for one move or more": kept }, name) {
+  if (kept === undefined) throw new Error(`The study doesn't say what those got in real games who went on like it for one move or more: ${name}`);
+  return { all, kept };
+}
+
 /** One set of the study as a library to learn from, and what there is to say about it: { set, said }. */
 function setOf({ side, numbers, openings, tree }, { positions, why, ideas }) {
   const spots = spotsOf(tree), lines = inOrder(linesOf(spots, positions), spots), root = { c: [] }, plain = []; // (plain: moves nobody has written about)
@@ -156,7 +163,7 @@ function setOf({ side, numbers, openings, tree }, { positions, why, ideas }) {
     return {
       name: o.name || formatLine(o.moves), moves: o.moves, often: round(o["comes up"], 1), brings: round(o.brings, 1), error: o.error === null || o.error === undefined ? null : round(o.error, 1),
       guess: all > 0 ? round(Math.min(1, Math.max(0, sum(own.filter((s) => s.node["maia only"])) / all)), 2) : 0, idea,
-      ...(o["real games"] ? { real: { all: o["real games"]["all who played it"], kept: o["real games"]["who then kept to the set for two moves or more"] || null } } : {}),
+      ...(o["real games"] ? { real: realOf(o["real games"], o.name || formatLine(o.moves)) } : {}),
     };
   }).sort((a, b) => b.often * b.brings - a.often * a.brings);
   const openingOf = (moves) => parts.filter((o) => beginsWith(moves, o.moves)).sort((a, b) => b.moves.length - a.moves.length)[0];
