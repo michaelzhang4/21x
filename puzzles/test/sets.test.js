@@ -63,6 +63,15 @@ test("the same position twice counts as one: the longer line stays, in the first
   assert.equal(withoutDoubles(items({ id: "a", puzzles: [mate(0), counters] })).length, 1, "the move counters don't matter");
 });
 
+test("the same position after another last move is another puzzle", () => {
+  // After 1.e4 e5 2.Bc4 it's Black's move: what he plays then is played for you, and makes the puzzle.
+  const fen = "rnbqkbnr/pppp1ppp/8/4p3/2B1P3/8/PPPP1PPP/RNBQK1NR b KQkq - 1 2", puzzles = (...list) => list.map(([id, moves, setup]) => ({ id, fen, moves, ...(setup ? { setup } : {}) }));
+  const left = (...list) => withoutDoubles(items({ id: "a", puzzles: puzzles(...list) })).map((x) => x.puzzle.id);
+  assert.deepEqual(left(["nf6", "g8f6 d2d4", 1], ["nc6", "b8c6 d2d4", 1]), ["nf6", "nc6"]);
+  assert.deepEqual(left(["short", "g8f6 d2d4", 1], ["nc6", "b8c6 d2d4", 1], ["long", "g8f6 d2d4 e5d4 d1e2", 1]), ["long", "nc6"], "after the same one it's the same puzzle, and the longer line stays");
+  assert.deepEqual(left(["short", "g8f6"], ["long", "b8c6 d2d4 e5d4"]), ["long"], "nothing is played for you: it's one position to solve, whatever the line");
+});
+
 test("a pool of several sets", async () => {
   const { sets } = world(raws()), { items: pool, all, gone } = await sets.pool(["alpha", "beta", "alpha"]);
   assert.deepEqual([pool.length, all, gone], [7, 9, []]);

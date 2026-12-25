@@ -10,7 +10,7 @@ import { BUILD } from "./sets.js";
 
 const GROUPS = [
   { id: "openings", title: "Your openings", blurb: "Tactics from the positions your openings lead to, a set for each of them." },
-  { id: "attack", title: "Attack the king", blurb: "Sacrifices and attacks, as White and as Black." },
+  { id: "attack", title: "Attacking openings", blurb: "Give something up and attack early. The study picked these by the points it expects from them for a 1900 against 2200 to 2500, not by what an engine thinks of them." },
   { id: "lessons", title: "From the lessons", blurb: "The positions of the course: what would you play?" },
   { id: "woodpecker", title: "The Woodpecker Method", blurb: "One set, solved over and over, faster each time." },
   { id: "drills", title: "Opening lines", blurb: "Lines to know by heart, from the first move." },

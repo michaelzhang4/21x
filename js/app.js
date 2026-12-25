@@ -6,10 +6,11 @@
 // which lives in coach/app/ and puzzles/app/ and shares the engines, the settings, dialogs and tabs from here (see "The
 // course" below). An address with a # is one of the course's screens; without one the app is on show.
 //
-// A game is played in one of three modes: "play" (against Maia), or with a game from the opening
+// A game is played in one of four modes: "play" (against Maia), or with a game from the opening
 // library, "train" (the app plays the game's moves for the other side and an arrow shows yours;
-// other moves aren't accepted) and "test" (you play from memory; the other side keeps to the game
-// until you leave it, then Maia plays on).
+// other moves aren't accepted), "test" (you play from memory; the other side keeps to the game
+// until you leave it, then Maia plays on) and "on" (from the end of a line that stops before the
+// game is over, against Maia; it isn't counted in your record).
 import {
   BLACK, WHITE, PAWN, KNIGHT, BISHOP, ROOK, QUEEN, CAPTURE, CASTLE, PROMOTION,
   Position, gameResult, moveToUci, parseSquare, toPgn,
@@ -18,9 +19,9 @@ import { BoardView, pieceClass } from "./board.js";
 import { LEVELS, MODEL_BYTES } from "./config.js";
 import { keepMaia } from "./kept.js";
 import {
-  LIBRARY_URL, LIBRARY_ELO, readLibrary, choicesAt, parentBranch, formatLine, bookAnalysis, recordTest,
-  recordTraining, isLearned, isDue, nextNew, dueGames, today, addDays, allGames, searchGames, lineEnd,
-  moveWords, positionIndex, studyMoves,
+  LIBRARY_URL, LIBRARY_ELO, ATTACK_URL, readLibrary, readAttack, choicesAt, branchFrom, parentBranch, formatLine,
+  bookAnalysis, recordTest, recordTraining, isLearned, isDue, nextNew, dueGames, today, addDays, allGames, partOf,
+  openingOf, notesOn, signed, realWords, searchGames, lineEnd, moveWords, positionIndex, studyMoves, backupOf, readBackup, restoreInto,
 } from "./library.js";
 import { Stockfish, toWhite, formatScore, judge, GLYPHS, stored, store as keepAnalysis } from "./analysis.js";
 
@@ -29,6 +30,7 @@ const STORE_KEY = "maia-offline/v1";
 const DEFAULT_SETTINGS = {
   level: 1200, color: "random", style: "human", dots: true, sound: true, theme: "wood",
   trainSide: "b", trainLevel: 2500,
+  trainSet: "library", attackSide: "w", // the part of the Openings tab on show, and your colour in the attacking openings
 };
 
 // ---------- Saved state ----------
@@ -42,9 +44,11 @@ function readStore(text) {
   if (!LEVELS.includes(settings.level)) settings.level = DEFAULT_SETTINGS.level;
   if (!LEVELS.includes(settings.trainLevel)) settings.trainLevel = DEFAULT_SETTINGS.trainLevel;
   if (!["w", "b"].includes(settings.trainSide)) settings.trainSide = DEFAULT_SETTINGS.trainSide;
+  if (!["library", "attack"].includes(settings.trainSet)) settings.trainSet = DEFAULT_SETTINGS.trainSet;
+  if (!["w", "b"].includes(settings.attackSide)) settings.attackSide = DEFAULT_SETTINGS.attackSide;
   return {
     settings, stats: s.stats || {}, game: s.game || null,
-    progress: s.progress || {}, // opening library: "b:g012" -> { trained, tests, passed, streak, due, ... }
+    progress: s.progress || {}, // the trainer: "b:g012" -> { trained, tests, passed, streak, due, ... } ("w:a1b2c3d4" in the attacking openings)
     lines: s.lines || {},       // your names and changes, and your own games (see allGames in library.js)
     sandbox: s.sandbox || [],   // the moves on the sandbox's board
   };
@@ -98,6 +102,8 @@ const playerColor = () => (game().color === "w" ? WHITE : BLACK);
 const mode = () => (game() && game().mode) || "play";
 const training = () => mode() === "train" || mode() === "test";
 const onBook = () => training() && !game().offBook;
+/** The part of the trainer that the game on the board is from (see "Opening library" below). */
+const gamePart = (g = game()) => (g && g.lineKey ? partOf(g.lineKey, store.lines) : "");
 /** The library game's next move while the player is still on its line, else null. */
 function bookMove() {
   const g = game();
@@ -107,8 +113,8 @@ function bookMove() {
 const botName = () => `Maia ${game().level}`;
 /** A training game's name (games saved before names existed only have their number). */
 const lineTitle = (g = game()) => g.lineName || (g.lineNo ? `Game #${g.lineNo}` : "Your game");
-/** Who the player is up against: the library game while on its line, else Maia. */
-const opponentName = () => (onBook() ? lineTitle() : botName());
+/** Who the player is up against: while on its line the library game (or whoever an attacking line is made for), else Maia. */
+const opponentName = () => (!onBook() ? botName() : gamePart() ? "A player of 2200 to 2500" : lineTitle());
 const playerToMove = () => !!game() && !game().result && live().turn === playerColor();
 
 function rebuild() {
@@ -319,7 +325,7 @@ function startGame(level, colorChoice) {
 }
 
 /** Train or test a game: entry is one of games() (or the same shape). */
-function startLine(entry, kind, side = settings.trainSide) {
+function startLine(entry, kind, side = sideOf(entry.part)) {
   cancelThinking();
   store.game = {
     mode: kind, level: settings.trainLevel, color: side, moves: [], line: entry.moves.slice(),
@@ -341,8 +347,24 @@ function startLine(entry, kind, side = settings.trainSide) {
 function restartLine(kind) {
   const g = game();
   const [side, key] = g.lineKey.split(":");
-  const entry = games().find((x) => x.key === key) || { moves: g.line, no: g.lineNo, name: g.lineName, key };
+  const entry = gameByKey(key, gamePart(g)) || { moves: g.line, no: g.lineNo, name: g.lineName, key };
   startLine(entry, kind, side);
+}
+
+/** The line is over, but the game isn't: play it on against Maia. */
+function playOn() {
+  const g = game(), from = g.from || g.line;
+  cancelThinking();
+  store.game = {
+    mode: "on", level: settings.trainLevel, color: g.color, moves: from.slice(), from, lineNo: g.lineNo, lineName: g.lineName, lineKey: g.lineKey,
+    result: null, recorded: true, started: new Date().toISOString(), // (recorded: there's nothing to count)
+  };
+  flipped = false;
+  resultHidden = false;
+  rebuild();
+  save();
+  showGame();
+  maybeBotMove();
 }
 
 function playMove(m, byBot) {
@@ -425,7 +447,7 @@ async function onUserMove(from, to, { dragged }) {
       save();
       renderBoard();
       sound("wrong");
-      toast(`Not this one: the game plays ${expectedSan}.`);
+      toast(`Not this one: the ${gamePart() ? "line goes" : "game plays"} ${expectedSan}.`);
       return;
     }
     // Test: off the line from here on, and Maia plays on.
@@ -433,7 +455,7 @@ async function onUserMove(from, to, { dragged }) {
     const at = `${n}${pos.turn === BLACK ? "..." : "."}`;
     g.offBook = { ply: g.moves.length, played: moveToUci(move), expected };
     if (!g.slip) g.slip = { ...g.offBook, playedSan: at + pos.san(move), expectedSan: at + expectedSan };
-    toast(`Off the line: the game plays ${expectedSan}. ${botName()} plays on.`, { label: "Take back", fn: takeBack });
+    toast(`Off the line: ${gamePart() ? "it goes" : "the game plays"} ${expectedSan}. ${botName()} plays on.`, { label: "Take back", fn: takeBack });
   }
   playMove({ ...move, dragged }, false);
 }
@@ -473,6 +495,7 @@ function orientation() {
 }
 
 function render(animate) {
+  renderNote(); // (first: the board makes room for it)
   renderBoard(animate);
   renderPlayers();
   renderMoves();
@@ -544,6 +567,26 @@ function renderPlayers() {
   }
   $("game-title").textContent = mode() === "train" ? `Train · ${lineTitle()}` : mode() === "test" ? `Test · ${lineTitle()}` : `vs ${botName()}`;
 }
+
+/** Under the board while an attacking line is trained: how likely his last move was, and what yours is for (the one to play, or that was played there). */
+function renderNote() {
+  const g = game(), lib = mode() === "train" ? libOf(gamePart()) : null, notes = lib && lib.openings.length ? notesOn(lib, g.line) : [], el = $("line-note");
+  el.hidden = !notes.length;
+  $("game").classList.toggle("noted", !el.hidden);
+  if (el.hidden) return;
+  const ply = viewPly ?? positions.length - 1, first = g.color === "w" ? 0 : 1, here = ply % 2 === first && ply < g.line.length;
+  const i = here ? ply : ply % 2 === first ? ply - 2 : ply - 1; // your move: the one to play, or else your last
+  const at = (j) => { const pos = positions[j], m = pos && g.line[j] && pos.moveFromUci(g.line[j]); return m ? `${Math.floor(j / 2) + 1}${j % 2 ? "..." : "."}${pos.san(m)}` : ""; };
+  const opening = openingOf(lib, g.line), move = at(i), note = notes[i] || {}, his = notes[i - 1] ? at(i - 1) : "";
+  // The first move is where the line introduces itself.
+  const start = i <= first && opening && opening.idea;
+  const text = start ? `<b>${esc(opening.name)}</b> ${esc(opening.idea)}` : move ? `<b>${move}</b> ${esc(note.why || "")}` : "";
+  el.innerHTML = `${note.forecast && !start ? FORECAST : ""}${his ? `<span class="his">${his}: ${oddsText(notes[i - 1].p)}</span>` : ""}<span>${text}</span>`;
+  el.scrollTop = 0;
+}
+const FORECAST = '<span class="tag">forecast only</span>';
+/** How many play a move, of those it's asked of. */
+const oddsText = (p) => (p >= 0.995 ? "everybody plays it" : p >= 0.01 ? `${Math.round(100 * p)} in 100 play it` : "hardly anybody plays it");
 
 function startHint() {
   const g = game();
@@ -624,24 +667,24 @@ function progressLine(key) {
   return bits.join(" · ");
 }
 
-/** What to do after a passed test: the next review if one's due, else the next new game. */
+/** What to do after a passed test: the next review if one's due, else the next new game (of the same part of the trainer). */
 function nextAction() {
-  const all = games();
-  const due = dueGames(all, store.progress, settings.trainSide);
+  const part = gamePart(), all = games(part);
+  const due = dueGames(all, store.progress, sideOf(part));
   if (due.length) return ["review", "Review next"];
-  const n = nextNew(all, store.progress, settings.trainSide);
+  const n = nextNew(all, store.progress, sideOf(part));
   return n ? ["learn", "Learn next"] : null;
 }
 
-/** The result card: { title, reason, record, actions: [[action, label]] } (the first is the main one). */
+/** The result card: { title, reason, record, actions: [[action, label]], on } (the first is the main one; on: the game isn't over, and can be played on). */
 function resultText() {
-  const g = game();
+  const g = game(), on = g.result.result === "*";
   if (g.mode === "train") {
     return {
       title: `${lineTitle(g)}: done`,
       reason: g.slips ? `${g.slips} wrong ${g.slips === 1 ? "try" : "tries"} on the way` : "Every move right",
       record: progressLine(g.lineKey),
-      actions: [["test", "Test it"], ["train", "Train again"]],
+      actions: [["test", "Test it"], ["train", "Train again"]], on,
     };
   }
   if (g.mode === "test") {
@@ -651,21 +694,23 @@ function resultText() {
         title: `You know ${lineTitle(g)}!`,
         reason: `Played from memory to the end. Next review ${whenText(p && p.due)}.`,
         record: progressLine(g.lineKey),
-        actions: [nextAction() || ["library", "Library"], ["test", "Test again"]],
+        actions: [nextAction() || ["library", "Library"], ["test", "Test again"]], on,
       };
     }
+    const part = gamePart(g);
     if (!g.slip) {
-      return { title: "Test stopped", reason: "Before the end of the game", record: progressLine(g.lineKey), actions: [["train", "Train it"], ["test", "Test again"]] };
+      return { title: "Test stopped", reason: `Before the end of the ${part ? "line" : "game"}`, record: progressLine(g.lineKey), actions: [["train", "Train it"], ["test", "Test again"]] };
     }
-    const o = outcomeText();
+    const o = outcomeText(), why = part ? (notesOn(libOf(part), g.line)[g.slip.ply] || {}).why : "";
     return {
       title: o.title,
       reason: o.reason,
-      record: `You left the line with ${g.slip.playedSan}; the game plays ${g.slip.expectedSan}.`,
+      record: `You left the line with ${g.slip.playedSan}; ${part ? "it goes" : "the game plays"} ${g.slip.expectedSan}.${why ? ` ${why}` : ""}`,
       actions: [["train", "Train it"], ["test", "Test again"]],
     };
   }
   const o = outcomeText();
+  if (g.mode === "on") return { ...o, record: `Played on from the end of ${lineTitle(g)}.`, actions: [["on", "Play it on again"], ["library", "Library"]] };
   return { ...o, record: `Your record vs ${botName()}: ${recordLine(g.level)}`, actions: [["rematch", "Play again"], ["home", "New opponent"]] };
 }
 
@@ -685,7 +730,8 @@ function renderResult() {
   $("result-reason").textContent = t.reason;
   $("result-record").textContent = t.record || "";
   $("result-main").innerHTML = t.actions.map(([act, label], i) =>
-    `<button type="button" data-act="${act}"${i === 0 ? ' class="primary"' : ""}>${label}</button>`).join("");
+    `<button type="button" data-act="${act}"${i === 0 ? ' class="primary"' : ""}>${label}</button>`).join("") +
+    (t.on ? `<button type="button" class="wide" data-act="on">Play on against Maia ${settings.trainLevel}</button>` : "");
   const small = [...(training() ? [["library", "Library"]] : []), ["analyse", "Analyse"], ["pgn", "Copy PGN"], ["close", "See the board"]];
   $("result-small").innerHTML = small.map(([act, label]) => `<button type="button" class="link" data-act="${act}">${label}</button>`).join("");
 }
@@ -707,29 +753,42 @@ function announce(text) {
 
 // ---------- Opening library ----------
 
-let library = null;
-let libraryLoading = null;
-let libraryError = "";
-let browsePath = []; // the branch point being looked at
+// The Openings tab has two parts with a switch between them, each with games, studies and progress of its own: the library that was
+// there first, and the attacking openings, which have other lines for White than for Black. So there are three lists, and what's called
+// a part in the code is one of those: "" (the library), "w" or "b" (the attacking openings, by your colour).
+
+let library = null, attack = null; // (attack: { w, b })
+const SETS = { // the files, by settings.trainSet
+  library: { url: LIBRARY_URL, read: (data) => { library = readLibrary(data); }, parts: [""], loading: null, error: "" },
+  attack: { url: ATTACK_URL, read: (data) => { attack = readAttack(data); }, parts: ["w", "b"], loading: null, error: "" },
+};
+const paths = { "": [], w: [], b: [] }; // the branch point being looked at, in each part
 let libraryFilter = "all"; // all | mine | learned | due | new
 let librarySearch = "";
 let sheetGame = null; // the game in the line sheet
 
-function ensureLibrary() {
-  if (library) return Promise.resolve(library);
-  if (!libraryLoading) {
-    libraryLoading = fetch(LIBRARY_URL)
-      .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-      .then((data) => { library = readLibrary(data); libraryError = ""; invalidateStudies(); return library; })
-      .catch((err) => { libraryLoading = null; libraryError = (err && err.message) || String(err); throw err; });
-  }
-  return libraryLoading;
+/** Fetch a file of openings; a second call gives the same promise, unless it has failed. */
+function ensureSet(name) {
+  const set = SETS[name];
+  set.loading ||= fetch(set.url)
+    .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+    .then((data) => { set.read(data); set.error = ""; invalidateStudies(); })
+    .catch((err) => { set.loading = null; set.error = (err && err.message) || String(err); throw err; });
+  return set.loading;
 }
+const forgetErrors = () => { for (const set of Object.values(SETS)) set.error = ""; };
+
+/** The part on show, its library (null: not here yet) and your colour in it. */
+const partOn = () => (settings.trainSet === "attack" ? settings.attackSide : "");
+const libOf = (part) => (part ? attack && attack[part] : library) || null;
+const sideOf = (part) => part || settings.trainSide;
+const colour = (side) => (side === "w" ? "White" : "Black");
 
 /** Every game to learn: your own, then the library's with your names and changes (library.js). */
-const games = () => allGames(library, store.lines);
-const gameByKey = (key) => games().find((g) => g.key === key) || null;
-const progressOf = (x, side = settings.trainSide) => store.progress[`${side}:${x.key}`];
+const games = (part = partOn()) => allGames(libOf(part), store.lines, part);
+const gameByKey = (key, part = partOn()) => games(part).find((g) => g.key === key) || null;
+const progressAt = (key, part) => store.progress[`${sideOf(part)}:${key}`];
+const progressOf = (x) => progressAt(x.key, x.part);
 const resetProgress = (key) => { delete store.progress[`b:${key}`]; delete store.progress[`w:${key}`]; };
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -749,18 +808,31 @@ function endOf(g) {
   return endCache.get(k);
 }
 
+/** How far you are in some parts together: { all, learned, due }. */
+function countIn(parts) {
+  const out = { all: 0, learned: 0, due: 0 };
+  for (const part of parts) for (const x of games(part)) {
+    const p = progressOf(x);
+    out.all++;
+    if (isLearned(p)) out.learned++;
+    if (isDue(p)) out.due++;
+  }
+  return out;
+}
+
 function renderTrainerCard() {
   const el = $("open-library");
-  const side = settings.trainSide;
+  const part = partOn(), side = sideOf(part), lib = libOf(part), set = SETS[settings.trainSet];
   const icon = `<span class="piece ${side === "b" ? "bk" : "wk"}" style="position:static;width:36px;height:36px"></span>`;
-  if (!library) {
-    el.innerHTML = `${icon}<span><b>Opening library</b><small>${libraryError ? "Couldn't load it. Tap to try again." : "Loading…"}</small></span>`;
+  if (!lib) {
+    const text = set.parts.some(libOf) ? `No lines for ${colour(side)} yet` : set.error ? "Couldn't load it. Tap to try again." : "Loading…";
+    el.innerHTML = `${icon}<span><b>${part ? "Attacking openings" : "Opening library"}</b><small>${text}</small></span>`;
     return;
   }
-  const all = games();
-  const learned = all.filter((x) => isLearned(progressOf(x))).length;
-  const due = dueGames(all, store.progress, side).length;
-  el.innerHTML = `${icon}<span><b>${esc(library.name)}</b><small>${plural(all.length, "game")} · ${learned} learned${due ? ` · ${due} to review` : ""}</small></span>`;
+  const { all, learned, due } = countIn([part]);
+  const elsewhere = countIn(["", "w", "b"].filter((p) => p !== part && libOf(p))).due; // (they come back by the day, so it's worth saying)
+  el.innerHTML = `${icon}<span><b>${esc(lib.name)}</b><small>${part ? `${plural(all, "line")} as ${colour(part)}` : plural(all, "game")} · ${learned} learned${due ? ` · ${due} to review` : ""}</small>` +
+    `${elsewhere ? `<small>${elsewhere} to review in ${part ? "the other openings" : "the attacking openings"}</small>` : ""}</span>`;
 }
 
 const SCREENS = { home: "play", library: "openings", game: "", editor: "" }; // each with its tab, if it shows the tabs
@@ -768,6 +840,7 @@ const setScreen = (id) => { for (const s of Object.keys(SCREENS)) $(s).hidden = 
 
 function showScreen(id) {
   leaveCourse();
+  if ($("toast").querySelector("button")) toast(""); // (Take back and the like belong to the screen that's left)
   setScreen(id);
   showTabs(SCREENS[id]);
 }
@@ -775,43 +848,71 @@ function showScreen(id) {
 function showLibrary() {
   showScreen("library");
   renderLibrary();
-  if (!library) ensureLibrary().then(renderLibrary, renderLibrary);
+  for (const name of Object.keys(SETS)) if (!SETS[name].parts.some(libOf)) ensureSet(name).then(renderLibrary, renderLibrary);
   window.scrollTo(0, 0);
+}
+
+/** Show a part from now on. */
+function showPart(part) {
+  settings.trainSet = part ? "attack" : "library";
+  if (part) settings.attackSide = part;
+  save();
+}
+
+/** The Openings tab, at the part that the game on the board is from. */
+function showItsLibrary() {
+  showPart(gamePart());
+  showLibrary();
 }
 
 function renderLibrary() {
   if ($("library").hidden) return;
-  const side = settings.trainSide;
+  const part = partOn(), side = sideOf(part), lib = libOf(part), one = part ? "line" : "game", set = SETS[settings.trainSet];
+  for (const b of $("train-set").querySelectorAll("button")) {
+    const { error, parts } = SETS[b.dataset.set], n = parts.some(libOf) ? countIn(parts) : null;
+    b.setAttribute("aria-checked", String(b.dataset.set === settings.trainSet));
+    b.querySelector("small").innerHTML = n ? `${n.learned} of ${n.all} learned${n.due ? ` · <span class="due">${n.due} due</span>` : ""}` : error ? "couldn't be loaded" : "loading…";
+  }
   for (const b of $("train-side").querySelectorAll("button")) b.setAttribute("aria-checked", String(b.dataset.side === side));
   for (const b of $("filters").querySelectorAll("button")) b.setAttribute("aria-checked", String(b.dataset.filter === libraryFilter));
   $("train-level").innerHTML = LEVELS.map((lv) => `<option value="${lv}"${lv === settings.trainLevel ? " selected" : ""}>Maia ${lv}</option>`).join("");
+  $("list-title").textContent = part ? "Lines" : "Games";
+  $("search").placeholder = `Search names and moves (e.g. ${part ? "gambit" : "Maroczy"}, Nc6, #12)`;
   if ($("search").value !== librarySearch) $("search").value = librarySearch;
-  if (!library) {
-    $("library-summary").textContent = libraryError ? `Couldn't load the library (${libraryError}).` : "Loading the library…";
-    $("learn-next").hidden = true;
-    $("review-due").hidden = true;
-    $("browse").innerHTML = "";
-    $("browse-path").innerHTML = "";
+  if (!lib) {
+    const loaded = set.parts.some(libOf); // (there may be lines for the other colour only)
+    $("library-title").textContent = part ? "Attacking openings" : "Opening trainer";
+    $("library-summary").textContent = loaded ? `There are no lines for ${colour(side)} yet.` : set.error ? `Couldn't load the openings (${set.error}).` : "Loading the openings…";
+    for (const id of ["learn-next", "review-due"]) $(id).hidden = true;
+    for (const id of ["browse", "browse-path", "browse-idea", "library-about"]) $(id).innerHTML = "";
     return;
   }
-  const all = games();
+  const all = games(part);
   const day = today();
   const learned = all.filter((x) => isLearned(progressOf(x)));
   const due = dueGames(all, store.progress, side, day);
   const fresh = nextNew(all, store.progress, side);
   const newToday = learned.filter((x) => progressOf(x).learned === day).length;
   const own = all.filter((x) => x.custom).length;
-  $("library-title").textContent = library.name;
-  $("library-summary").textContent = `${plural(all.length, "game")}${own ? ` (${own} yours)` : ""} · ${learned.length} learned · ${newToday} new today`;
+  $("library-title").textContent = lib.name;
+  $("library-summary").textContent = `${plural(all.length, one)}${part ? ` as ${colour(side)}` : ""}${own ? ` (${own} yours)` : ""} · ${learned.length} learned · ${newToday} new today`;
   const learn = $("learn-next");
   learn.hidden = false;
   learn.disabled = !fresh;
-  learn.innerHTML = fresh ? `<b>Learn: ${esc(fresh.name)}</b><small>${formatLine(fresh.moves, 0, 10)} …</small>` : "<b>Every game learned</b>";
+  learn.innerHTML = fresh ? `<b>Learn: ${esc(fresh.name)}</b><small>${formatLine(fresh.moves, 0, part ? undefined : 10)}${part ? "" : " …"}</small>` : `<b>Every ${one} learned</b>`;
   const review = $("review-due");
   review.hidden = !due.length;
-  if (due.length) review.innerHTML = `<b>Review ${plural(due.length, "game")}</b><small>Next: ${esc(due[0].name)}, from memory</small>`;
+  if (due.length) review.innerHTML = `<b>Review ${plural(due.length, one)}</b><small>Next: ${esc(due[0].name)}, from memory</small>`;
   renderBrowse();
-  $("library-about").textContent = `White is ${library.white}. Black is ${library.black}. Made ${library.made}.`;
+  $("library-about").textContent = part ? aboutAttack(lib) : `White is ${lib.white}. Black is ${lib.black}. Made ${lib.made}.`;
+}
+
+/** What the attacking openings are, and what they bring. */
+function aboutAttack(lib) {
+  const { measured: m, side, made, draft } = lib, points = m && `${m[0].toFixed(1)} points per 100 games as ${colour(side)}, give or take ${m[1].toFixed(1)}`;
+  return `The line that brings most comes first: how often it comes up, times how much better you score. ${m ? `Knowing them all brings about ${points}. ` : ""}` +
+    `That's a forecast, for somebody rated 1900 against players of 2200 to 2500 and compared with ordinary moves; the odds of their moves are those of that level. ` +
+    `An opening's points count all the study's lines in it, and these are the ones that matter most. “Forecast only” marks moves with next to no real games: there it's Maia's word alone. ${draft ? "These lines are a draft. " : ""}Made ${made}.`;
 }
 
 function gameStatus(x) {
@@ -823,49 +924,90 @@ function gameStatus(x) {
 }
 
 function resultShort(g) {
-  const end = endOf(g);
-  return `${end ? end.result.replace("1/2-1/2", "½–½") : "stops"} in ${Math.ceil(g.moves.length / 2)} moves`;
+  const end = endOf(g), n = plural(Math.ceil(g.moves.length / 2), "move");
+  return end ? `${end.result.replace("1/2-1/2", "½–½")} in ${n}` : g.part ? n : `stops in ${n}`;
 }
 
 const tags = (g) => (g.custom ? '<span class="tag mine">yours</span>' : g.edited ? '<span class="tag edited">edited</span>' : "");
 
-/** The games: by White's choices (all, no search), or as a list (a filter or a search). */
+/** The games: by the other side's choices (all, no search), or as a list (a filter or a search). */
 function renderBrowse() {
+  const part = partOn(), lib = libOf(part), path = paths[part];
+  $("browse-idea").innerHTML = "";
   if (libraryFilter !== "all" || librarySearch.trim()) { renderGameList(); return; }
-  if (!library) return;
-  $("browse-path").innerHTML = !browsePath.length
+  if (!lib) return;
+  if (part && !path.length) { renderOpenings(lib); return; }
+  $("browse-path").innerHTML = !path.length
     ? `<span>White's first moves, and how often Maia 2500 plays each</span>`
-    : `<button type="button" data-up>‹ Back</button><span>${formatLine(browsePath)}</span>`;
-  const whiteChoice = browsePath.length % 2 === 0;
-  $("browse").innerHTML = choicesAt(library, browsePath).map((c, i) => {
-    const pct = whiteChoice && c.p !== undefined ? pctText(c.p) : "";
-    if (c.end) {
-      const g = gameByKey(c.games[0].key);
-      const named = g.name !== `Game #${g.no}` ? `${esc(g.name)} · ` : "";
-      return `<button type="button" data-key="${esc(g.key)}"><span class="mv">${formatLine(c.to, browsePath.length, browsePath.length + 6)} …</span>` +
-        `<span class="pct">${pct}</span><span class="sub">${named}Game #${g.no}${tags(g)} · ${resultShort(g)} · ${gameStatus(g)}</span></button>`;
-    }
-    const learned = c.games.filter((x) => isLearned(progressOf(x))).length;
-    return `<button type="button" data-choice="${i}"><span class="mv">${formatLine(c.to, browsePath.length)}</span><span class="pct">${pct}</span>` +
-      `<span class="sub">${plural(c.games.length, "game")} · ${learned ? `<span class="learned">${learned} learned</span>` : "none learned yet"} ›</span></button>`;
-  }).join("");
+    : `<button type="button" data-up>‹ Back</button><span>${formatLine(path)}</span>`;
+  const opening = part && openingOf(lib, path), hisChoice = (path.length % 2 === 0) === (lib.side === "b");
+  if (opening && pageOf(lib, opening).length === path.length) $("browse-idea").innerHTML = aboutOpening(opening, lib.side);
+  $("browse").innerHTML = choicesAt(lib, path).map((c, i) => {
+    const pct = hisChoice && c.p !== undefined ? pctText(c.p) : "";
+    if (c.end) return lineRow(gameByKey(c.games[0].key), path.length, pct);
+    return `<button type="button" data-choice="${i}"><span class="mv">${formatLine(c.to, path.length)}</span><span class="pct">${pct}</span><span class="sub">${countText(c.games, part)} ›</span></button>`;
+  }).join("") || lib.games.filter((g) => g.opening === opening).map((g) => lineRow(gameByKey(g.key), 0)).join(""); // (an opening that is one line, and no more than its own moves)
+}
+
+/** Where an opening's own page is in the tree: its first branch point, or if it has one line only, after its last move. */
+function pageOf(lib, { moves }) {
+  const to = branchFrom(lib, moves);
+  return choicesAt(lib, to).length ? to : moves;
+}
+
+/** A game in the tree: its moves from ply `from` on. */
+function lineRow(g, from, pct = "") {
+  const to = g.part ? g.original.length : from + 6;
+  return `<button type="button" data-key="${esc(g.key)}"><span class="mv">${formatLine(g.original, from, to)}${g.part ? "" : " …"}</span>` +
+    `<span class="pct">${pct}</span><span class="sub">${g.name !== g.title ? `${esc(g.name)} · ` : ""}${esc(g.title)}${tags(g)} · ${resultShort(g)} · ${gameStatus(g)}</span></button>`;
+}
+
+/** How many games there are down a way, and how many of them you've learned. */
+function countText(list, part) {
+  const learned = list.filter((x) => isLearned(progressAt(x.key, part))).length;
+  return `${plural(list.length, part ? "line" : "game")} · ${learned ? `<span class="learned">${learned} learned</span>` : "none learned yet"}`;
+}
+
+/** The attacking openings of a colour: how often each comes up, what it brings, and how far you are with it. */
+function renderOpenings(lib) {
+  const part = lib.side;
+  $("browse-path").innerHTML = `<span>How many of your games as ${colour(part)} each comes up in, and the points it brings per 100 of those${
+    lib.openings.some((o) => o.error === null) ? " (“about”: a first forecast)" : ""}</span>`;
+  const rows = lib.openings.map((o, i) => {
+    const list = lib.games.filter((g) => g.opening === o);
+    return !list.length ? "" : `<button type="button" data-opening="${i}"><span class="mv">${esc(o.name)}</span><span class="pct">${pctText(o.often / 100)}</span>` +
+      `<span class="sub">${pointsText(o)} · ${countText(list, part)} ›</span></button>`;
+  });
+  const rest = lib.games.filter((g) => !g.opening).map((g) => lineRow(gameByKey(g.key), 0));
+  $("browse").innerHTML = rows.join("") + rest.join("");
+}
+const pointsText = ({ brings, error }) => (error === null ? `about ${signed(brings)}` : `${signed(brings)} ± ${error.toFixed(1)}`);
+
+/** What an opening is about, what it's worth, and what that rests on. */
+function aboutOpening({ name, idea, often, brings, error, guess, real }, side) {
+  const points = `${Math.abs(brings).toFixed(1)} points ${brings < 0 ? "less" : "more"} per 100 of them than ordinary moves`;
+  return `<p><b>${esc(name)}</b> ${esc(idea)}</p><p class="muted">It comes up in ${often < 10 ? often.toFixed(1) : Math.round(often)} of 100 games as ${colour(side)} and brings ${points}${
+    error === null ? " (a first forecast: it hasn't been played out yet)" : `, give or take ${error.toFixed(1)}`}.${error !== null && Math.abs(brings) < error ? " It could be nothing at all." : ""}${
+    guess >= 0.25 && brings > 0 ? ` ${guess > 0.95 ? "All" : `About ${Math.round(10 * guess) * 10}%`} of that rests on Maia's forecast alone: moves that hardly anybody has been seen to play.` : ""}</p>${
+    real ? `<p class="muted">${realWords(real)}</p>` : ""}`;
 }
 
 function renderGameList() {
-  let list = games();
-  if (libraryFilter === "mine") list = list.filter((g) => g.custom || g.edited || g.name !== `Game #${g.no}`);
+  const part = partOn(), one = part ? "line" : "game";
+  let list = games(part);
+  if (libraryFilter === "mine") list = list.filter((g) => g.custom || g.edited || g.name !== g.title);
   else if (libraryFilter === "learned") list = list.filter((g) => isLearned(progressOf(g)));
-  else if (libraryFilter === "due") list = dueGames(list, store.progress, settings.trainSide);
+  else if (libraryFilter === "due") list = dueGames(list, store.progress, sideOf(part));
   else if (libraryFilter === "new") list = list.filter((g) => { const p = progressOf(g); return !p || (!p.tests && !p.trained); });
   list = searchGames(list, librarySearch, wordsOf);
-  $("browse-path").innerHTML = `<span class="count">${plural(list.length, "game")}</span>`;
+  $("browse-path").innerHTML = `<span class="count">${plural(list.length, one)}</span>`;
   const shown = list.slice(0, 80);
   const rows = shown.map((g) => `<button type="button" data-key="${esc(g.key)}"><span class="mv">${esc(g.name)}${tags(g)}</span>` +
-    `<span class="pct">${g.no && g.name !== `Game #${g.no}` ? `#${g.no}` : ""}</span>` +
-    `<span class="sub">${formatLine(g.moves, 0, 8)} … · ${resultShort(g)} · ${gameStatus(g)}</span></button>`).join("");
+    `<span class="pct">${g.no && g.name !== g.title ? `#${g.no}` : ""}</span>` +
+    `<span class="sub">${part ? formatLine(g.moves) : `${formatLine(g.moves, 0, 8)} …`} · ${resultShort(g)} · ${gameStatus(g)}</span></button>`).join("");
   const more = list.length > shown.length ? `<p class="muted">And ${list.length - shown.length} more: search to narrow it down.</p>` : "";
   $("browse").innerHTML = rows + more || `<p class="muted">${libraryFilter === "mine" && !librarySearch.trim()
-    ? "None yet. Edit a game (its page has Edit) or start a new one, and it shows here." : "No games match."}</p>`;
+    ? `None yet. Edit a ${one} (its page has Edit) or start a new one, and it shows here.` : `No ${one}s match.`}</p>`;
 }
 
 const RESULT_WORDS = { "1-0": "White wins", "0-1": "Black wins", "1/2-1/2": "Draw", "*": "Stops" };
@@ -877,9 +1019,9 @@ function fillSheet(x) {
   const p = progressOf(x);
   const end = endOf(x);
   const n = Math.ceil(x.moves.length / 2);
-  const ending = end ? `${RESULT_WORDS[end.result] || end.result} ${END_WORDS[end.reason] ?? `(${end.reason})`} after ${n} moves`
-    : `Stops after ${n} moves`;
-  const origin = x.custom ? "Your game" : x.edited ? `Your version of game #${x.no}` : x.name !== `Game #${x.no}` ? `Game #${x.no}` : "";
+  const ending = end ? `${RESULT_WORDS[end.result] || end.result} ${END_WORDS[end.reason] ?? `(${end.reason})`} after ${plural(n, "move")}`
+    : `${x.part ? `As ${colour(x.part)}, stops` : "Stops"} after ${plural(n, "move")}`;
+  const origin = x.custom ? (x.part ? "Your line" : "Your game") : x.edited ? `Your version of ${titleIn(x)}` : x.name !== x.title ? x.title : "";
   let status;
   if (isLearned(p)) {
     status = `<span class="${isDue(p) ? "due" : "learned"}">${isDue(p) ? "Review due" : "Learned"}</span> · passed ${p.passed} of ${plural(p.tests, "test")} · next review ${whenText(p.due)}`;
@@ -890,9 +1032,22 @@ function fillSheet(x) {
   }
   $("line-title").textContent = x.name;
   $("line-status").innerHTML = `${origin ? esc(origin) + " · " : ""}${ending}<br>${status}`;
-  $("line-moves").textContent = formatLine(x.moves);
+  if (x.part) $("line-moves").innerHTML = movesInWords(x);
+  else $("line-moves").textContent = formatLine(x.moves);
   $("line-restore").hidden = !x.edited;
   $("line-delete").hidden = !x.custom;
+}
+
+/** A library game's name inside a sentence. */
+const titleIn = (x) => (x.part ? x.title : `game #${x.no}`);
+
+/** An attacking line to read through: how likely each of the other side's moves is, and what yours are for. */
+function movesInWords(x) {
+  const lib = libOf(x.part), notes = notesOn(lib, x.moves), on = x.joins && !x.edited && gameByKey(x.joins, x.part);
+  return x.moves.map((_, i) => {
+    const move = formatLine(x.moves, i, i + 1), { p, why, forecast } = notes[i] || {};
+    return (i % 2 === 0) === (x.part === "w") ? `<p><b>${move}</b> ${esc(why || "")}${forecast ? ` ${FORECAST}` : ""}</p>` : `<p class="his">${move}${p === undefined ? "" : `: ${oddsText(p)}`}</p>`;
+  }).join("") + (on ? `<p class="muted">Now it's a position of ${esc(on.name)}, and goes on as it does.</p>` : "");
 }
 
 function openLine(x) {
@@ -926,25 +1081,25 @@ function askName({ title, value = "", note = "", actions }) {
 async function renameGame(x) {
   const r = await askName({
     title: "Rename", value: x.name, actions: [["save", "Save"]],
-    note: x.custom ? "" : `Leave it empty to go back to “Game #${x.no}”.`,
+    note: x.custom ? "" : `Leave it empty to go back to “${x.title}”.`,
   });
   if (!r) return;
   const l = (store.lines[x.key] ||= {});
-  if (r.name && (x.custom || r.name !== `Game #${x.no}`)) l.name = r.name;
+  if (r.name && (x.custom || r.name !== x.title)) l.name = r.name;
   else if (!x.custom) delete l.name;
   if (!x.custom && !l.name && !l.moves) delete store.lines[x.key];
   save();
-  refreshAfterChange(x.key);
+  refreshAfterChange(x);
 }
 
 async function restoreGame(x) {
-  if (!(await confirmDialog(`Go back to the library's moves for game #${x.no}? Your version, and your progress on it, go.`, "Restore"))) return;
+  if (!(await confirmDialog(`Go back to the ${x.part ? "book" : "library"}'s moves for ${titleIn(x)}? Your version, and your progress on it, go.`, "Restore"))) return;
   const l = store.lines[x.key];
   if (l) { delete l.moves; if (!l.name) delete store.lines[x.key]; }
   resetProgress(x.key);
   invalidateStudies();
   save();
-  refreshAfterChange(x.key);
+  refreshAfterChange(x);
 }
 
 async function deleteGame(x) {
@@ -957,8 +1112,8 @@ async function deleteGame(x) {
   renderLibrary();
 }
 
-function refreshAfterChange(key) {
-  const g = gameByKey(key);
+function refreshAfterChange({ key, part }) {
+  const g = gameByKey(key, part);
   if (g && $("line-sheet").open) fillSheet(g);
   renderLibrary();
 }
@@ -966,9 +1121,8 @@ function refreshAfterChange(key) {
 // Back up: your own games, your changes and names, and your progress, as a file to keep or move
 // to another device (a phone's home-screen app keeps its own storage). Restoring merges it in.
 function backup() {
-  const data = { app: "maia-offline", kind: "trainer-backup", version: 1, exported: new Date().toISOString(), lines: store.lines, progress: store.progress };
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(backupOf(store))], { type: "application/json" }));
   a.download = `maia-trainer-${today()}.json`;
   document.body.appendChild(a);
   a.click();
@@ -978,14 +1132,11 @@ function backup() {
 }
 
 async function restoreBackup(file) {
-  let data = null;
-  try { data = JSON.parse(await file.text()); } catch { /* not JSON */ }
-  const ok = data && data.kind === "trainer-backup" && data.lines && typeof data.lines === "object" && data.progress && typeof data.progress === "object";
-  if (!ok) { toast("That file isn't a backup from here."); return; }
+  const data = readBackup(await file.text());
+  if (!data) { toast("That file isn't a backup from here."); return; }
   const own = Object.keys(data.lines).filter((k) => k.startsWith("c")).length;
   if (!(await confirmDialog(`Restore this backup (${plural(own, "game")} of your own, your changes and names, and your progress)? Where you have the same game here, the backup's version wins.`, "Restore"))) return;
-  Object.assign(store.lines, data.lines);
-  Object.assign(store.progress, data.progress);
+  restoreInto(store, data);
   invalidateStudies();
   save();
   wordsCache.clear();
@@ -1005,7 +1156,8 @@ async function restoreBackup(file) {
 //   plays on from there. Save keeps the moves as a new study to learn.
 // - Edit (a study's page): change a study's moves; after your move Maia answers; Finish plays on.
 // When the app plays on, your moves are Stockfish's and the other side's are Maia 2500's most
-// likely, as in the library.
+// likely, as in the library (in the attacking openings Maia 2400's, the level they're made for).
+// The board belongs to a part of the trainer: those are "your studies", and there Save puts a new one.
 
 const FILL_DEPTH = 16; // Stockfish, for moves the app plays
 const INFO_DEPTH = 14; // Stockfish, for evaluations on screen
@@ -1016,23 +1168,29 @@ let stockfish = null; // started when something needs it; the course's analysis 
 const theStockfish = () => (stockfish ||= new Stockfish());
 let ed = null; // the board (see openBoard)
 const edSf = new Map(); // Stockfish by the moves to a position: { best, score, depth, lines, book }
-const edMaia = new Map(); // Maia's three most likely moves by the moves to a position: [{ uci, p }]
+const edMaia = new Map(); // Maia's three most likely moves by its rating and the moves to a position (see edMaiaKey): [{ uci, p }]
 let edLooking = false;
-let studyIndex = null; // positionIndex of your studies, built when first needed
+let studyIndex = null; // { part, index }: positionIndex of your studies, built when first needed
 
 const edBoard = new BoardView($("ed-board"), { movesFrom: edMovesFrom, onMove: edOnMove });
-const studies = () => (studyIndex ||= positionIndex(games()));
+const studies = () => {
+  if (!studyIndex || studyIndex.part !== ed.part) studyIndex = { part: ed.part, index: positionIndex(games(ed.part)) };
+  return studyIndex.index;
+};
 const invalidateStudies = () => { studyIndex = null; };
+const edElo = () => (ed && ed.part ? 2400 : LIBRARY_ELO);
+const edMaiaKey = (moves) => `${edElo()} ${moves}`; // (moves as edKey has them)
 
 /**
  * Open the board. mode: "analysis" | "sandbox" | "edit"; main: the moves (in analysis the game's,
- * which stay as they are); you: your side; name, key, no, custom: the study being edited; from: the
- * screen Back returns to; ply: the position to show first.
+ * which stay as they are); part: the part of the trainer it belongs to; you: your side; name, title,
+ * key, no, custom: the study being edited; from: the screen Back returns to; ply: the position to
+ * show first.
  */
-function openBoard({ mode, main = [], you = settings.trainSide, name = "", key = null, no = null, custom = false, from = "library", ply = 0 }) {
+function openBoard({ mode, main = [], part = partOn(), you = sideOf(part), name = "", title = "", key = null, no = null, custom = false, from = "library", ply = 0 }) {
   if (stockfish) stockfish.stop();
   ed = {
-    mode, you, name, key, no, custom, from,
+    mode, part, you, name, title, key, no, custom, from,
     base: main.slice(), main: main.slice(), side: null, tried: new Map(),
     ply, filling: false, waiting: false, flipped: false, pass: null,
   };
@@ -1046,12 +1204,12 @@ function openBoard({ mode, main = [], you = settings.trainSide, name = "", key =
   window.scrollTo(0, 0);
 }
 
-const openEditor = (entry) => openBoard({ mode: "edit", main: entry.moves, key: entry.key, no: entry.no, name: entry.name, custom: entry.custom });
+const openEditor = (entry) => openBoard({ mode: "edit", main: entry.moves, part: entry.part, key: entry.key, no: entry.no, name: entry.name, title: entry.title, custom: entry.custom });
 const openSandbox = (from) => openBoard({ mode: "sandbox", main: Array.isArray(store.sandbox) ? store.sandbox : [], name: "Sandbox", from, ply: Infinity });
 /** Analysis always starts at the beginning of the game, before the first move. */
 function openAnalysis() {
   const g = game();
-  openBoard({ mode: "analysis", main: g.moves, you: g.color, name: training() ? lineTitle(g) : `vs ${botName()}`, from: "game", ply: 0 });
+  openBoard({ mode: "analysis", main: g.moves, part: g.lineKey ? gamePart(g) : partOn() && g.color, you: g.color, name: training() ? lineTitle(g) : `vs ${botName()}`, from: "game", ply: 0 });
 }
 
 /** The line on screen: the main moves, or the game's up to a sideline and then the sideline's. */
@@ -1089,10 +1247,11 @@ async function edLeave() {
 
 async function edBack() {
   if (!ed) return;
-  const { mode, key, from } = ed;
+  const { mode, key, from, part } = ed;
   if (!(await edLeave())) return;
   if (mode === "analysis") { showGame(); return; }
   if (from === "home") { showHome(); return; }
+  showPart(part);
   showLibrary();
   if (mode === "edit" && key) openLine(gameByKey(key));
 }
@@ -1182,9 +1341,9 @@ function edBackToGame() {
 
 /** Maia's three most likely moves after `moves`: [{ uci, p }] (or null if it couldn't). */
 async function edMaiaTop(moves) {
-  const k = moves.join(" ");
+  const k = edMaiaKey(moves.join(" "));
   if (edMaia.has(k)) return edMaia.get(k);
-  const r = await askMaia(moves);
+  const r = await askMaia(moves, edElo());
   const top = r && r.moves ? r.moves.slice(0, 3) : null;
   if (top) edMaia.set(k, top);
   return top;
@@ -1263,7 +1422,7 @@ async function edLookup(again = false) {
   };
   if (pos.legalMoves().length) {
     if (!edEnough(edSf.get(k), INFO_DEPTH, 3, pos)) want("sf3", ed.ply);
-    if (ed.mode !== "analysis" && !edMine(pos) && !edMaia.has(k)) want("maia", ed.ply);
+    if (ed.mode !== "analysis" && !edMine(pos) && !edMaia.has(edMaiaKey(k))) want("maia", ed.ply);
   }
   if (ed.ply > 0 && !edSf.has(edKey(ed.ply - 1))) want("sf1", ed.ply - 1);
   if (!jobs.length) return;
@@ -1412,7 +1571,7 @@ function edArrows() {
 }
 
 function edHelp() {
-  const pos = edPos();
+  const pos = edPos(), one = ed.part ? "line" : "game";
   if (ed.filling) return "Playing on: Stockfish for you, Maia for the other side.";
   if (ed.waiting) return ed.mode !== "edit" || edMine(pos) ? "Stockfish is thinking…" : "Maia is choosing its move…";
   if (ed.mode === "analysis") {
@@ -1421,7 +1580,7 @@ function edHelp() {
   }
   if (ed.mode === "sandbox") return "Move either side. Green: your study's move. Solve plays on from here; Save keeps it as a study.";
   if (!pos.legalMoves().length || edOver(ed.ply)) return "The game ends here. Save it, or go back and change a move.";
-  if (ed.ply < ed.path.length) return "Green: the game's next move. Play a different move to change the game from here.";
+  if (ed.ply < ed.path.length) return `Green: the ${one}'s next move. Play a different move to change the ${one} from here.`;
   return edMine(pos) ? "Your move: play one, or Best for Stockfish's. Finish plays on to the end."
     : "The other side's move: one of Maia's, or play any move for it.";
 }
@@ -1515,8 +1674,8 @@ function renderEdChips() {
       html += `<span class="muted">Stockfish</span>` + (v && v.lines ? v.lines.map((l) => moveChip(pos, l.uci, formatScore(l.score), "best")).join("") : `<span class="muted">…</span>`);
     }
     if (ed.mode !== "analysis" && !edMine(pos)) {
-      const top = edMaia.get(k);
-      html += `<span class="muted">Maia ${LIBRARY_ELO}</span>` + (top ? top.map((t) => moveChip(pos, t.uci, pctText(t.p))).join("")
+      const top = edMaia.get(edMaiaKey(k));
+      html += `<span class="muted">Maia ${edElo()}</span>` + (top ? top.map((t) => moveChip(pos, t.uci, pctText(t.p))).join("")
         : `<span class="muted">${engine.status === "downloading" ? `loading ${Math.round((100 * engine.loaded) / engine.total)}%` : engine.status === "error" ? "couldn't be loaded" : "…"}</span>`);
     }
     const tried = ed.mode === "analysis" && !edOnSide() && ed.tried.get(ed.ply);
@@ -1579,44 +1738,44 @@ function renderEdMoves() {
 async function edSave() {
   if (!ed || ed.filling || !ed.path.length) return;
   if (ed.mode === "edit") { await edSaveEdit(); return; }
-  const ownCount = games().filter((g) => g.custom).length;
+  const { part } = ed, ownCount = games(part).filter((g) => g.custom).length;
   const suggested = ed.mode === "analysis" ? `${ed.name}${ed.side ? `, ${edMoveLabel(ed.side.at)}` : ""}` : `Study ${ownCount + 1}`;
   const r = await askName({
     title: "Save as a study", value: suggested, actions: [["save", "Save"]],
-    note: "All the moves on the board, from the first, go into your studies, to train, test and review like the others.",
+    note: `All the moves on the board, from the first, go into your studies${part ? ` as ${colour(part)} in the attacking openings` : ""}, to train, test and review like the others.`,
   });
   if (!r || !ed) return;
   const now = new Date().toISOString();
   const key = "c" + Date.now().toString(36);
-  store.lines[key] = { name: r.name || suggested, moves: ed.path.slice(), created: now, updated: now };
+  store.lines[key] = { name: r.name || suggested, moves: ed.path.slice(), created: now, updated: now, ...(part ? { attack: part } : {}) };
   invalidateStudies();
   save();
   renderEditor();
-  toast(`Saved as a study: ${store.lines[key].name}`, { label: "Open", fn: () => { ed = null; showLibrary(); openLine(gameByKey(key)); } });
+  toast(`Saved as a study: ${store.lines[key].name}`, { label: "Open", fn: () => { ed = null; showPart(part); showLibrary(); openLine(gameByKey(key)); } });
 }
 
 /** Editing: your version of a library game, changes to your own study, or a copy as a new one. */
 async function edSaveEdit() {
-  const builtIn = !!ed.key && !ed.custom;
-  const ownCount = games().filter((g) => g.custom).length;
+  const builtIn = !!ed.key && !ed.custom, part = ed.part, it = titleIn(ed);
+  const ownCount = games(part).filter((g) => g.custom).length;
   const actions = builtIn ? [["new", "Save as new"], ["save", "Replace"]] : [["new", "Save as new"], ["save", "Save"]];
   const note = builtIn
-    ? `Replace: your version takes the place of game #${ed.no} (its page can restore the original), and your progress on it starts again. Save as new: game #${ed.no} stays as it is and this becomes a study of your own.`
+    ? `Replace: your version takes the place of ${it} (its page can restore the original), and your progress on it starts again. Save as new: ${it} stays as it is and this becomes a study of your own.`
     : "Save: your progress on this study starts again. Save as new: keeps this one as it was.";
-  const r = await askName({ title: "Save", value: builtIn && ed.name === `Game #${ed.no}` ? "" : ed.name || `Study ${ownCount + 1}`, note, actions });
+  const r = await askName({ title: "Save", value: builtIn && ed.name === ed.title ? "" : ed.name || `Study ${ownCount + 1}`, note, actions });
   if (!r || !ed) return;
   const now = new Date().toISOString();
   let key = ed.key;
   if (r.action === "new") {
     key = "c" + Date.now().toString(36);
-    store.lines[key] = { name: r.name || `Study ${ownCount + 1}`, moves: ed.main.slice(), created: now, updated: now };
+    store.lines[key] = { name: r.name || `Study ${ownCount + 1}`, moves: ed.main.slice(), created: now, updated: now, ...(part ? { attack: part } : {}) };
   } else {
     const l = (store.lines[key] ||= {});
-    const original = builtIn && library ? library.games.find((g) => g.key === key) : null;
+    const original = builtIn && libOf(part) ? libOf(part).games.find((g) => g.key === key) : null;
     if (original && original.moves.join(" ") === ed.main.join(" ")) delete l.moves; // the same as the library's
     else l.moves = ed.main.slice();
     l.updated = now;
-    if (r.name && (!builtIn || r.name !== `Game #${ed.no}`)) l.name = r.name;
+    if (r.name && (!builtIn || r.name !== ed.title)) l.name = r.name;
     else if (builtIn) delete l.name;
     if (builtIn && !l.name && !l.moves) delete store.lines[key];
     if (edDirty()) resetProgress(key);
@@ -1625,6 +1784,7 @@ async function edSaveEdit() {
   save();
   ed = null;
   toast("Saved");
+  showPart(part);
   showLibrary();
   openLine(gameByKey(key));
 }
@@ -1745,6 +1905,7 @@ function confirmDialog(text, okLabel = "OK", otherLabel = "") {
 }
 
 let toastTimer = 0;
+let toastLeaves = false; // it has a button that belongs to the screen on show ("Take back"), so it goes with that
 function toast(text, action, ms = action ? 8000 : 2500) {
   const el = $("toast"), dialog = [...document.querySelectorAll("dialog[open]")].pop();
   // An open dialog lies over the whole page, and only what's in it can be seen and pressed. So that's where it's said, until it closes.
@@ -1961,7 +2122,7 @@ $("tabs").addEventListener("click", async (e) => {
   // A study with changes that aren't saved may be behind the lessons (they got there with Back).
   if (inCourse() && edDirty()) { leaveCourse(); if (!(await edLeave())) return; }
   if (tab === "play") showHome();
-  else { libraryError = ""; showLibrary(); }
+  else { forgetErrors(); showLibrary(); }
 });
 
 // ---------- Wiring ----------
@@ -1992,15 +2153,16 @@ $("play").addEventListener("click", async () => {
   startGame(settings.level, settings.color);
 });
 $("resume").addEventListener("click", () => { showGame(); maybeBotMove(); });
-$("open-library").addEventListener("click", () => { libraryError = ""; showLibrary(); });
+$("open-library").addEventListener("click", () => { forgetErrors(); showLibrary(); });
 $("home-settings").addEventListener("click", openSettings);
 $("game-settings").addEventListener("click", openSettings);
 $("library-settings").addEventListener("click", openSettings);
-$("back").addEventListener("click", () => (training() ? showLibrary() : showHome()));
+const leaveGame = () => (game() && game().lineKey ? showItsLibrary() : showHome()); // (a game from the trainer leads back there)
+$("back").addEventListener("click", leaveGame);
 $("undo").addEventListener("click", takeBack);
 $("flip").addEventListener("click", () => { flipped = !flipped; render(); });
 $("resign").addEventListener("click", resign);
-$("new-game").addEventListener("click", () => (training() ? showLibrary() : showHome()));
+$("new-game").addEventListener("click", leaveGame);
 $("result").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-act]");
   if (!b) return;
@@ -2008,14 +2170,14 @@ $("result").addEventListener("click", (e) => {
   const act = b.dataset.act;
   if (act === "rematch") startGame(g.level, settings.color);
   else if (act === "home") showHome();
-  else if (act === "library") showLibrary();
+  else if (act === "library") showItsLibrary();
+  else if (act === "on") playOn();
   else if (act === "pgn") copyPgn();
   else if (act === "close") { resultHidden = true; renderResult(); }
   else if (act === "analyse") openAnalysis();
   else if (act === "train" || act === "test") restartLine(act);
   else if (act === "review" || act === "learn") {
-    const next = act === "review" ? dueGames(games(), store.progress, settings.trainSide)[0] : nextNew(games(), store.progress, settings.trainSide);
-    if (next) startLine(next, act === "review" ? "test" : "train");
+    startNext(act, gamePart(g));
   }
 });
 $("reset-record").addEventListener("click", async () => {
@@ -2028,18 +2190,26 @@ $("reset-record").addEventListener("click", async () => {
 });
 
 // Opening library
-$("learn-next").addEventListener("click", () => {
-  const next = nextNew(games(), store.progress, settings.trainSide);
-  if (next) startLine(next, "train");
-});
-$("review-due").addEventListener("click", () => {
-  const next = dueGames(games(), store.progress, settings.trainSide)[0];
-  if (next) startLine(next, "test");
+/** What's next in a part: the game most overdue for a review ("review"), or the first that isn't learned yet ("learn"). */
+function startNext(what, part = partOn()) {
+  const all = games(part), side = sideOf(part);
+  const next = what === "review" ? dueGames(all, store.progress, side)[0] : nextNew(all, store.progress, side);
+  if (next) startLine(next, what === "review" ? "test" : "train");
+}
+$("learn-next").addEventListener("click", () => startNext("learn"));
+$("review-due").addEventListener("click", () => startNext("review"));
+$("train-set").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-set]");
+  if (!b) return;
+  settings.trainSet = b.dataset.set;
+  save();
+  forgetErrors();
+  showLibrary();
 });
 $("train-side").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-side]");
   if (!b) return;
-  settings.trainSide = b.dataset.side;
+  settings[partOn() ? "attackSide" : "trainSide"] = b.dataset.side;
   save();
   renderLibrary();
 });
@@ -2047,20 +2217,25 @@ $("train-level").addEventListener("change", () => {
   settings.trainLevel = Number($("train-level").value);
   save();
 });
+/** Look around in the tree of the part on show: at the branch point after these moves. toTop: with that at the top of the screen. */
+function browseTo(moves, toTop = false) {
+  paths[partOn()] = moves;
+  renderBrowse();
+  const el = $("browse-path");
+  if (toTop || el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: "start" }); // (further down they may have been in a longer list)
+}
 $("browse").addEventListener("click", (e) => {
-  const choice = e.target.closest("button[data-choice]");
-  if (choice && library) {
-    browsePath = choicesAt(library, browsePath)[Number(choice.dataset.choice)].to;
-    renderBrowse();
-    return;
-  }
-  const g = e.target.closest("button[data-key]");
-  if (g) openLine(gameByKey(g.dataset.key));
+  const b = e.target.closest("button"), part = partOn(), lib = libOf(part);
+  if (!b || !lib) return;
+  if (b.dataset.key) openLine(gameByKey(b.dataset.key));
+  else if (b.dataset.choice) browseTo(choicesAt(lib, paths[part])[Number(b.dataset.choice)].to);
+  else if (b.dataset.opening) browseTo(pageOf(lib, lib.openings[Number(b.dataset.opening)]), true); // (its page has a good deal to say)
 });
 $("browse-path").addEventListener("click", (e) => {
-  if (!library || !e.target.closest("button[data-up]")) return;
-  browsePath = parentBranch(library, browsePath);
-  renderBrowse();
+  const part = partOn(), lib = libOf(part);
+  if (!lib || !e.target.closest("button[data-up]")) return;
+  const up = parentBranch(lib, paths[part]);
+  browseTo(part && !openingOf(lib, up) ? [] : up); // (above an opening is the list of them)
 });
 $("filters").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-filter]");
@@ -2127,7 +2302,7 @@ $("ed-study").addEventListener("click", (e) => {
   if (b.dataset.play) edPlay(b.dataset.play);
   else if ("follow" in b.dataset) edFollow();
   else if ("solve" in b.dataset) edFinish();
-  else if (b.dataset.open) openLine(gameByKey(b.dataset.open));
+  else if (b.dataset.open) openLine(gameByKey(b.dataset.open, ed.part));
 });
 
 function step(delta) {
@@ -2195,9 +2370,11 @@ if (location.hash.startsWith("#/")) {
 // The course's code comes along when nothing else is going on, and the puzzles' after it: then their tabs open at once, and
 // they're of the same version as the rest even if the app is updated meanwhile. Maia's network comes last, if it was here and has gone.
 (window.requestIdleCallback || ((fn) => setTimeout(fn, 3000)))(() => part(() => import("../coach/app/main.js")).then(() => part(() => import("../puzzles/app/main.js"))).catch(() => {}).then(() => keepMaia(engine, loadMaia)));
-ensureLibrary().then(() => {
-  if (!$("home").hidden) renderTrainerCard();
-  if (!$("library").hidden) renderLibrary();
-}, () => {
-  if (!$("home").hidden) renderTrainerCard();
-});
+for (const name of Object.keys(SETS)) {
+  const show = () => {
+    if (!$("home").hidden) renderTrainerCard();
+    renderLibrary();
+    if (!$("game").hidden) renderNote();
+  };
+  ensureSet(name).then(show, show);
+}

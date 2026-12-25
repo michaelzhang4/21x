@@ -36,10 +36,10 @@ puzzles in it, written small (`packIds` in `puzzles/app/pack.js`).
 }
 ```
 
-The groups, in this order: `openings` (the player's own openings), `attack` (sacrifices and attacks on the king, as White and as
-Black), `lessons` (positions from the course), `woodpecker` (the
-Woodpecker Method), `drills` (repertoire lines), `games` (from the player's own games). Sets the player makes in the app are in
-the group `yours`; they're kept in the browser, in the same form.
+The groups, in this order: `openings` (the player's own openings), `attack` (the attacking openings of the study in `research/ev`,
+as White and as Black), `lessons` (positions from the course), `woodpecker` (the Woodpecker Method), `drills` (repertoire lines),
+`games` (from the player's own games). Sets the player makes in the app are in the group `yours`; they're kept in the browser, in
+the same form.
 
 ## A puzzle
 

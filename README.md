@@ -9,8 +9,9 @@ play, mistakes included. It runs entirely in your browser: no server, no account
 play leaves the device.
 
 It also has an **opening trainer** (a library of full games to memorise in the Hyperaccelerated
-Dragon, with Stockfish's best move for you at every turn against Maia 2500's most likely choices),
-a **course** on what to do after the opening (lessons on positions you really get, and guides to
+Dragon, with Stockfish's best move for you at every turn against Maia 2500's most likely choices,
+and lines of attacking openings for White and for Black, picked by what they bring against stronger
+players), a **course** on what to do after the opening (lessons on positions you really get, and guides to
 look the plans up in), **puzzles** from your openings, the lessons and your own games, **Stockfish
 analysis** of any game you finish, with your own ideas tried out as sidelines, and a **sandbox** to
 explore openings in and turn into new studies.
@@ -44,53 +45,72 @@ or chess.com's at the low end).
 
 ## Opening trainer
 
-The **Openings** tab is the opening trainer's library: full games to learn by heart, from the
-first move to checkmate, in the Hyperaccelerated Dragon (1.e4 c5 2.Nf3 g6, and ...c5, ...g6,
-...Bg7 against White's other first moves).
+The **Openings** tab teaches openings by heart. It has two parts, with a switch between them at the
+top, and each keeps lines, studies and progress of its own:
 
-- **The games.** White is Maia 2500. At each of White's first five moves the library follows
+- **Dragon**: full games, from the first move to checkmate, in the Hyperaccelerated Dragon (1.e4 c5
+  2.Nf3 g6, and ...c5, ...g6, ...Bg7 against White's other first moves).
+- **Attack**: gambits and early sacrifices, for White and for Black. The lines stop where the book
+  does, and the words with them say what each move is for.
+
+Both work in the same way:
+
+- **The Dragon's games.** White is Maia 2500. At each of White's first five moves the library follows
   Maia's three most likely moves, leaving out any it plays less than 1% of the time (at a
   recapture the other two are usually blunders no 2500 player makes), so every common set-up is
   there: 169 games. After that White plays its single most likely move. Your moves (Black) are
   always Stockfish 19's best, except that you start with ...c5, ...g6 and ...Bg7 whenever
   Stockfish rates the next of them within 0.3 pawns of its own choice. Against 1.d4 and 1.b4 it's Stockfish's moves from the start. Games are
   numbered from the most likely (#1 is the main line).
-- **Learn** (*Learn game #n*, or **Train** on any game): the app plays White's moves; a green
-  arrow shows yours. Any other move is refused, with the right one named.
-- **Test** (from memory): no arrows. White keeps to the game as long as you do. If you leave the
-  line, you're told the game's move and can take yours back; or play on, and Maia carries on
-  from there at the rating you choose (default 2500). You pass by playing the whole game without
+- **The attacking lines** come from a study of which openings score best for a 1900 against players
+  of 2200 to 2500: Maia's forecast, checked against real games. The hundred or so positions of each
+  colour that bring most are here, and the lines through them. #1 is the line that brings most (how
+  often it comes up, times how much better you score with it), and each one after that adds most to
+  those before it. Every opening says how often it comes up, what it brings, with its margin of
+  error, and what real games show. The other side's moves have the odds that a player of that
+  strength plays them. Moves with next to no real games, where Maia's word is all there is, are
+  marked *forecast only*. Tricks that only work on somebody who moves in advance are left to the
+  [puzzles](#puzzles).
+- **Learn** (*Learn game #n*, or **Train** on any game): the app plays the other side's moves; a
+  green arrow shows yours. Any other move is refused, with the right one named. In the attacking
+  lines, what your move is for stands under the board.
+- **Test** (from memory): no arrows. The other side keeps to the game as long as you do. If you
+  leave the line, you're told the game's move and can take yours back; or play on, and Maia carries
+  on from there at the rating you choose (default 2500). You pass by playing the whole game without
   leaving it.
+- **Play on.** A line that stops before the game is over can be played on from there against Maia, at
+  the same rating. It doesn't count in your record.
 - **Reviews.** A game is *learned* once you pass a test. It comes back for review after 1, 3, 7,
   14, 30, 60 and 120 days as you keep passing; a slip brings it back the next day. **Review**
   on the trainer screen tests the most overdue game. Learning three or four new games a day gets
   through the library in six to eight weeks.
 - **Browse** the library by White's choices (with how often Maia 2500 plays each) down to the
-  games; tap a game to read it through, then train or test it.
-- **You play** Black (the library's side) or White (then you learn Maia's moves and the app plays
-  Stockfish's). Progress is kept for each side.
-- **Change a game.** A game's page has **Edit**: an analysis board with the game's moves (the
-  green arrow is the game's next move). Play a different move anywhere and the game changes from
-  there: the moves after it go, and the other side answers with Maia 2500's most likely move, as
-  in the library. On your move Stockfish suggests one (the blue arrow; **Best** plays it: this is
-  the small Stockfish in the browser, to depth 16, so a little weaker than the full Stockfish the
-  library was made with, but still far stronger than any human); on the
-  other side's move Maia's three most likely moves are shown, and any of them, or any move at all,
-  can be played instead. **Finish** plays on to the end (Stockfish for you, Maia for the other
-  side), **Cut** removes the moves after the position on the board. **Save** makes it *your
-  version* of that game, in its place in the list (**Restore the original** on its page goes
-  back), or **Save as new** keeps both. Saving changed moves starts that game's progress again.
+  games, or the attacking openings one by one and then by the other side's choices; tap a game to
+  read it through, then train or test it.
+- **You play** Black (the Dragon's side) or White (then you learn Maia's moves and the app plays
+  Stockfish's). The attacking openings have other lines for each colour. Progress is kept for each side.
+- **Change a game.** A game's page has **Edit**: an analysis board with the game's moves (the green
+  arrow is the game's next move). Play a different move anywhere and the game changes from there:
+  the moves after it go, and the other side answers with Maia 2500's most likely move, as in the
+  library (Maia 2400's in the attacking openings). On your move Stockfish suggests one (the blue
+  arrow; **Best** plays it: this is the small Stockfish in the browser, to depth 16, so a little
+  weaker than the full Stockfish the library was made with, but still far stronger than any human);
+  on the other side's move Maia's three most likely moves are shown, and any of them, or any move at
+  all, can be played instead. **Finish** plays on to the end (Stockfish for you, Maia for the other
+  side), **Cut** removes the moves after the position on the board. **Save** makes it *your version*
+  of that game, in its place in the list (**Restore the original** on its page goes back), or **Save
+  as new** keeps both. Saving changed moves starts that game's progress again.
 - **Your own studies.** Make them in the [sandbox](#sandbox), or save a sideline from
   [analysis](#analysis). They're trained, tested and reviewed like the library's games, and come
-  first in *Learn next*.
+  first in *Learn next*, in the part of the trainer you made them in.
 - **Names and search.** **Rename** any game on its page. The search box finds games by name, by
   number (`#12`), or by moves, whole or begun (`Maroczy`, `Nc6`, `3.c3`, `2...g6`, `nf`); every word
   has to match. **Mine** lists your games, your versions and the ones you've named; **Learned**,
   **Due** and **New** go by your progress.
-- **Back up.** Your games, changes, names and progress live in this browser only (on an iPhone the
-  home-screen app has its own storage, apart from Safari's). **Back up my games and progress**
-  saves them as a file; **Restore a backup** merges one in, which is also how to move them to
-  another device.
+- **Back up.** Your games, changes, names and progress, in both parts, live in this browser only (on
+  an iPhone the home-screen app has its own storage, apart from Safari's). **Back up my games and
+  progress** saves them as a file; **Restore a backup** merges one in, which is also how to move
+  them to another device.
 
 ## Learn
 
@@ -132,7 +152,9 @@ until you just see the moves. It grew out of an app of its own,
 - **The sets.** *Your openings*: tactics from Lichess's puzzle database, picked by where the pawns
   and pieces stand in the positions these openings lead to; a set for each opening chapter of the
   course, and one with White's tricks against them. And White's slips in the trainer's games, for
-  you to punish. *From the lessons*: the course's questions by themselves, and the lessons' natural
+  you to punish. *Attacking openings*: a set for each opening that the study in `research/ev` picked,
+  with its own moves and the answers to the usual mistakes, those worth most first; and *Blitz
+  tricks*. *From the lessons*: the course's questions by themselves, and the lessons' natural
   mistakes seen from the other side. *The Woodpecker Method*: positions from the two books of that
   name, combinations in the first and quieter moves in the second. *Opening lines*: lines to know by
   heart, from the first move. *Your own games*: chances you had in them.
@@ -192,7 +214,8 @@ that study. When it isn't, **Solve from here** plays on to the end (Stockfish fo
 most likely moves for the other side), and **Save** keeps all the moves as a new study, to train,
 test and review like the others. Stockfish's three best moves show in every position, and Maia's
 three most likely on the other side's move. **Cut** removes the moves after the position on the
-board; the sandbox keeps its moves until you change them.
+board; the sandbox keeps its moves until you change them. It goes with the part of the trainer that's
+on show: those are the studies it knows, and that's where Save puts a new one.
 
 ## On your phone, offline
 
@@ -254,7 +277,7 @@ in its cache storage.
 | `js/parts.js`, `js/part-worker.js` | Helper threads that each run a slice of the network |
 | `js/engine-worker.js` | Web Worker that downloads/caches the model and answers "your move" |
 | `js/kept.js` | Whether the browser still has the model, and having it fetched again if not |
-| `js/library.js` | The opening library: reading it, your games and changes, browsing, search, review schedule |
+| `js/library.js` | The opening libraries: reading them, your games and changes, browsing, search, review schedule, backups |
 | `js/analysis.js` | Stockfish in a worker, move verdicts, the store of analysed positions |
 | `coach/app/` | The Learn tab: its screens, boards, review schedule, search and styles |
 | `coach/build/` | Its lessons as the app reads them, a JSON file for each chapter (made by `coach/ask build`) |
@@ -263,7 +286,8 @@ in its cache storage.
 | `puzzles/app/` | The Puzzles tab: its screens, the rules of solving, the Woodpecker Method, saved progress |
 | `puzzles/build/` | Its sets, a JSON file for each, and the list of them ([puzzles/SCHEMA.md](puzzles/SCHEMA.md) says what's in them) |
 | `puzzles/tools/` | What makes the sets, from Lichess's puzzle database, the lessons, the opening library and Chessbird |
-| `library/hyperdragon.json` | The opening library: 169 games as a tree of moves (made by `tools/build-library.js`) |
+| `library/hyperdragon.json` | The Dragon library: 169 games as a tree of moves (made by `tools/build-library.js`) |
+| `library/attack.json` | The attacking openings: lines for White and for Black as trees of moves, with odds and words (made by `tools/build-attack.js`) |
 | `vendor/stockfish/` | Stockfish 19, lite single-threaded WebAssembly build of stockfish.js (GPL-3.0, `Copying.txt`) |
 | `js/config.js` | The model's parts, their sizes and checksums; the bot ratings |
 | `model/maia3-79m.*.bin` | Maia3-79M weights in four parts (AGPL-3.0, see [model/README.md](model/README.md)) |
@@ -310,6 +334,9 @@ npm test             # rules, the Maia engine, threads, offline setup, board, op
   schedule on a small made-up library;
   and the real one move by move: every move legal, every game ending as recorded, one reply for
   Black everywhere, the ...c5 / ...g6 / ...Bg7 set-up where it should be.
+- **Attacking openings**: the tool that makes them, on a small made-up study; that the two parts of the
+  trainer never mix their lines, studies or progress; backups, old ones too; and the real file move by
+  move: every move legal, one move of yours for every position, every line ending with it.
 - **Analysis**: scores and the ?! / ? / ?? thresholds, and the shipped Stockfish itself (run by
   Node) finding a mate in one, and taking turns between the app and the course.
 - **Course** (`coach/app/test/`): reading lessons and guides whatever is missing or odd in them,
@@ -359,6 +386,24 @@ a bigger `--branch` or another `--tolerance` or `--min-p` only works out what's 
 below-normal priority. See the top of the file for the options. After a new library, run
 `npm run stamp`.
 
+### Building the attacking openings
+
+`tools/build-attack.js` makes `library/attack.json` out of what the study in `research/ev` found
+(`research/ev/results/lines.json`), in a second or two. The study isn't in this repository, only what
+came out of it: this file, and the `attack-` sets of the puzzles.
+
+```bash
+node tools/build-attack.js                  # the hundred positions of each colour that bring most
+node tools/build-attack.js --positions 200  # more of them, so more lines and longer ones
+npm run stamp
+```
+
+It keeps those positions, the ones on the way to them, and the ones nearly everybody's answer leads to,
+and makes a line for each way the other side can go. The words are those of the puzzles
+(`puzzles/tools/attack-words.js`), with a few more in `tools/attack-words.js`; a move that has none says
+what can be counted on the board. A line whose moves are still the same after a new build keeps the
+progress you've made on it; one whose moves have changed starts afresh.
+
 ### Building the puzzle sets
 
 The sets in `puzzles/build/` come from the tools in `puzzles/tools/`, which use the app's own
@@ -371,6 +416,7 @@ node puzzles/tools/lines.js                               # from the games of th
 node puzzles/tools/games.js                               # from your own games (picked by hand, in games.js itself)
 node puzzles/tools/chessbird.js path/to/Chessbird         # Chessbird's sets (an hour the first time)
 node puzzles/tools/openings.js lichess_db_puzzle.csv.zst  # from Lichess's puzzle database (after chessbird.js)
+node puzzles/tools/attack.js research/ev/results/lines.json   # the attacking openings (from the study)
 node puzzles/tools/index.js                               # the list of the sets: after any of these
 npm run stamp
 ```

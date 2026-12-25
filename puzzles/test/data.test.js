@@ -36,7 +36,7 @@ test("every set says what it is", () => {
   assert.ok(sets.length > 0);
   for (const s of sets) {
     assert.equal(s.v, 1);
-    assert.ok(text(s.title, 80) && text(s.blurb), `${s.id}: a title and a sentence`);
+    assert.ok(text(s.title, 80) && text(s.blurb, 430), `${s.id}: a title and a few sentences at most`);
     assert.ok(!/[!\u{1f300}-\u{1faff}]/u.test(s.title + s.blurb), `${s.id}: no exclamation marks or emoji`);
     assert.ok(["tactics", "moves", "drill"].includes(s.kind), `${s.id}: kind ${s.kind}`);
     assert.ok(["w", "b", ""].includes(s.side) && Number.isInteger(s.order), `${s.id}: side and order`);

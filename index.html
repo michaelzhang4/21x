@@ -105,19 +105,21 @@
         <button id="library-settings" class="icon" type="button" aria-label="Settings"><svg><use href="#i-gear"/></svg></button>
       </div>
       <div class="library-body">
-        <p id="library-summary" class="library-summary"></p>
-        <button id="learn-next" class="primary big" type="button"></button>
-        <button id="review-due" class="big" type="button" hidden></button>
-
-        <h2>You play</h2>
-        <div class="seg two" id="train-side" role="radiogroup" aria-label="Your side">
+        <div class="set-seg" id="train-set" role="radiogroup" aria-label="Openings">
+          <button type="button" role="radio" data-set="library"><b>Dragon</b><small></small></button>
+          <button type="button" role="radio" data-set="attack"><b>Attack</b><small></small></button>
+        </div>
+        <div class="seg two" id="train-side" role="radiogroup" aria-label="You play">
           <button type="button" role="radio" data-side="b"><span class="piece bk"></span>Black</button>
           <button type="button" role="radio" data-side="w"><span class="piece wk"></span>White</button>
         </div>
+        <p id="library-summary" class="library-summary"></p>
+        <button id="learn-next" class="primary big" type="button"></button>
+        <button id="review-due" class="big" type="button" hidden></button>
         <label class="row"><span>If you leave the line in a test, play on against</span><select id="train-level"></select></label>
 
         <div class="list-head">
-          <h2>Games</h2>
+          <h2 id="list-title">Games</h2>
           <button id="new-line" class="link" type="button">Sandbox ›</button>
         </div>
         <input id="search" class="search" type="search" placeholder="Search names and moves (e.g. Maroczy, Nc6, #12)" autocomplete="off" aria-label="Search games">
@@ -129,6 +131,7 @@
           <button type="button" role="radio" data-filter="new">New</button>
         </div>
         <div id="browse-path" class="browse-path"></div>
+        <div id="browse-idea" class="browse-idea"></div>
         <div id="browse" class="browse"></div>
         <div class="backup">
           <button id="backup" class="link" type="button">Back up my games and progress</button>
@@ -195,7 +198,7 @@
         <span class="material"></span>
       </div>
 
-
+      <div id="line-note" class="line-note" aria-live="polite" hidden></div>
       <div id="moves" class="moves" aria-label="Moves"></div>
 
       <div class="controls">

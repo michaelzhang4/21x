@@ -5,10 +5,11 @@ import { getJson } from "../../coach/app/course.js";
 import { YOURS, infoOf, readIndex, readSet } from "./puzzle.js";
 
 /**
- * What makes two puzzles the same: the pieces, who's to move, castling and en passant, but not the move counters. The lines of a drill all
- * begin in the same position, so there it's the moves too.
+ * What makes two puzzles the same: the position it's your move in, that is the pieces, who's to move, castling and en passant (but not the
+ * move counters), and the moves that are played for you first: after another last move of theirs it's another puzzle. The lines of a drill
+ * all begin in the same position, so there it's all of the moves.
  */
-export const sameKey = ({ puzzle, set }) => puzzle.fen.split(" ").slice(0, 4).join(" ") + (set.kind === "drill" ? ` ${puzzle.moves.join(" ")}` : "");
+export const sameKey = ({ puzzle, set }) => [puzzle.fen.split(" ").slice(0, 4).join(" "), ...(set.kind === "drill" ? puzzle.moves : puzzle.moves.slice(0, puzzle.setup))].join(" ");
 
 /** Every position once, in the order they came: [{ puzzle, set }]. Of two the one with the longer line stays, in the first one's place. */
 export function withoutDoubles(items) {

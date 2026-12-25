@@ -8,39 +8,95 @@
 // or "#n" / "#-n" for mate); where the set-up move was played instead of Stockfish's first choice,
 // best and be (that move and its evaluation); where the set-up move was due but too far behind,
 // setup and se (the set-up move and its evaluation).
+//
+// The attacking openings (library/attack.json, made by tools/build-attack.js) are the trainer's other
+// part: lines that stop where the book does, for White and for Black. Each colour is a library of its
+// own, with a tree of the same kind; what else there is in it is told at the top of that tool.
 import { Position, gameResult } from "./rules.js";
 
 export const LIBRARY_URL = "library/hyperdragon.json";
+export const ATTACK_URL = "library/attack.json";
 /** The rating Maia plays White at in the library (and in the editor, to carry a game on). */
 export const LIBRARY_ELO = 2500;
 
 /** Progress is kept per game; extending the library (a larger branch) keeps the old games' keys. */
 export const gameKey = (id) => "g" + String(id).replace(/0+$/, "");
 
+const startsWith = (moves, prefix) => prefix.every((m, i) => moves[i] === m);
+
+export const signed = (x) => (Math.abs(x) < 0.05 ? "0.0" : `${x < 0 ? "−" : "+"}${Math.abs(x).toFixed(1)}`);
+
+const PLAYED = 100; // real games: fewer of them say next to nothing (as in puzzles/tools/attack.js, whose words these are)
+const SOME = 30; // from here on, a figure of twice its error counts
+const FEW = 10; // under that there's no point in giving one
+/**
+ * What real games say of an attacking opening, in a sentence or two; "" if nobody has counted. real: { all, kept } as the tool has it:
+ * [games, points, error] for all who played it, and for those who then played two or more of the next moves, and no others than these.
+ */
+export function realWords(real) {
+  if (!real || !real.all) return "";
+  const { all, kept } = real, number = (n) => n.toLocaleString("en-GB"), figure = ([, brought, error]) => `${signed(brought)} ± ${error.toFixed(1)}`;
+  if (all[0] < PLAYED) return `There are hardly any real games to go by (${all[0]}).`;
+  const isGood = all[1] >= 2 * all[2];
+  const first = isGood ? `Real games point the same way: ${figure(all)} points per 100, over ${number(all[0])} of them.`
+    : `By itself the opening brought ${all[1] <= -2 * all[2] ? "less than usual" : "no clear gain"} in ${number(all[0])} real games (${figure(all)} points per 100).`;
+  if (!kept || kept[0] < FEW) return `${first} In ${kept ? `only ${kept[0]}` : "none"} of them were two or more of the next moves played as here.`;
+  const [games, brought, error] = kept, few = games < PLAYED, sure = games >= SOME && Math.abs(brought) >= 2 * error;
+  const second = `${few ? "the few" : "those"} who played two or more of the next moves as here got ${figure(kept)}, in ${number(games)} games${
+    sure ? "" : few ? ", which is too few to be sure" : ": no clear gain"}.`;
+  return `${first} ${brought <= 0 ? "But " : isGood ? "" : "What counts is what follows: "}${brought > 0 && isGood ? second.charAt(0).toUpperCase() + second.slice(1) : second}`;
+}
+
+/** The opening of a library (one of its `openings`) that a line belongs to: the one that goes with it longest; or null. */
+export const openingOf = (lib, moves) =>
+  lib.openings.filter((o) => startsWith(moves, o.moves)).sort((a, b) => b.moves.length - a.moves.length)[0] || null;
+
 /**
  * The library, ready to use: { name, side, made, white, black, branch, tree, games }, games being
- * [{ no, key, moves: [uci], end: { result, reason }, weight }] numbered from 1, most likely first
- * (weight: the product of Maia's probabilities for White's choices wherever it had several).
+ * [{ no, key, title, moves: [uci], end: { result, reason }, weight }] numbered from 1, most likely first
+ * (weight: the product of Maia's probabilities for the other side's choices wherever it had several).
+ * Lines that come with a number and a name of their own (the attacking openings) keep them, and their
+ * order; they have an opening too (one of the library's `openings`, or null), and joins: the key of
+ * the line that they run into, if they do.
  */
 export function readLibrary(data) {
   if (!data || !data.tree) throw new Error("Not an opening library");
+  const { side = "b", openings = [] } = data;
   const games = [];
   const moves = [];
+  const his = () => (moves.length % 2 === 1) === (side === "b"); // the last move is the other side's
   const walk = (node, weight) => {
     if (node.end) {
-      games.push({ id: node.end.id, key: gameKey(node.end.id), moves: moves.slice(), end: { result: node.end.result, reason: node.end.reason }, weight });
+      const { id, no, name, joins, result, reason } = node.end;
+      games.push({
+        id, key: no ? id : gameKey(id), no, title: name, moves: moves.slice(), end: result ? { result, reason } : null, weight,
+        opening: openingOf({ openings }, moves), joins,
+      });
     }
     const kids = node.c || [];
     for (const c of kids) {
       moves.push(c.m);
-      walk(c, kids.length > 1 && moves.length % 2 === 1 ? weight * (c.p || 0) : weight);
+      walk(c, kids.length > 1 && his() ? weight * (c.p || 0) : weight);
       moves.pop();
     }
   };
   walk(data.tree, 1);
-  games.sort((a, b) => b.weight - a.weight || (a.id < b.id ? -1 : 1));
-  games.forEach((g, i) => { g.no = i + 1; });
-  return { name: data.name, side: data.side || "b", made: data.made, white: data.white, black: data.black, branch: data.branch, tree: data.tree, games };
+  if (games.every((g) => g.no)) {
+    games.sort((a, b) => a.no - b.no);
+  } else {
+    games.sort((a, b) => b.weight - a.weight || (a.id < b.id ? -1 : 1));
+    games.forEach((g, i) => { g.no = i + 1; g.title = `Game #${g.no}`; });
+  }
+  return {
+    name: data.name, side, made: data.made, white: data.white, black: data.black, branch: data.branch, tree: data.tree, games,
+    openings, measured: data.measured || null, draft: !!data.draft,
+  };
+}
+
+/** The attacking openings, by your colour: { w, b }, each a library as readLibrary gives it (or missing). */
+export function readAttack(data) {
+  if (!data || !Array.isArray(data.sets)) throw new Error("Not a file of attacking openings");
+  return Object.fromEntries(data.sets.map((s) => [s.side, readLibrary({ ...s, name: data.name, made: data.made, draft: data.draft })]));
 }
 
 /** The tree node reached by `moves` (null if the library doesn't have them). */
@@ -53,26 +109,54 @@ export function nodeAt(lib, moves) {
   return node;
 }
 
-const startsWith = (moves, prefix) => prefix.every((m, i) => moves[i] === m);
-
 /**
  * Every game to learn, in the order to learn them: your own games first (oldest first), then the
  * library's, with your names and changes. `lines` is what you've saved, by game key: { name,
- * moves, created, updated }; keys starting "c" are your own games (made in the editor), the others
- * are library games you've renamed or changed. Each game: { key, no (the library's number, or null),
- * name, moves, custom, edited, end (as the library has it; null for changed games) }.
+ * moves, created, updated, attack }; keys starting "c" are your own games (made in the editor), the
+ * others are library games you've renamed or changed. Each game: { key, no (the library's number, or
+ * null), title (the library's name for it, or ""), name, moves, custom, edited, part, end (as the
+ * library has it; null for changed games) }.
+ *
+ * part: which part of the trainer the library is: "" is the one that was there first, "w" and "b"
+ * are the attacking openings as White and as Black. A game of your own is in one of the three (the
+ * colour in `attack`, or nothing), and shows there only.
  */
-export function allGames(lib, lines = {}) {
+export function allGames(lib, lines = {}, part = "") {
   const own = Object.entries(lines)
-    .filter(([key, l]) => key.startsWith("c") && l && Array.isArray(l.moves))
-    .map(([key, l]) => ({ key, no: null, name: l.name || "My game", moves: l.moves, custom: true, edited: false, end: null, created: l.created || "" }))
+    .filter(([key, l]) => key.startsWith("c") && l && Array.isArray(l.moves) && (l.attack || "") === part)
+    .map(([key, l]) => ({ key, no: null, title: "", name: l.name || "My game", moves: l.moves, custom: true, edited: false, part, end: null, created: l.created || "" }))
     .sort((a, b) => (a.created < b.created ? -1 : a.created > b.created ? 1 : 0));
   const library = !lib ? [] : lib.games.map((g) => {
     const l = lines[g.key] || {};
     const edited = Array.isArray(l.moves);
-    return { ...g, name: l.name || `Game #${g.no}`, moves: edited ? l.moves : g.moves, original: g.moves, custom: false, edited, end: edited ? null : g.end };
+    return { ...g, name: l.name || g.title, moves: edited ? l.moves : g.moves, original: g.moves, custom: false, edited, part, end: edited ? null : g.end };
   });
   return [...own, ...library];
+}
+
+/**
+ * The part of the trainer that a game is in, from the key its progress is kept under ("w:a1b2c3d4").
+ * Library keys begin with "g", those of the attacking openings with "a".
+ */
+export function partOf(progressKey, lines = {}) {
+  const [side, key = ""] = String(progressKey).split(":");
+  return key.startsWith("a") ? side : (lines[key] && lines[key].attack) || "";
+}
+
+/**
+ * What a library knows of the moves of a line, one by one, as far as it has them: [{ p (how likely
+ * it is, for the other side's moves), why (what it's for, in words), forecast (next to no real games
+ * have it: it rests on Maia's word) }].
+ */
+export function notesOn(lib, moves) {
+  const out = [];
+  let node = lib && lib.tree;
+  for (const uci of moves) {
+    node = node && (node.c || []).find((c) => c.m === uci);
+    if (!node) break;
+    out.push({ p: node.p, why: node.w || "", forecast: !!node.f });
+  }
+  return out;
 }
 
 /**
@@ -146,14 +230,15 @@ export function moveWords(moves) {
 
 /**
  * The games matching every word of a search; case doesn't matter. A word matches a game whose name
- * contains it, a number ("#12": that game), or a move ("Nc6", "3.c3", "2...g6"), whole or its start
- * ("nf" finds Nf3 and Nf6; "c3" is the pawn move, not Nc3). wordsOf(game) gives moveWords (cache it).
+ * (or whose opening's name) contains it, a number ("#12": that game), or a move ("Nc6", "3.c3",
+ * "2...g6"), whole or its start ("nf" finds Nf3 and Nf6; "c3" is the pawn move, not Nc3).
+ * wordsOf(game) gives moveWords (cache it).
  */
 export function searchGames(games, query, wordsOf = (g) => moveWords(g.moves)) {
   const tokens = String(query).toLowerCase().split(/\s+/).filter(Boolean);
   if (!tokens.length) return games;
   return games.filter((g) => {
-    const name = String(g.name).toLowerCase();
+    const name = `${g.name} ${g.opening ? g.opening.name : ""}`.toLowerCase();
     let words = null;
     return tokens.every((t) => {
       const number = /^#(\d+)$/.exec(t);
@@ -172,19 +257,24 @@ export const gamesUnder = (lib, moves) => lib.games.filter((g) => startsWith(g.m
 /**
  * The choices at the branch point reached by `moves` (the start, or a White move with several
  * options): [{ moves: the moves up to the next branch point or the end of the game, to: `moves`
- * followed by them, p: how likely Maia thought the first one was (White moves), games: the games
+ * followed by them, p: how likely the first one is (the other side's moves), games: the games
  * down that way, end: true if it's a single game }].
  */
 export function choicesAt(lib, moves) {
   const node = nodeAt(lib, moves);
   if (!node) return [];
   return (node.c || []).map((c) => {
-    const seq = [c.m];
-    let n = c;
-    while (n.c && n.c.length === 1) { n = n.c[0]; seq.push(n.m); }
-    const to = [...moves, ...seq];
-    return { moves: seq, to, p: c.p, games: gamesUnder(lib, to), end: !(n.c && n.c.length) };
+    const to = branchFrom(lib, [...moves, c.m]);
+    return { moves: to.slice(moves.length), to, p: c.p, games: gamesUnder(lib, to), end: !(nodeAt(lib, to).c || []).length };
   });
+}
+
+/** From `moves` on as long as there's only one way: the next branch point, or the end of the game. */
+export function branchFrom(lib, moves) {
+  const out = moves.slice();
+  let node = nodeAt(lib, moves);
+  while (node && node.c && node.c.length === 1) { node = node.c[0]; out.push(node.m); }
+  return out;
 }
 
 /** The branch point before the one reached by `moves` (the start if there is none). */
@@ -236,6 +326,26 @@ export function parseEval(e) {
   if (typeof e === "number") return { cp: e };
   const m = /^#(-?\d+)$/.exec(String(e));
   return m ? { mate: Number(m[1]) } : null;
+}
+
+// ---------- Backups ----------
+// The trainer's file: your games, names and changes, and your progress, those of the attacking
+// openings among them. Restoring merges it in; what both have, the file wins.
+
+export const backupOf = ({ lines, progress }, exported = new Date().toISOString()) =>
+  ({ app: "maia-offline", kind: "trainer-backup", version: 1, exported, lines, progress });
+
+/** A backup file's text as { lines, progress, ... }; null if it isn't one. */
+export function readBackup(text) {
+  let data = null;
+  try { data = JSON.parse(text); } catch { /* not JSON */ }
+  const isObject = (x) => !!x && typeof x === "object";
+  return data && data.kind === "trainer-backup" && isObject(data.lines) && isObject(data.progress) ? data : null;
+}
+
+export function restoreInto(store, { lines, progress }) {
+  Object.assign(store.lines, lines);
+  Object.assign(store.progress, progress);
 }
 
 // ---------- Review schedule ----------

@@ -18,34 +18,35 @@
 // Other apps can live at the same address (GitHub Pages gives each of a user's a folder), and the browser keeps all
 // their caches together. So only this app's own are thrown away here; and if another one, or the browser, has thrown
 // away ours, what's missing is fetched again when the page asks for the course.
-const VERSION = "63213b446a79";
+const VERSION = "8c490e9e0c9a";
 const APP_CACHE = "maia-app-" + VERSION;
 const MODEL_CACHE = "maia-model";
 const COURSE_CACHE = "maia-course";
 const OLD_CACHES = ["21x-v1", "tot-v1"]; // from before there was a Maia in it
 // The names are put in by hand, the hashes by tools/stamp-sw.js.
 const FILES = {
-  "./": "5d93b990fbf2",
-  "index.html": "5d93b990fbf2",
-  "app.css": "61b7e7c9dbad",
+  "./": "6d966853ae96",
+  "index.html": "6d966853ae96",
+  "app.css": "63270c2664bf",
   "pieces.css": "9d2267f41926",
   "manifest.webmanifest": "2ab03d61ad34",
   "icon-180.png": "931b3657363d",
   "icon-512.png": "768b19348002",
   "js/analysis.js": "01453579963d",
-  "js/app.js": "6389525b6099",
+  "js/app.js": "e82f9f06a050",
   "js/board.js": "c68d1d144164",
   "js/config.js": "478ab73b967f",
   "js/engine-worker.js": "7505265f4a6d",
   "js/kernels.js": "3c605839fb4f",
   "js/kept.js": "90a6cc29f57f",
-  "js/library.js": "708e9e0217a7",
+  "js/library.js": "2b0e512dbb8e",
   "js/maia3.js": "cb19c1366974",
   "js/part-worker.js": "ae9011a05dd8",
   "js/parts.js": "7719511b79d3",
   "js/rules.js": "4d314e994d95",
   "vendor/stockfish/stockfish-19-lite-single.js": "2ecba87750dc",
   "vendor/stockfish/stockfish-19-lite-single.wasm": "ee4f115bdb2d",
+  "library/attack.json": "bdf8e4a84e50",
   "library/hyperdragon.json": "1c5acf552548",
   "coach/": "dca854e53e9f",
   "coach/index.html": "dca854e53e9f",
@@ -89,7 +90,7 @@ const FILES = {
   "puzzles/app/progress.js": "db2d41b0bae4",
   "puzzles/app/puzzle.js": "752bd7fc547e",
   "puzzles/app/session.js": "ebbbaca033ef",
-  "puzzles/app/sets.js": "ac7ae11d48b9",
+  "puzzles/app/sets.js": "3d0b5a75cb32",
   "puzzles/app/setview.js": "44af6455a54c",
   "puzzles/app/solve.js": "dc24025502ff",
   "puzzles/app/solving.js": "3c68dfc1e257",
@@ -136,6 +137,16 @@ const COURSE = {
   "coach/knowledge/tactics-against-you.md": "7efc0085d7f4",
   "coach/knowledge/tactics-you-play.md": "dc78c931fe16",
   "coach/knowledge/trades.md": "5cc374aba031",
+  "puzzles/build/attack-b-d4.json": "0c3ec08a4e5f",
+  "puzzles/build/attack-b-e4.json": "8fa7c6b17484",
+  "puzzles/build/attack-b-rest.json": "9d807c21173f",
+  "puzzles/build/attack-tricks.json": "f165fd58fffc",
+  "puzzles/build/attack-w-e4-c5.json": "7612802a297e",
+  "puzzles/build/attack-w-e4-c6.json": "291023efee89",
+  "puzzles/build/attack-w-e4-d5.json": "583f8989c02b",
+  "puzzles/build/attack-w-e4-d6.json": "4103adfe00ba",
+  "puzzles/build/attack-w-e4-e5.json": "2fadbb22a2a8",
+  "puzzles/build/attack-w-e4-e6.json": "c107c361637f",
   "puzzles/build/chesscom-jendire-tactics.json": "06f888a2197e",
   "puzzles/build/dragon-complex-tactics.json": "d09dc5506dfb",
   "puzzles/build/dragon-yugoslav-accelerated.json": "6ef185290183",
@@ -143,7 +154,7 @@ const COURSE = {
   "puzzles/build/had-repertoire-1.json": "ebd9ecfa3d9d",
   "puzzles/build/had-repertoire-2.json": "cf2006125659",
   "puzzles/build/hyperaccelerated-dragon-tactics.json": "0e38d9e5548d",
-  "puzzles/build/index.json": "169c73534010",
+  "puzzles/build/index.json": "8b71f3d6d7be",
   "puzzles/build/lesson-alapin.json": "9136f5a169a0",
   "puzzles/build/lesson-anti-sicilians-attack.json": "0438fa453596",
   "puzzles/build/lesson-closed-and-flank.json": "e1c8cff01b24",
